@@ -81,10 +81,13 @@
     background-color: var(--color-canvas);
   }
 
-  /* Bouncing past the end of the page (Mac trackpads, iPhone) shows the
-     root background: make it the footer's navy so no light strip appears
-     below it. Pages without the footer keep the canvas. */
-  html:has([data-site-footer]) {
+  /* Past the end of the page (overscroll, and on iPhone the area behind
+     Safari's bottom bar) browsers paint the document background: Chrome
+     takes it from <html>, Safari from <body> over <html>. With the footer,
+     both are navy and the page frame (SiteShell, WorkspaceShell) carries
+     the canvas, so no light strip shows below the footer. */
+  html:has([data-site-footer]),
+  html:has([data-site-footer]) body {
     background-color: var(--color-navy);
   }
 

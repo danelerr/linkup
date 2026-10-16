@@ -15,7 +15,7 @@ export function WorkspaceShell({
   children: ReactNode;
 }) {
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex min-h-dvh flex-col bg-canvas">
       <SiteHeader />
       <main
         id="main-content"
