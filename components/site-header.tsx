@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/session";
+import { AccountMenu } from "@/components/account-menu";
 import { Brand } from "@/components/brand";
 import { HeaderLink } from "@/components/header-link";
 import { buttonClass } from "@/components/ui/button";
@@ -39,13 +40,11 @@ export async function SiteHeader() {
               <HeaderLink className="max-sm:hidden" href="/agregar">
                 Agregar
               </HeaderLink>
-              <Link
-                className="ml-1 grid size-9 place-items-center rounded-full bg-surface font-meta text-xs font-semibold text-action transition-colors hover:bg-line"
-                href="/para-ti/perfil"
-                aria-label={`Tu perfil, ${user.displayName}`}
-              >
-                {initials(user.displayName)}
-              </Link>
+              <AccountMenu
+                name={user.displayName}
+                email={user.email}
+                initials={initials(user.displayName)}
+              />
             </>
           ) : (
             <Link

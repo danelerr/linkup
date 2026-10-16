@@ -78,10 +78,6 @@ export function SectionNav({
   );
 }
 
-export function AccountNav({ children }: { children?: ReactNode }) {
-  return (
-    <SectionNav label="Para ti" items={items}>
-      {children}
-    </SectionNav>
-  );
+export function AccountNav() {
+  return <SectionNav label="Para ti" items={items} />;
 }
