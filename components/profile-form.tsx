@@ -119,7 +119,7 @@ export function ProfileForm({
             onChange={(event) =>
               setProfile({ ...profile, city: event.target.value })
             }
-            placeholder="La Paz"
+            placeholder="Santa Cruz"
             autoComplete="address-level2"
             maxLength={80}
           />
