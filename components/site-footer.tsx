@@ -3,9 +3,18 @@ import { Brand } from "@/components/brand";
 import { containerClass } from "@/components/ui/layout";
 import { cx } from "@/lib/cx";
 
-export function SiteFooter() {
+export function SiteFooter({ actionBar = false }: { actionBar?: boolean }) {
   return (
-    <footer className="bg-navy">
+    <footer
+      data-site-footer
+      className={cx(
+        "bg-navy",
+        // Room for the bar fixed to the bottom on phones, inside the navy so
+        // the footer still reaches the bottom edge.
+        actionBar &&
+          "max-lg:pb-[calc(3.5rem_+_1px_+_max(0.75rem,env(safe-area-inset-bottom)))]",
+      )}
+    >
       <div
         className={cx(
           containerClass,

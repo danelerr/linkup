@@ -12,20 +12,11 @@ export function SiteShell({
 }: {
   children: ReactNode;
   className?: string;
-  /**
-   * The page shows OpportunityActions, fixed to the bottom on phones. Leave
-   * room for it below the footer so it never covers the footer links.
-   */
+  /** The page shows OpportunityActions, fixed to the bottom on phones. */
   actionBar?: boolean;
 }) {
   return (
-    <div
-      className={cx(
-        "flex min-h-dvh flex-col",
-        actionBar &&
-          "max-lg:pb-[calc(3.5rem_+_1px_+_max(0.75rem,env(safe-area-inset-bottom)))]",
-      )}
-    >
+    <div className="flex min-h-dvh flex-col">
       <SiteHeader />
       <main
         id="main-content"
@@ -33,7 +24,7 @@ export function SiteShell({
       >
         {children}
       </main>
-      <SiteFooter />
+      <SiteFooter actionBar={actionBar} />
     </div>
   );
 }

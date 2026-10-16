@@ -81,6 +81,13 @@
     background-color: var(--color-canvas);
   }
 
+  /* Bouncing past the end of the page (Mac trackpads, iPhone) shows the
+     root background: make it the footer's navy so no light strip appears
+     below it. Pages without the footer keep the canvas. */
+  html:has([data-site-footer]) {
+    background-color: var(--color-navy);
+  }
+
   /* Raleway usa números de estilo antiguo por defecto; "lnum" los alinea. */
   h1,
   h2,
