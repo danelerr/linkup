@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 };
 
 const factLabel =
-  "font-meta text-xs font-semibold tracking-[0.08em] text-muted uppercase";
+  "text-[13px] font-medium text-muted";
 
 export default async function CandidatesPage({
   params,
@@ -68,12 +68,12 @@ export default async function CandidatesPage({
               .join(", ");
             return (
               <article
-                className="rounded-panel border border-line bg-paper p-5 sm:p-6"
+                className="rounded-panel bg-paper p-5 sm:p-6"
                 key={candidate.id}
               >
                 <header className="flex flex-wrap items-start gap-4">
                   <span
-                    className="grid size-11 shrink-0 place-items-center rounded-full border border-line bg-surface font-meta text-sm font-semibold text-action"
+                    className="grid size-11 shrink-0 place-items-center rounded-full bg-surface font-meta text-sm font-semibold text-action"
                     aria-hidden="true"
                   >
                     {candidate.candidateName.slice(0, 2).toUpperCase()}
@@ -143,7 +143,7 @@ export default async function CandidatesPage({
                   >
                     {skills.map((skill) => (
                       <li
-                        className="rounded-full border border-line bg-surface px-2.5 py-1 text-[13px] font-medium text-body"
+                        className="rounded-full bg-surface px-2.5 py-1 text-[13px] font-medium text-body"
                         key={skill}
                       >
                         {skill}
@@ -153,7 +153,7 @@ export default async function CandidatesPage({
                 )}
 
                 {answers.length > 0 && (
-                  <details className="mt-4 rounded-control border border-line">
+                  <details className="mt-4 rounded-control bg-canvas">
                     <summary className="min-h-11 cursor-pointer px-4 py-3 text-sm font-semibold text-ink">
                       Ver respuestas ({answers.length})
                     </summary>

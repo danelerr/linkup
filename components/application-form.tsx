@@ -81,7 +81,7 @@ export function ApplicationForm({
 
   return (
     <form className="grid gap-10" onSubmit={submit}>
-      <section className="rounded-panel border border-line bg-paper p-5 sm:p-6">
+      <section className="rounded-panel bg-paper p-5 sm:p-6">
         <div className="flex gap-3">
           <LockKeyhole
             className="mt-0.5 size-5 shrink-0 text-action"
@@ -104,7 +104,7 @@ export function ApplicationForm({
               key={label}
               className={label === "Sobre ti" ? "sm:col-span-2" : undefined}
             >
-              <dt className="font-meta text-xs font-semibold tracking-[0.08em] text-muted uppercase">
+              <dt className="text-[13px] font-medium text-muted">
                 {label}
               </dt>
               <dd className="mt-1 text-[15px] break-words text-ink">{value}</dd>

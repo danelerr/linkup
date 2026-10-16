@@ -55,7 +55,7 @@ export default async function ApplicationsPage({
             const info = statusInfo(row.status);
             return (
               <article
-                className="rounded-panel border border-line bg-paper p-5 sm:p-6"
+                className="rounded-panel bg-paper p-5 sm:p-6"
                 key={row.id}
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">

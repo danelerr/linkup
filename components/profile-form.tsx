@@ -19,12 +19,10 @@ import {
 import type { TalentProfile } from "@/lib/user-data";
 
 function FormSection({
-  number,
   title,
   description,
   children,
 }: {
-  number: string;
   title: string;
   description: string;
   children: ReactNode;
@@ -32,10 +30,7 @@ function FormSection({
   return (
     <section className="grid gap-5 border-t border-line pt-8 md:grid-cols-[220px_minmax(0,1fr)] md:gap-10">
       <div>
-        <p className="font-meta text-xs font-bold tracking-[0.08em] text-muted">
-          {number}
-        </p>
-        <h2 className="mt-1 text-base font-semibold">{title}</h2>
+        <h2 className="text-base font-semibold">{title}</h2>
         <p className="mt-1 text-sm leading-6 text-body">{description}</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">{children}</div>
@@ -97,7 +92,6 @@ export function ProfileForm({
   return (
     <form className="grid gap-8" onSubmit={submit}>
       <FormSection
-        number="01"
         title="Lo que buscas"
         description="La startup lo ve cuando postulas."
       >
@@ -177,7 +171,6 @@ export function ProfileForm({
       </FormSection>
 
       <FormSection
-        number="02"
         title="Tu experiencia"
         description="No exigimos años de experiencia. Un proyecto concreto también cuenta."
       >
@@ -210,7 +203,6 @@ export function ProfileForm({
       </FormSection>
 
       <FormSection
-        number="03"
         title="Privacidad y consentimiento"
         description="Nadie ve tu perfil hasta que postulas."
       >

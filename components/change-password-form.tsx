@@ -136,7 +136,7 @@ export function ChangePasswordForm({
 
   if (!hasPassword && !emailCodes)
     return (
-      <section className="rounded-panel border border-line bg-paper p-5 sm:p-6">
+      <section className="rounded-panel bg-paper p-5 sm:p-6">
         <h2 className="text-base font-semibold">Contraseña</h2>
         <p className="mt-1 text-sm leading-6 text-body">
           Tu cuenta no tiene contraseña: ingresas con un código que llega a tu
@@ -146,7 +146,7 @@ export function ChangePasswordForm({
     );
 
   return (
-    <section className="rounded-panel border border-line bg-paper p-5 sm:p-6">
+    <section className="rounded-panel bg-paper p-5 sm:p-6">
       <h2 className="text-base font-semibold">Contraseña</h2>
       <p className="mt-1 text-sm leading-6 text-body">
         {method === "current"

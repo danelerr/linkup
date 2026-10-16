@@ -91,7 +91,7 @@ export function FactList({
     <dl className={cx("grid gap-x-4 gap-y-4", className)}>
       {facts.map((fact) => (
         <div className="min-w-0" key={fact.label}>
-          <dt className="font-meta text-xs font-semibold tracking-[0.08em] text-muted uppercase">
+          <dt className="text-[13px] font-medium text-muted">
             {fact.label}
           </dt>
           <dd
@@ -171,16 +171,16 @@ export function Notice({
   return (
     <div
       className={cx(
-        "rounded-control border px-4 py-3 text-sm leading-6",
+        "rounded-control px-4 py-3 text-sm leading-6",
         tone === "warning"
-          ? "border-warning/25 bg-warning-soft text-warning"
-          : "border-line bg-surface text-body",
+          ? "bg-warning-soft text-warning"
+          : "bg-surface text-body",
         className,
       )}
       role="status"
     >
       {title && (
-        <p className="font-meta text-xs font-bold tracking-[0.08em] uppercase">
+        <p className="font-semibold">
           {title}
         </p>
       )}

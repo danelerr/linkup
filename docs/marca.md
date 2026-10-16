@@ -45,6 +45,8 @@ El cuerpo no baja de 16 px en formularios.
 - Listas continuas con divisores de 1 px, no grillas de tarjetas.
 - Radios: 10 px en controles y 16 px en paneles. Las filas del directorio no se redondean.
 - Sin sombras en filas, botones ni paneles normales; solo en popovers y diálogos.
+- Paneles sin borde: blanco sobre `canvas`. El borde queda para campos de formulario, logos con imagen y zonas para soltar archivos.
+- Botones secundarios con fondo `surface` y sin borde; los de peligro, con `danger-soft`.
 - Pills solo para filtros o estados cortos.
 - Controles táctiles de al menos 44 × 44 px.
 
@@ -65,7 +67,7 @@ Transiciones de 120–160 ms; diálogos hasta 200 ms. Sin animaciones ambientale
 Español claro y latinoamericano, voz activa, frases cortas. Nada de grandilocuencia en la interfaz.
 
 - Los títulos nombran la página o el estado ("Cómo verificamos", "Perfil"), sin punto final ni frases de póster.
-- Sin etiquetas en mayúsculas sobre los títulos de páginas públicas. En áreas de operación sí, como contexto ("Operación").
+- Etiquetas en texto normal: nunca en mayúsculas ni con espaciado ancho, y sin numeración decorativa (01, 02…).
 - La interfaz no justifica cada decisión: dice qué pasa y qué hacer.
 
 | Usar | Evitar |

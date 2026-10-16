@@ -73,7 +73,7 @@ export function PeopleManager({
   return (
     <div className="grid gap-6">
       <form
-        className="grid gap-4 rounded-panel border border-line bg-paper p-5 sm:grid-cols-[minmax(0,1fr)_220px_auto] sm:items-end sm:p-6"
+        className="grid gap-4 rounded-panel bg-paper p-5 sm:grid-cols-[minmax(0,1fr)_220px_auto] sm:items-end sm:p-6"
         onSubmit={submit}
       >
         <Field label="Correo de su cuenta en LinkUp">
@@ -108,7 +108,7 @@ export function PeopleManager({
       <FormError>{error}</FormError>
       {notice && <FormSuccess>{notice}</FormSuccess>}
 
-      <ul className="divide-y divide-line rounded-panel border border-line bg-paper">
+      <ul className="divide-y divide-line rounded-panel bg-paper">
         {operators.map((operator) => (
           <li
             className="flex flex-wrap items-center gap-x-4 gap-y-2 p-4 sm:px-5"

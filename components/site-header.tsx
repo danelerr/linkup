@@ -40,7 +40,7 @@ export async function SiteHeader() {
                 Agregar
               </HeaderLink>
               <Link
-                className="ml-1 grid size-9 place-items-center rounded-full border border-line bg-surface font-meta text-xs font-semibold text-action transition-colors hover:border-action/40"
+                className="ml-1 grid size-9 place-items-center rounded-full bg-surface font-meta text-xs font-semibold text-action transition-colors hover:bg-line"
                 href="/para-ti/perfil"
                 aria-label={`Tu perfil, ${user.displayName}`}
               >

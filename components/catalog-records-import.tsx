@@ -38,7 +38,7 @@ function ColumnTable({ columns }: { columns: typeof startupColumns }) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[560px] text-left text-sm">
-        <thead className="font-meta text-xs tracking-[0.06em] text-muted uppercase">
+        <thead className="text-[13px] font-medium text-muted">
           <tr>
             <th className="py-2 pr-4 font-semibold">Columna</th>
             <th className="py-2 pr-4 font-semibold">Qué va</th>
@@ -166,11 +166,11 @@ export function CatalogRecordsImport() {
           "Todo queda como borrador. Revísalo y publícalo desde el Catálogo.",
         ].map((step, index) => (
           <li
-            className="rounded-panel border border-line bg-paper p-4"
+            className="rounded-panel bg-paper p-4"
             key={index}
           >
-            <span className="font-meta text-xs font-bold tracking-[0.08em] text-muted">
-              PASO {index + 1}
+            <span className="text-[13px] font-medium text-muted">
+              Paso {index + 1}
             </span>
             <span className="mt-1 block">{step}</span>
           </li>
@@ -197,7 +197,7 @@ export function CatalogRecordsImport() {
       <FormError>{error}</FormError>
 
       {kind && rows.length > 0 && (
-        <section className="grid gap-4 rounded-panel border border-line bg-paper p-5 sm:p-6">
+        <section className="grid gap-4 rounded-panel bg-paper p-5 sm:p-6">
           <h3 className="text-base font-semibold">
             Hoja de {kindLabel[kind]} · {rows.length}{" "}
             {rows.length === 1 ? "fila" : "filas"}
@@ -230,7 +230,7 @@ export function CatalogRecordsImport() {
 
       {results.length > 0 && (
         <section
-          className="grid gap-3 rounded-panel border border-line bg-paper p-5 sm:p-6"
+          className="grid gap-3 rounded-panel bg-paper p-5 sm:p-6"
           role="status"
         >
           <h3 className="text-base font-semibold">
@@ -278,7 +278,7 @@ export function CatalogRecordsImport() {
         </section>
       )}
 
-      <details className="rounded-control border border-line bg-paper">
+      <details className="rounded-control bg-paper">
         <summary className="min-h-11 cursor-pointer px-4 py-3 text-sm font-semibold">
           Qué va en cada columna
         </summary>

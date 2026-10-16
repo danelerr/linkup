@@ -50,10 +50,7 @@ export default function TrustPage() {
                 index === checks.length - 1 ? "link-tree-end pl-12" : "pl-12"
               }
             >
-              <p className="font-meta text-xs font-bold tracking-[0.08em] text-muted">
-                0{index + 1}
-              </p>
-              <h2 className="mt-1 text-lg font-semibold tracking-[-0.02em]">
+              <h2 className="text-lg font-semibold tracking-[-0.02em]">
                 {title}
               </h2>
               <p className="mt-1.5 text-[15px] leading-6 text-body">{text}</p>

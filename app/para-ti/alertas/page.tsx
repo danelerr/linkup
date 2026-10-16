@@ -55,7 +55,7 @@ export default async function AlertsPage({
             </h2>
             {unread > 0 && <MarkAlertsRead />}
           </div>
-          <ul className="mt-4 divide-y divide-line rounded-panel border border-line bg-paper">
+          <ul className="mt-4 divide-y divide-line rounded-panel bg-paper">
             {notifications.map((item) => (
               <li key={item.id}>
                 <Link
@@ -95,7 +95,7 @@ export default async function AlertsPage({
           </span>
         </h2>
         {alerts.length ? (
-          <ul className="mt-4 divide-y divide-line rounded-panel border border-line bg-paper">
+          <ul className="mt-4 divide-y divide-line rounded-panel bg-paper">
             {alerts.map((alert) => (
               <li
                 className="flex items-center gap-3 p-4 sm:px-5"

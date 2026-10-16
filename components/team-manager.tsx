@@ -112,7 +112,7 @@ export function TeamManager({
   return (
     <div className="grid gap-6">
       <form
-        className="grid gap-4 rounded-panel border border-line bg-paper p-5 sm:grid-cols-[minmax(0,1fr)_220px_auto] sm:items-end sm:p-6"
+        className="grid gap-4 rounded-panel bg-paper p-5 sm:grid-cols-[minmax(0,1fr)_220px_auto] sm:items-end sm:p-6"
         onSubmit={add}
       >
         <Field label="Correo de su cuenta en LinkUp">
@@ -157,18 +157,18 @@ export function TeamManager({
       {notice && <FormSuccess>{notice}</FormSuccess>}
 
       {members.length === 0 && (
-        <p className="rounded-panel border border-dashed border-line-strong px-5 py-8 text-center text-[15px] text-body">
+        <p className="rounded-panel bg-paper px-5 py-8 text-center text-[15px] text-body">
           Todavía no hay nadie en el equipo de esta startup.
         </p>
       )}
-      <ul className="divide-y divide-line rounded-panel border border-line bg-paper empty:hidden">
+      <ul className="divide-y divide-line rounded-panel bg-paper empty:hidden">
         {members.map((member) => (
           <li
             className="flex flex-wrap items-center gap-x-4 gap-y-3 p-4 sm:px-5"
             key={member.userId}
           >
             <span
-              className="grid size-10 shrink-0 place-items-center rounded-full border border-line bg-surface font-meta text-xs font-semibold text-action"
+              className="grid size-10 shrink-0 place-items-center rounded-full bg-surface font-meta text-xs font-semibold text-action"
               aria-hidden="true"
             >
               {initials(member.displayName)}

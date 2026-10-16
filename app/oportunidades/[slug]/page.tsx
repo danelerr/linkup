@@ -179,7 +179,7 @@ export default async function OpportunityDetailPage({
 
             <FactList
               facts={facts}
-              className="mt-7 grid-cols-2 rounded-panel border border-line bg-paper p-4 sm:p-5 lg:hidden"
+              className="mt-7 grid-cols-2 rounded-panel bg-paper p-4 sm:p-5 lg:hidden"
             />
 
             <div className="mt-8 grid gap-8">
@@ -233,7 +233,7 @@ export default async function OpportunityDetailPage({
               </div>
               {siblings.length > 0 && (
                 <div className="mt-5 border-t border-line pt-4">
-                  <p className="font-meta text-xs font-semibold tracking-[0.08em] text-muted uppercase">
+                  <p className="text-[13px] font-medium text-muted">
                     También en {organization.name}
                   </p>
                   <ul className="mt-2 [&_a]:hover:bg-paper">
@@ -283,7 +283,7 @@ export default async function OpportunityDetailPage({
             className="lg:sticky lg:top-24 lg:self-start"
             aria-label="Postular y condiciones"
           >
-            <div className="lg:rounded-panel lg:border lg:border-line lg:bg-paper lg:p-5">
+            <div className="lg:rounded-panel lg:bg-paper lg:p-5">
               <FactList facts={facts} className="mb-6 hidden lg:grid" />
               <OpportunityActions
                 opportunitySlug={opportunity.slug}

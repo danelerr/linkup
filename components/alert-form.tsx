@@ -65,7 +65,7 @@ export function AlertForm({
 
   return (
     <form
-      className="grid gap-5 rounded-panel border border-line bg-paper p-5 sm:p-6"
+      className="grid gap-5 rounded-panel bg-paper p-5 sm:p-6"
       onSubmit={submit}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">

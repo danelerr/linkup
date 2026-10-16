@@ -93,7 +93,7 @@ export function CatalogImport() {
           onChange={(event) => void read(event.target.files?.[0])}
         />
       </label>
-      <details className="rounded-control border border-line bg-paper">
+      <details className="rounded-control bg-paper">
         <summary className="min-h-11 cursor-pointer px-4 py-3 text-sm font-semibold">
           Formato de las columnas
         </summary>
@@ -116,7 +116,7 @@ export function CatalogImport() {
       </details>
       <FormError>{error}</FormError>
       {rows.length > 0 && (
-        <section className="grid gap-4 rounded-panel border border-line bg-paper p-5 sm:p-6">
+        <section className="grid gap-4 rounded-panel bg-paper p-5 sm:p-6">
           <h2 className="text-base font-semibold">
             Vista previa · {rows.length} registros
           </h2>
@@ -144,7 +144,7 @@ export function CatalogImport() {
       )}
       {results.length > 0 && (
         <section
-          className="grid gap-3 rounded-panel border border-line bg-paper p-5 sm:p-6"
+          className="grid gap-3 rounded-panel bg-paper p-5 sm:p-6"
           role="status"
         >
           <h2 className="text-base font-semibold">

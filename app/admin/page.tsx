@@ -24,7 +24,7 @@ const kindLabel: Record<string, string> = {
 };
 
 const factLabel =
-  "font-meta text-xs font-semibold tracking-[0.08em] text-muted uppercase";
+  "text-[13px] font-medium text-muted";
 
 function ExternalValue({ url }: { url: string | null }) {
   if (!url) return <span className="text-danger">URL inválida; no abrir</span>;
@@ -65,7 +65,7 @@ export default async function AdminPage() {
           description="Todo cambio queda asociado a una persona y un motivo. Se muestran hasta 100 envíos, del más antiguo al más reciente."
         />
         <section
-          className="grid grid-cols-2 divide-line rounded-panel border border-line bg-paper sm:grid-cols-4 sm:divide-x"
+          className="grid grid-cols-2 divide-line rounded-panel bg-paper sm:grid-cols-4 sm:divide-x"
           aria-label="Señales del piloto"
         >
           {stats.map((stat) => (
@@ -90,7 +90,7 @@ export default async function AdminPage() {
               );
               return (
                 <article
-                  className="rounded-panel border border-line bg-paper p-5 sm:p-6"
+                  className="rounded-panel bg-paper p-5 sm:p-6"
                   key={row.id}
                 >
                   <header className="flex flex-wrap items-start justify-between gap-3">

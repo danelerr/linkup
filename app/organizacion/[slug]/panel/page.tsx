@@ -64,7 +64,7 @@ export default async function OrganizationPanelPage({
   return (
     <div className="grid gap-10">
       <section
-        className="grid grid-cols-3 divide-x divide-line rounded-panel border border-line bg-paper"
+        className="grid grid-cols-3 divide-x divide-line rounded-panel bg-paper"
         aria-label="Resumen"
       >
         {stats.map((stat) => {
@@ -106,7 +106,7 @@ export default async function OrganizationPanelPage({
           </Link>
         </div>
         {opportunityRows.length ? (
-          <ul className="mt-4 divide-y divide-line rounded-panel border border-line bg-paper">
+          <ul className="mt-4 divide-y divide-line rounded-panel bg-paper">
             {opportunityRows.map((opportunity, index) => {
               const closing = closingLabel(opportunity.closesAt, today);
               return (

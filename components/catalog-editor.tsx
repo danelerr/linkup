@@ -268,7 +268,7 @@ export function CatalogEditor({
           Registro demostrativo. No se presenta como información real.
         </Notice>
       )}
-      <div className="grid gap-5 rounded-panel border border-line bg-paper p-5 sm:grid-cols-2 sm:p-6">
+      <div className="grid gap-5 rounded-panel bg-paper p-5 sm:grid-cols-2 sm:p-6">
         {field({
           key: "slug",
           label: "Enlace permanente",
@@ -311,7 +311,7 @@ export function CatalogEditor({
         {(kind === "startup" ? startupFields : opportunityFields).map(field)}
       </div>
 
-      <div className="grid gap-5 rounded-panel border border-line bg-paper p-5 sm:grid-cols-2 sm:p-6">
+      <div className="grid gap-5 rounded-panel bg-paper p-5 sm:grid-cols-2 sm:p-6">
         <h2 className="text-base font-semibold sm:col-span-2">
           Fuente y publicación
         </h2>

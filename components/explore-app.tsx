@@ -181,7 +181,7 @@ export function ExploreApp({
 
       <div className="mt-4 flex items-center justify-between gap-3">
         <div
-          className="inline-flex rounded-full border border-line bg-surface p-1"
+          className="inline-flex rounded-full bg-surface p-1"
           role="group"
           aria-label="Qué startups mostrar"
         >
@@ -201,8 +201,8 @@ export function ExploreApp({
               className={cx(
                 "min-h-9 rounded-full px-3.5 text-[13px] font-semibold transition-colors sm:px-4",
                 filters.abiertas === value
-                  ? "border border-line bg-paper text-ink"
-                  : "border border-transparent text-muted hover:text-ink",
+                  ? "bg-paper text-ink"
+                  : "text-muted hover:text-ink",
               )}
             >
               {label}
@@ -213,8 +213,8 @@ export function ExploreApp({
           className={cx(
             "inline-flex min-h-11 items-center gap-2 rounded-full border px-3.5 text-[13px] font-semibold transition-colors",
             active.length
-              ? "border-action/30 bg-action/5 text-action"
-              : "border-transparent text-body hover:border-line hover:bg-surface hover:text-ink",
+              ? "border-transparent bg-action/10 text-action"
+              : "border-transparent text-body hover:bg-surface hover:text-ink",
           )}
           type="button"
           aria-haspopup="dialog"
@@ -239,7 +239,7 @@ export function ExploreApp({
         ref={dialog}
         onClose={() => setOpen(false)}
         aria-labelledby="filters-title"
-        className="m-auto w-[min(420px,calc(100vw-2rem))] rounded-panel border border-line bg-paper text-ink shadow-popover max-sm:mb-0 max-sm:w-full max-sm:max-w-full max-sm:rounded-b-none"
+        className="m-auto w-[min(420px,calc(100vw-2rem))] rounded-panel bg-paper text-ink shadow-popover max-sm:mb-0 max-sm:w-full max-sm:max-w-full max-sm:rounded-b-none"
       >
         <form
           className="grid gap-5 p-5 sm:p-6"
@@ -317,7 +317,7 @@ export function ExploreApp({
             <button
               key={key}
               type="button"
-              className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-line bg-paper pr-2 pl-3 text-[13px] font-medium text-body transition-colors hover:border-line-strong hover:text-ink"
+              className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-surface pr-2 pl-3 text-[13px] font-medium text-body transition-colors hover:bg-line hover:text-ink"
               onClick={() => navigate({ [key]: "" })}
               aria-label={`Quitar filtro ${filters[key]}`}
             >
@@ -383,7 +383,7 @@ export function ExploreApp({
                     <p
                       ref={idleHeading}
                       tabIndex={-1}
-                      className="border-b border-line pt-8 pb-3 font-meta text-xs font-semibold tracking-[0.08em] text-muted uppercase"
+                      className="border-b border-line pt-8 pb-3 text-[13px] font-medium text-muted"
                     >
                       Sin vacantes abiertas ahora
                     </p>
@@ -631,14 +631,14 @@ function NoResults({
       </p>
       {suggestions.length > 0 && (
         <div className="mt-6">
-          <p className="font-meta text-xs font-semibold tracking-[0.08em] text-muted uppercase">
+          <p className="text-[13px] font-medium text-muted">
             Prueba con
           </p>
           <div className="mt-3 flex flex-wrap justify-center gap-2">
             {suggestions.map((item) => (
               <Link
                 key={`${item.key}-${item.value}`}
-                className="inline-flex min-h-9 items-center rounded-full border border-line bg-paper px-3.5 text-sm font-medium text-body transition-colors hover:border-action/40 hover:text-action"
+                className="inline-flex min-h-9 items-center rounded-full bg-surface px-3.5 text-sm font-medium text-body transition-colors hover:bg-action/10 hover:text-action"
                 href={directoryHref({ [item.key]: item.value })}
               >
                 {item.value}

@@ -4,12 +4,12 @@ const variants = {
   primary:
     "border-action bg-action text-white hover:border-action-hover hover:bg-action-hover active:border-action-active active:bg-action-active",
   secondary:
-    "border-line bg-paper text-ink hover:border-line-strong hover:bg-surface",
+    "border-transparent bg-surface text-ink hover:bg-line",
   quiet: "border-transparent text-body hover:bg-surface hover:text-ink",
-  danger: "border-danger/40 bg-paper text-danger hover:bg-danger-soft",
+  danger: "border-transparent bg-danger-soft text-danger hover:bg-danger/15",
   destructive: "border-danger bg-danger text-white hover:bg-danger/90",
-  success: "border-success/30 bg-success-soft text-success",
-  inert: "pointer-events-none border-line bg-disabled text-muted",
+  success: "border-transparent bg-success-soft text-success",
+  inert: "pointer-events-none border-transparent bg-disabled text-muted",
 };
 
 const sizes = {

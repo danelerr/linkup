@@ -75,7 +75,7 @@ function SignedOut() {
         title="Para ti"
         description="Ingresa para usar estas secciones."
       />
-      <ul className="mt-8 grid gap-px overflow-hidden rounded-panel border border-line bg-line sm:grid-cols-2">
+      <ul className="mt-8 grid gap-px overflow-hidden rounded-panel bg-line sm:grid-cols-2">
         {sections.map(({ icon: Icon, title, text }) => (
           <li className="flex gap-3.5 bg-paper p-5" key={title}>
             <Icon
@@ -162,10 +162,8 @@ export default async function ForYouPage() {
 
       <section
         className={cx(
-          "flex flex-col gap-5 rounded-panel border p-5 sm:flex-row sm:items-center sm:p-6",
-          readiness.readyToApply
-            ? "border-success/25 bg-success-soft"
-            : "border-line bg-paper",
+          "flex flex-col gap-5 rounded-panel p-5 sm:flex-row sm:items-center sm:p-6",
+          readiness.readyToApply ? "bg-success-soft" : "bg-paper",
         )}
       >
         <span
@@ -232,7 +230,7 @@ export default async function ForYouPage() {
       </section>
 
       <section
-        className="grid grid-cols-3 divide-x divide-line rounded-panel border border-line bg-paper"
+        className="grid grid-cols-3 divide-x divide-line rounded-panel bg-paper"
         aria-label="Resumen de actividad"
       >
         {summary.map(({ href, icon: Icon, count, label }) => (
@@ -269,7 +267,7 @@ export default async function ForYouPage() {
         </div>
         {recentApplication && recentOpportunity ? (
           <Link
-            className="group mt-4 block rounded-panel border border-line bg-paper p-5 transition-colors hover:border-line-strong"
+            className="group mt-4 block rounded-panel bg-paper p-5"
             href="/para-ti/postulaciones"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -307,7 +305,7 @@ export default async function ForYouPage() {
       {(memberships.length > 0 || role === "admin" || role === "curator") && (
         <section>
           <h2 className={sectionTitleClass}>Tus espacios</h2>
-          <div className="mt-4 divide-y divide-line rounded-panel border border-line bg-paper">
+          <div className="mt-4 divide-y divide-line rounded-panel bg-paper">
             {memberships.map((membership) => (
               <Link
                 className="group flex items-center justify-between gap-4 p-4 transition-colors first:rounded-t-panel last:rounded-b-panel hover:bg-surface sm:px-5"

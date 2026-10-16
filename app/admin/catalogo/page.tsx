@@ -111,7 +111,7 @@ export default async function CatalogPage({
           </button>
         </form>
         {rows.length ? (
-          <ul className="divide-y divide-line rounded-panel border border-line bg-paper">
+          <ul className="divide-y divide-line rounded-panel bg-paper">
             {rows.slice(0, 40).map((row) => {
               const status = statusLabels[row.status] ?? statusLabels.draft;
               return (

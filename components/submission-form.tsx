@@ -139,7 +139,7 @@ export function SubmissionForm({
                 "flex cursor-pointer gap-3 rounded-control border p-4 transition-colors",
                 kind === item
                   ? "border-action bg-action/5 ring-1 ring-action"
-                  : "border-line bg-paper hover:border-line-strong",
+                  : "border-transparent bg-paper hover:bg-surface",
               )}
             >
               <input

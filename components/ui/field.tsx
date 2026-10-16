@@ -73,7 +73,7 @@ export function FormError({ children }: { children?: ReactNode }) {
   if (!children) return null;
   return (
     <p
-      className="rounded-control border border-danger/25 bg-danger-soft px-3.5 py-2.5 text-sm font-medium text-danger"
+      className="rounded-control bg-danger-soft px-3.5 py-2.5 text-sm font-medium text-danger"
       role="alert"
     >
       {children}
@@ -85,7 +85,7 @@ export function FormSuccess({ children }: { children?: ReactNode }) {
   if (!children) return null;
   return (
     <p
-      className="rounded-control border border-success/25 bg-success-soft px-3.5 py-2.5 text-sm font-medium text-success"
+      className="rounded-control bg-success-soft px-3.5 py-2.5 text-sm font-medium text-success"
       role="status"
     >
       {children}

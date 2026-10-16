@@ -41,7 +41,7 @@ export function PageHeader({
 }
 
 export const eyebrowClass =
-  "mb-2 font-meta text-xs font-semibold tracking-[0.08em] text-muted uppercase";
+  "mb-1.5 text-sm font-medium text-muted";
 
 export const sectionTitleClass =
   "text-lg font-semibold tracking-[-0.02em] text-ink";
@@ -61,7 +61,7 @@ export function EmptyState({
   return (
     <div
       className={cx(
-        "rounded-panel border border-dashed border-line-strong px-5 py-10 text-center sm:px-10",
+        "rounded-panel bg-paper px-5 py-10 text-center sm:px-10",
         className,
       )}
     >
