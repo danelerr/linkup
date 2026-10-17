@@ -30,7 +30,7 @@ export function SiteFooter({ actionBar = false }: { actionBar?: boolean }) {
             Cómo verificamos
           </Link>
           <Link className="hover:text-white hover:underline" href="/agregar">
-            Agregar información
+            Publicar una oportunidad
           </Link>
         </nav>
       </div>

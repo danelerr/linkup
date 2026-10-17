@@ -99,7 +99,7 @@ export default async function OrganizationPanelPage({
           <h2 className={sectionTitleClass}>Oportunidades abiertas</h2>
           <Link
             className={buttonClass({ variant: "secondary", size: "sm" })}
-            href={`/agregar?tipo=oportunidad&startup=${slug}`}
+            href={`/agregar?startup=${slug}`}
           >
             <Plus className="size-4" aria-hidden="true" />
             Proponer otra

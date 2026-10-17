@@ -23,7 +23,9 @@ export async function POST(request: Request) {
     });
     if (
       !parsed.success ||
-      !["startup", "opportunity"].includes(parsed.data.kind)
+      !["startup", "opportunity"].includes(parsed.data.kind) ||
+      parsed.data.organizationName.length < 2 ||
+      !parsed.data.sourceUrl
     ) {
       results.push({
         row: index + 1,
@@ -32,9 +34,18 @@ export async function POST(request: Request) {
       });
       continue;
     }
-    const { company: _company, ...data } = parsed.data;
-    void _company;
-    if (await duplicateSubmission(data.kind, data.sourceUrl, data.organizationName)) {
+    const { kind, organizationName, websiteUrl, opportunityTitle, sourceUrl } =
+      parsed.data;
+    const data = {
+      kind,
+      contactEmail: parsed.data.contactEmail,
+      organizationName,
+      websiteUrl,
+      opportunityTitle,
+      sourceUrl,
+      notes: parsed.data.notes,
+    };
+    if (await duplicateSubmission(kind, sourceUrl, organizationName)) {
       results.push({
         row: index + 1,
         status: "duplicate",

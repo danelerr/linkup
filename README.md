@@ -11,7 +11,7 @@ Hecho con Next.js, React, TypeScript, Tailwind CSS, Better Auth y PostgreSQL (Ne
 - [Producto](docs/producto.md): qué es, para quién, alcance del MVP, métrica norte, negocio y piloto.
 - [Marca e interfaz](docs/marca.md): logotipo, paleta, tipografía, layout, voz y contraste.
 - [Confianza y privacidad](docs/confianza-y-privacidad.md): qué significa cada etiqueta, qué protege la alfa y qué falta antes del piloto.
-- [Decisiones y asuntos abiertos](docs/decisiones.md): registro D-001 a D-030 y O-001 a O-015. Prevalece si otro documento lo contradice.
+- [Decisiones y asuntos abiertos](docs/decisiones.md): registro D-001 a D-031 y O-001 a O-015. Prevalece si otro documento lo contradice.
 - [Infraestructura y costos](docs/infraestructura-y-costos.md): opciones de alojamiento, base de datos y correo.
 - [Base de datos](docs/base-de-datos.md): cómo entrar, tablas, roles y valores válidos, consultas frecuentes y scripts.
 
@@ -55,7 +55,7 @@ Las fichas ficticias (`LINKUP_SEED_DEMO=true`) solo deben usarse con un `DATABAS
 
    Si alguien olvida su contraseña, con correo configurado entra con un código desde «¿Olvidaste tu contraseña?» y elige otra en Para ti → Perfil. Sin correo: `npm run password -- --email persona@correo.com` genera una contraseña temporal, cierra sus sesiones y deja registro. Compártela por un canal privado; la persona la cambia en Para ti → Perfil.
 3. Abre `/admin/catalogo`: agrega startups y oportunidades, edita condiciones, guarda borradores o cierra registros.
-4. Los envíos de `/agregar` (requieren cuenta; hasta 5 por día y cuenta) y las importaciones CSV/JSON de `/admin/importar` llegan a `/admin`. Se publican desde el editor, después de revisar la fuente. Aprobar y publicar son una sola transacción.
+4. Los envíos de `/agregar` (requieren cuenta; hasta 5 por día y cuenta) y las importaciones CSV/JSON de `/admin/importar` llegan a `/admin`. Se publican desde el editor, después de revisar la fuente. Aprobar y publicar son una sola transacción. Si una oportunidad llega con una startup nueva, «Crear la startup y seguir» crea primero la startup y lleva a la oportunidad; si quien la envió dice representar a la startup, al publicar se le puede dar acceso de responsable.
 5. Una corrección se aplica al registro existente. Reclamar una startup requiere cuenta y aprobación explícita de una persona administradora; tener un correo no acredita representación.
 6. Roles: la primera administración se concede por terminal (paso 2). Después, en `/admin/personas` una persona administradora nombra curaduría (revisa envíos y edita el catálogo) u otra administración; nadie cambia su propio rol. Cada startup gestiona su equipo en `/organizacion/<startup>/equipo`: su responsable suma cuentas existentes como responsable, selección de personas (ve y actualiza candidatos) o solo lectura, y siempre queda al menos una persona responsable.
 

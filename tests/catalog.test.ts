@@ -327,7 +327,7 @@ test("similar opportunities require the same area and experience, not just emplo
       slug: "match-project",
       area: "Ingeniería",
       level: "Senior",
-      type: "Proyecto pagado" as const,
+      type: "Proyecto" as const,
     },
     {
       slug: "match-onsite",

@@ -26,6 +26,7 @@ import {
 } from "@/db/schema";
 import { canonicalSource } from "@/lib/catalog";
 import { normalizeText } from "@/lib/catalog-types";
+import type { SubmissionPayload } from "@/lib/submission-input";
 
 export type TalentProfile = {
   objective: string;
@@ -578,6 +579,7 @@ export async function createSubmission(input: {
   opportunityTitle: string;
   sourceUrl: string;
   notes: string;
+  payload?: SubmissionPayload;
 }) {
   const id = crypto.randomUUID();
   await getDb()

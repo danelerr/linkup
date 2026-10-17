@@ -32,7 +32,7 @@ export type Opportunity = {
   title: string;
   summary: string;
   description: string;
-  type: "Empleo" | "Pasantía" | "Proyecto pagado" | "Trainee" | "Programa";
+  type: OpportunityType;
   area: string;
   level: string;
   modality: "Remoto" | "Híbrido" | "Presencial";
@@ -89,8 +89,10 @@ export function normalizeText(value: string) {
 export const opportunityTypes = [
   "Empleo",
   "Pasantía",
-  "Proyecto pagado",
   "Trainee",
+  "Proyecto",
   "Programa",
+  "Beca",
 ] as const;
+export type OpportunityType = (typeof opportunityTypes)[number];
 export const modalities = ["Remoto", "Híbrido", "Presencial"] as const;

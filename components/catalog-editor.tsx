@@ -9,6 +9,8 @@ import { StateIcon } from "@/components/state-icon";
 import { Notice } from "@/components/detail";
 import { buttonClass, textLinkClass } from "@/components/ui/button";
 import {
+  Check,
+  checkClass,
   controlClass,
   Field as FieldShell,
   FormError,
@@ -138,15 +140,22 @@ export function CatalogEditor({
   organizations,
   existingSlug,
   submissionId,
+  grantAccessTo,
+  preparing = false,
 }: {
   kind: "startup" | "opportunity";
   initial: Record<string, unknown>;
   organizations: { slug: string; name: string }[];
   existingSlug?: string;
   submissionId?: string;
+  /** Email of a proposer who says they represent the startup. */
+  grantAccessTo?: string;
+  /** Saving creates a proposal's new startup; it does not approve it. */
+  preparing?: boolean;
 }) {
   const router = useRouter();
   const [data, setData] = useState(initial);
+  const [grantAccess, setGrantAccess] = useState(Boolean(grantAccessTo));
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -167,6 +176,7 @@ export function CatalogEditor({
         data,
         existingSlug,
         submissionId,
+        grantAccess: Boolean(grantAccessTo) && grantAccess,
         expectedUpdatedAt: data.updatedAt,
         reason,
       }),
@@ -180,7 +190,8 @@ export function CatalogEditor({
     setSaved(true);
     setData((current) => ({ ...current, updatedAt: result.updatedAt }));
     router.replace(
-      `/admin/catalogo/editar?tipo=${kind}&slug=${encodeURIComponent(result.slug)}`,
+      result.next ??
+        `/admin/catalogo/editar?tipo=${kind}&slug=${encodeURIComponent(result.slug)}`,
     );
     router.refresh();
   }
@@ -254,7 +265,7 @@ export function CatalogEditor({
   }
   return (
     <form className="grid gap-8" onSubmit={submit}>
-      {submissionId && (
+      {submissionId && !preparing && (
         <Notice>
           Al publicar se aprobará el envío asociado. Comprueba la fuente antes
           de continuar.
@@ -340,6 +351,27 @@ export function CatalogEditor({
           Los borradores no son públicos. Cerrar un registro retira sus
           oportunidades de la búsqueda activa.
         </p>
+        {grantAccessTo && (
+          <Check
+            className="sm:col-span-2"
+            input={
+              <input
+                className={checkClass}
+                type="checkbox"
+                checked={grantAccess}
+                onChange={(event) => setGrantAccess(event.target.checked)}
+              />
+            }
+          >
+            <span className="font-semibold text-ink">
+              Dar acceso de responsable a {grantAccessTo}
+            </span>
+            <span className={`${hintClass} mt-0.5 block`}>
+              Dice representar a la startup. Revisa el enlace de su rol antes
+              de publicar.
+            </span>
+          </Check>
+        )}
       </div>
 
       <div className="grid gap-3">

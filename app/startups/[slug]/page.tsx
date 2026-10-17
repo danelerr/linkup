@@ -247,6 +247,12 @@ export default async function StartupDetailPage({
             >
               ¿Representas a {organization.name}?
             </Link>
+            <Link
+              className={cx(textLinkClass, "mt-2 block text-center text-[13px]")}
+              href={`/agregar?tipo=correccion&startup=${organization.slug}`}
+            >
+              ¿Algo está mal? Corrígelo
+            </Link>
           </aside>
         </div>
       </article>

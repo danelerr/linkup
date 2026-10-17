@@ -31,7 +31,7 @@ No hace falta instalar un gestor de base de datos; DBeaver, TablePlus o `psql` s
 | Actividad | `saved_opportunities`, `saved_searches`, `alert_notifications` | Guardados, alertas y sus avisos. |
 | | `applications`, `application_events` | Postulaciones y cada cambio de estado. |
 | Startups | `organization_members` | Quién gestiona cada startup y con qué rol. |
-| Moderación | `submissions` | Lo que la gente propone desde `/agregar`. |
+| Moderación | `submissions` | Lo que la gente propone desde `/agregar`. `payload` guarda lo que no tiene columna propia: la startup elegida (`organizationSlug`), qué hace una startup nueva, el tipo de oportunidad y si la persona dice representar a la startup (`represents`, `roleUrl`). |
 | | `moderation_decisions`, `audit_events` | Decisiones sobre propuestas y registro de acciones sensibles. |
 
 ## Valores válidos
@@ -41,12 +41,13 @@ No hace falta instalar un gestor de base de datos; DBeaver, TablePlus o `psql` s
 | `users.role` | `talent` (por defecto), `curator`, `admin` | Sí |
 | `organization_members.member_role` | `owner` (Responsable), `recruiter` (Selección de personas), `viewer` (Solo lectura) | Sí |
 | `catalog_organizations.status`, `catalog_opportunities.status` | `draft`, `published`, `closed` | Sí |
-| `submissions.kind` | `startup`, `opportunity`, `claim`, `correction` | Sí |
+| `submissions.kind` | `opportunity` (publicar una oportunidad), `startup` (solo la startup), `claim` (gestionar una startup), `correction` | Sí |
 | `submissions.status` | `pending`, `approved`, `rejected` | Sí |
 | `applications.mode` | `native` (dentro de LinkUp), `external` (sitio oficial) | No |
 | `applications.status` | `enviada`, `vista`, `contactada`, `entrevista`, `oferta`, `seleccionada`, `no_continua`, `retirada`, `sin_respuesta` | No |
 | `saved_searches.frequency` | `diaria`, `semanal` | No |
 | `talent_profiles.privacy` | `private`, `applications` | No |
+| `catalog_opportunities.type` | `Empleo`, `Pasantía`, `Trainee`, `Proyecto`, `Programa`, `Beca` | No (lo valida el editor) |
 
 Qué puede hacer cada rol de `users.role`: `talent` guarda, postula y crea alertas; `curator` además revisa propuestas y edita el catálogo; `admin` además gestiona personas en `/admin/personas`.
 

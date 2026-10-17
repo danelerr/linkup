@@ -8,6 +8,7 @@ import { EmptyState, PageHeader } from "@/components/ui/layout";
 import { userRoleLabels } from "@/lib/application-status";
 import { formatShortDate, getOrganizations } from "@/lib/catalog";
 import { requireOperator } from "@/lib/permissions";
+import type { SubmissionPayload } from "@/lib/submission-input";
 import { getPilotMetrics, listPendingSubmissions } from "@/lib/user-data";
 import { isSafeHttpUrl } from "@/lib/validation";
 
@@ -17,10 +18,18 @@ export const metadata: Metadata = {
 };
 
 const kindLabel: Record<string, string> = {
-  startup: "Nueva startup",
-  opportunity: "Nueva oportunidad",
-  claim: "Reclamación",
+  startup: "Startup nueva",
+  opportunity: "Oportunidad",
+  claim: "Gestionar startup",
   correction: "Corrección",
+};
+
+// What the main link of each kind of proposal points to.
+const sourceLabel: Record<string, string> = {
+  startup: "Sitio web",
+  opportunity: "Publicación",
+  claim: "Rol en la startup",
+  correction: "Respaldo",
 };
 
 const factLabel =
@@ -83,11 +92,17 @@ export default async function AdminPage() {
         {pendingRows.length ? (
           <div className="grid gap-4">
             {pendingRows.map((row) => {
-              const suggested = organizations.find(
-                (organization) =>
-                  organization.name.toLocaleLowerCase() ===
-                  row.organizationName.toLocaleLowerCase(),
-              );
+              const payload = (row.payload ?? {}) as SubmissionPayload;
+              const suggested =
+                payload.organizationSlug ??
+                organizations.find(
+                  (organization) =>
+                    organization.name.toLocaleLowerCase() ===
+                    row.organizationName.toLocaleLowerCase(),
+                )?.slug;
+              // Proposals sent before payload existed have none of these.
+              const newStartup =
+                row.kind === "opportunity" && !payload.organizationSlug;
               return (
                 <article
                   className="rounded-panel bg-paper p-5 sm:p-6"
@@ -95,15 +110,25 @@ export default async function AdminPage() {
                 >
                   <header className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <Badge tone={row.kind === "claim" ? "warning" : "info"}>
-                        {kindLabel[row.kind] ?? row.kind}
-                      </Badge>
+                      <div className="flex flex-wrap gap-1.5">
+                        <Badge
+                          tone={row.kind === "claim" ? "warning" : "info"}
+                        >
+                          {kindLabel[row.kind] ?? row.kind}
+                          {payload.opportunityType &&
+                            ` · ${payload.opportunityType}`}
+                        </Badge>
+                        {payload.represents && (
+                          <Badge tone="warning">Dice representarla</Badge>
+                        )}
+                      </div>
                       <h2 className="mt-2 text-lg font-semibold tracking-[-0.02em]">
                         {row.opportunityTitle || row.organizationName}
                       </h2>
                       {row.opportunityTitle && (
                         <p className="text-sm text-body">
                           {row.organizationName}
+                          {newStartup && " · startup nueva"}
                         </p>
                       )}
                     </div>
@@ -117,7 +142,9 @@ export default async function AdminPage() {
                       <dd className="mt-0.5 break-all">{row.contactEmail}</dd>
                     </div>
                     <div className="min-w-0">
-                      <dt className={factLabel}>Fuente</dt>
+                      <dt className={factLabel}>
+                        {sourceLabel[row.kind] ?? "Fuente"}
+                      </dt>
                       <dd className="mt-0.5">
                         <ExternalValue
                           url={
@@ -126,9 +153,9 @@ export default async function AdminPage() {
                         />
                       </dd>
                     </div>
-                    {row.websiteUrl && (
+                    {row.websiteUrl && row.kind !== "startup" && (
                       <div className="min-w-0">
-                        <dt className={factLabel}>Sitio</dt>
+                        <dt className={factLabel}>Sitio de la startup</dt>
                         <dd className="mt-0.5">
                           <ExternalValue
                             url={
@@ -140,9 +167,31 @@ export default async function AdminPage() {
                         </dd>
                       </div>
                     )}
+                    {payload.startupDescription && (
+                      <div className="sm:col-span-2">
+                        <dt className={factLabel}>Qué hace la startup</dt>
+                        <dd className="mt-0.5 leading-6 text-body">
+                          {payload.startupDescription}
+                        </dd>
+                      </div>
+                    )}
+                    {payload.represents && (
+                      <div className="min-w-0 sm:col-span-2">
+                        <dt className={factLabel}>Su rol en la startup</dt>
+                        <dd className="mt-0.5">
+                          <ExternalValue
+                            url={
+                              payload.roleUrl && isSafeHttpUrl(payload.roleUrl)
+                                ? payload.roleUrl
+                                : null
+                            }
+                          />
+                        </dd>
+                      </div>
+                    )}
                     {row.notes && (
                       <div className="sm:col-span-2">
-                        <dt className={factLabel}>Contexto</dt>
+                        <dt className={factLabel}>Comentario</dt>
                         <dd className="mt-0.5 leading-6 text-body">
                           {row.notes}
                         </dd>
@@ -152,7 +201,8 @@ export default async function AdminPage() {
                   <AdminSubmissionActions
                     id={row.id}
                     kind={row.kind}
-                    suggestedSlug={suggested?.slug}
+                    suggestedSlug={suggested}
+                    needsStartup={newStartup}
                     organizations={options}
                   />
                 </article>

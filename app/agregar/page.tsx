@@ -2,24 +2,54 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BackLink } from "@/components/detail";
 import { SiteShell } from "@/components/site-shell";
-import { SubmissionForm } from "@/components/submission-form";
+import {
+  SubmissionForm,
+  type SubmissionMode,
+} from "@/components/submission-form";
 import { buttonClass, textLinkClass } from "@/components/ui/button";
 import { EmptyState, PageHeader } from "@/components/ui/layout";
-import { organizationBySlug } from "@/lib/catalog";
+import { getOrganizations } from "@/lib/catalog";
 import { getCurrentUser, signInPath } from "@/lib/session";
 
-export const metadata: Metadata = {
-  title: "Agregar información",
-  description:
-    "Propón una startup, oportunidad o corrección para revisión de LinkUp.",
-  alternates: { canonical: "/agregar" },
-};
-
-const kinds = {
-  oportunidad: "opportunity",
+const modes: Record<string, SubmissionMode> = {
+  startup: "startup",
   reclamo: "claim",
   correccion: "correction",
-} as const;
+};
+
+const headers: Record<SubmissionMode, { title: string; description: string }> =
+  {
+    opportunity: {
+      title: "Publicar una oportunidad",
+      description:
+        "Empleos, pasantías, proyectos, programas o becas en startups. Revisamos cada una antes de publicarla.",
+    },
+    startup: {
+      title: "Agregar una startup",
+      description:
+        "Para startups que todavía no están en LinkUp, aunque no tengan oportunidades abiertas.",
+    },
+    claim: {
+      title: "Gestionar tu startup",
+      description:
+        "Pide acceso a su panel para publicar oportunidades, sumar a tu equipo y ver postulaciones.",
+    },
+    correction: {
+      title: "Corregir información",
+      description:
+        "Si un dato publicado cambió o es incorrecto, cuéntanos y lo revisamos.",
+    },
+  };
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ tipo?: string }>;
+}): Promise<Metadata> {
+  const { title, description } =
+    headers[modes[(await searchParams).tipo ?? ""] ?? "opportunity"];
+  return { title, description, alternates: { canonical: "/agregar" } };
+}
 
 export default async function AddPage({
   searchParams,
@@ -27,52 +57,57 @@ export default async function AddPage({
   searchParams: Promise<{ tipo?: string; startup?: string }>;
 }) {
   const params = await searchParams;
-  const initialKind =
-    kinds[params.tipo as keyof typeof kinds] ?? ("startup" as const);
-  const organization = params.startup
-    ? await organizationBySlug(params.startup)
-    : null;
+  const mode = modes[params.tipo ?? ""] ?? "opportunity";
   const user = await getCurrentUser();
+  const organizations = user
+    ? (await getOrganizations()).map(({ slug, name }) => ({ slug, name }))
+    : [];
   const returnTo = `/agregar?${new URLSearchParams(
     Object.entries(params).filter(
       (entry): entry is [string, string] => typeof entry[1] === "string",
     ),
   )}`;
+  const { title, description } = headers[mode];
   return (
     <SiteShell>
       <div className="mx-auto max-w-[720px] pt-4 pb-24 sm:pt-8">
         <BackLink href="/">Volver a explorar</BackLink>
-        <PageHeader
-          className="mt-4"
-          title="Agregar información"
-          description={
-            <>
-              Propón una startup, una vacante o una corrección. Revisamos la
-              fuente antes de publicar.{" "}
-              <Link className={textLinkClass} href="/">
-                Busca primero en el directorio
-              </Link>{" "}
-              para no duplicar.
-            </>
-          }
-        />
+        <PageHeader className="mt-4" title={title} description={description} />
+        {mode === "opportunity" && (
+          <p className="mt-3 text-sm text-muted">
+            ¿La startup no tiene oportunidades abiertas?{" "}
+            <Link className={textLinkClass} href="/agregar?tipo=startup">
+              Agrégala sola
+            </Link>
+          </p>
+        )}
+        {mode === "startup" && (
+          <p className="mt-3 text-sm text-muted">
+            ¿Tiene una oportunidad abierta?{" "}
+            <Link className={textLinkClass} href="/agregar">
+              Publícala y la startup entra con ella
+            </Link>
+          </p>
+        )}
         {user ? (
           <SubmissionForm
+            key={mode}
             accountEmail={user.email}
-            initialKind={initialKind}
-            initialOrganization={organization?.name ?? ""}
+            mode={mode}
+            organizations={organizations}
+            initialSlug={params.startup}
           />
         ) : (
           <EmptyState
             className="mt-10"
-            title="Necesitas una cuenta para proponer información"
+            title="Ingresa para enviarla"
             actions={
               <Link className={buttonClass()} href={signInPath(returnTo, true)}>
-                Ingresar o crear cuenta
+                Ingresar
               </Link>
             }
           >
-            Así podemos escribirte si algo de tu propuesta no se entiende.
+            Así podemos escribirte si necesitamos confirmar algo.
           </EmptyState>
         )}
       </div>

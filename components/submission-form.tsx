@@ -1,86 +1,96 @@
 "use client";
 
+import { useState, type FormEvent, type ReactNode } from "react";
+import Link from "next/link";
+import { CheckCircle2, LoaderCircle, X } from "lucide-react";
 import { clientRequest } from "@/lib/client-request";
-
-import { useState, type FormEvent } from "react";
-import { CheckCircle2, LoaderCircle } from "lucide-react";
-import { buttonClass } from "@/components/ui/button";
+import { opportunityTypes, type OpportunityType } from "@/lib/catalog-types";
 import {
+  StartupPicker,
+  type StartupChoice,
+  type StartupOption,
+} from "@/components/startup-picker";
+import { buttonClass, textLinkClass } from "@/components/ui/button";
+import {
+  Check,
+  checkClass,
   controlClass,
   Field,
   FormError,
   textareaClass,
 } from "@/components/ui/field";
-import { eyebrowClass } from "@/components/ui/layout";
 import { cx } from "@/lib/cx";
 
-type SubmissionKind = "startup" | "opportunity" | "claim" | "correction";
+export type SubmissionMode = "opportunity" | "startup" | "claim" | "correction";
 
-// Each kind asks for one link, the one a reviewer needs to check it.
-const labels: Record<
-  SubmissionKind,
-  { title: string; description: string; link: string; linkHint: string }
-> = {
-  startup: {
-    title: "Agregar una startup",
-    description: "Una empresa que todavía no está en LinkUp.",
-    link: "Sitio web de la startup",
-    linkHint: "Lo revisamos para confirmar que existe antes de publicarla.",
-  },
-  opportunity: {
-    title: "Agregar una oportunidad",
-    description: "Una vacante, pasantía, proyecto o programa vigente.",
-    link: "Enlace a la publicación",
-    linkHint: "La página donde está publicada, para confirmar que sigue abierta.",
-  },
-  claim: {
-    title: "Reclamar una startup",
-    description: "Representas a la startup y quieres gestionarla.",
-    link: "Enlace que muestre tu rol en la startup",
-    linkHint: "Por ejemplo, tu perfil de LinkedIn o la página del equipo donde apareces.",
-  },
-  correction: {
-    title: "Corregir información",
-    description: "Un dato publicado cambió o es incorrecto.",
-    link: "Enlace que respalde la corrección",
-    linkHint: "Una página oficial donde se vea el dato correcto.",
-  },
+const titleExamples: Record<OpportunityType, string> = {
+  Empleo: "Ej. Desarrollador/a frontend",
+  Pasantía: "Ej. Pasantía en marketing",
+  Trainee: "Ej. Trainee de operaciones",
+  Proyecto: "Ej. Rediseño del sitio web",
+  Programa: "Ej. Programa de aceleración 2026",
+  Beca: "Ej. Beca para estudiar programación",
 };
 
 export function SubmissionForm({
   accountEmail,
-  initialKind = "startup",
-  initialOrganization = "",
+  mode,
+  organizations,
+  initialSlug,
 }: {
   accountEmail: string;
-  initialKind?: SubmissionKind;
-  initialOrganization?: string;
+  mode: SubmissionMode;
+  /** Published startups, for the picker. */
+  organizations: StartupOption[];
+  initialSlug?: string;
 }) {
-  const [kind, setKind] = useState<SubmissionKind>(initialKind);
-  const [organizationName, setOrganizationName] = useState(initialOrganization);
-  const [opportunityTitle, setOpportunityTitle] = useState("");
-  const [sourceUrl, setSourceUrl] = useState("");
+  const initial = organizations.find((item) => item.slug === initialSlug);
+  const [startup, setStartup] = useState<StartupChoice | null>(
+    initial ? { kind: "existing", ...initial } : null,
+  );
+  const [website, setWebsite] = useState("");
+  const [description, setDescription] = useState("");
+  const [type, setType] = useState<OpportunityType | "">("");
+  const [title, setTitle] = useState("");
+  const [link, setLink] = useState("");
+  const [represents, setRepresents] = useState(false);
+  const [roleUrl, setRoleUrl] = useState("");
   const [notes, setNotes] = useState("");
+  const [showNotes, setShowNotes] = useState(false);
   const [state, setState] = useState<"idle" | "sending" | "success" | "error">(
     "idle",
   );
   const [message, setMessage] = useState("");
   const [reference, setReference] = useState("");
 
+  const isNew = startup?.kind === "new";
+  const startupName = startup?.name ?? "";
+  // Adding a startup that is already listed has nothing to send.
+  const alreadyListed = mode === "startup" && startup?.kind === "existing";
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!startup) {
+      setState("error");
+      setMessage("Elige la startup.");
+      return;
+    }
     setState("sending");
     setMessage("");
     const response = await clientRequest("/api/submissions", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
-        kind,
-        organizationName,
-        // A startup's own site is both its website and its source.
-        websiteUrl: kind === "startup" ? sourceUrl : "",
-        opportunityTitle,
-        sourceUrl,
+        kind: mode,
+        organizationSlug: startup.kind === "existing" ? startup.slug : "",
+        organizationName: isNew ? startup.name : "",
+        websiteUrl: isNew ? website : "",
+        startupDescription: isNew ? description : "",
+        opportunityType: mode === "opportunity" ? type : "",
+        opportunityTitle: mode === "opportunity" ? title : "",
+        sourceUrl: mode === "opportunity" || mode === "correction" ? link : "",
+        represents: mode === "claim" ? false : represents,
+        roleUrl: mode === "claim" || represents ? roleUrl : "",
         notes,
         company: "",
       }),
@@ -98,143 +108,323 @@ export function SubmissionForm({
     setState("success");
   }
 
-  if (state === "success") {
+  if (state === "success")
     return (
-      <div
-        className="mt-10 rounded-panel bg-success-soft p-6 sm:p-8"
-        role="status"
-      >
+      <div className="mt-10 rounded-panel bg-success-soft p-6 sm:p-8" role="status">
         <CheckCircle2 className="size-7 text-success" aria-hidden="true" />
-        <p className={cx(eyebrowClass, "mt-4 text-success")}>
+        <p className="mt-4 font-meta text-[13px] text-success">
           Recibido · {reference}
         </p>
-        <h2 className="text-xl font-semibold tracking-[-0.02em]">
-          Gracias. Lo revisaremos antes de publicarlo.
+        <h2 className="mt-1 text-lg font-semibold tracking-[-0.02em]">
+          {mode === "claim" || mode === "correction"
+            ? "Gracias. Lo revisamos y te respondemos."
+            : "Gracias. La revisamos antes de publicarla."}
         </h2>
         <p className="mt-2 text-[15px] leading-6 text-body">
-          La información queda pendiente. Si necesitamos confirmar algo,
-          escribiremos a {accountEmail}.
+          {(represents || mode === "claim") &&
+            `Cuando lo aprobemos, verás el panel de ${startupName} en Para ti. `}
+          Si necesitamos confirmar algo, te escribiremos a {accountEmail}.
         </p>
         <button
           className={buttonClass({ variant: "secondary", className: "mt-6" })}
           type="button"
-          onClick={() => {
-            setState("idle");
-            setSourceUrl("");
-            setNotes("");
-          }}
+          onClick={() => window.location.reload()}
         >
-          Enviar otro registro
+          Enviar otra
         </button>
       </div>
     );
-  }
 
   return (
-    <form className="mt-10 grid gap-8" onSubmit={submit}>
-      <fieldset>
-        <legend className="text-sm font-semibold text-body">
-          ¿Qué quieres hacer?
-        </legend>
-        <div className="mt-3 grid gap-2 sm:grid-cols-2">
-          {(Object.keys(labels) as SubmissionKind[]).map((item) => (
-            <label
-              key={item}
-              className={cx(
-                "flex cursor-pointer gap-3 rounded-control border p-4 transition-colors",
-                kind === item
-                  ? "border-action bg-action/5 ring-1 ring-action"
-                  : "border-transparent bg-paper hover:bg-surface",
-              )}
+    <form className="mt-10 grid gap-10" onSubmit={submit}>
+      <Section
+        title={
+          mode === "opportunity"
+            ? "¿Qué startup la publica?"
+            : mode === "correction"
+              ? "¿Sobre qué startup?"
+              : "Startup"
+        }
+      >
+        {startup ? (
+          <ChosenStartup
+            choice={startup}
+            onClear={() => {
+              setStartup(null);
+              setRepresents(false);
+            }}
+          />
+        ) : (
+          <StartupPicker
+            organizations={organizations}
+            allowNew={mode === "opportunity" || mode === "startup"}
+            onChange={setStartup}
+          />
+        )}
+        {alreadyListed && startup && (
+          <div className="rounded-control bg-surface px-4 py-3 text-sm leading-6 text-body">
+            <p className="font-semibold text-ink">
+              {startup.name} ya está en LinkUp.
+            </p>
+            <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+              <Link
+                className={textLinkClass}
+                href={`/agregar?startup=${startup.slug}`}
+              >
+                Publicar una oportunidad suya
+              </Link>
+              <Link
+                className={textLinkClass}
+                href={`/agregar?tipo=reclamo&startup=${startup.slug}`}
+              >
+                ¿La representas? Pide acceso
+              </Link>
+            </p>
+          </div>
+        )}
+        {isNew && (
+          <div className="grid gap-4">
+            <Field
+              label="Sitio web"
+              hint="Lo revisamos para confirmar que la startup existe."
             >
               <input
-                className="mt-1 size-4 shrink-0 accent-action"
-                type="radio"
-                name="kind"
-                value={item}
-                checked={kind === item}
-                onChange={() => setKind(item)}
+                className={controlClass}
+                type="url"
+                required
+                placeholder="https://"
+                value={website}
+                onChange={(event) => setWebsite(event.target.value)}
               />
-              <span className="text-[15px] font-semibold text-ink">
-                {labels[item].title}
-                <span className="mt-0.5 block text-[13px] leading-5 font-normal text-muted">
-                  {labels[item].description}
-                </span>
-              </span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
+            </Field>
+            <Field label="Qué hace, en una línea">
+              <input
+                className={controlClass}
+                required
+                minLength={10}
+                maxLength={220}
+                placeholder="Ej. Pagos con QR para comercios de barrio"
+                value={description}
+                onChange={(event) => setDescription(event.target.value)}
+              />
+            </Field>
+          </div>
+        )}
+      </Section>
 
-      <div className="grid gap-5 border-t border-line pt-8">
-        <Field label="Nombre de la startup">
-          <input
-            className={controlClass}
-            required
-            minLength={2}
-            maxLength={120}
-            value={organizationName}
-            onChange={(event) => setOrganizationName(event.target.value)}
-            placeholder="Nombre público"
-          />
-        </Field>
-        {kind === "opportunity" && (
-          <Field label="Título de la oportunidad">
+      {mode === "opportunity" && (
+        <Section title="La oportunidad">
+          <fieldset>
+            <legend className="text-sm font-semibold text-body">Tipo</legend>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {opportunityTypes.map((item) => (
+                <label key={item} className="cursor-pointer">
+                  <input
+                    className="peer sr-only"
+                    type="radio"
+                    name="type"
+                    required
+                    value={item}
+                    checked={type === item}
+                    onChange={() => setType(item)}
+                  />
+                  <span className="inline-flex min-h-10 items-center rounded-full bg-paper px-4 text-sm font-semibold text-body transition-colors peer-checked:bg-ink peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-action peer-focus-visible:ring-offset-2 hover:bg-surface peer-checked:hover:bg-ink">
+                    {item}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <Field label="Título">
             <input
               className={controlClass}
               required
+              minLength={3}
               maxLength={160}
-              value={opportunityTitle}
-              onChange={(event) => setOpportunityTitle(event.target.value)}
-              placeholder="Ej. Frontend developer junior"
+              placeholder={type ? titleExamples[type] : titleExamples.Empleo}
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
             />
           </Field>
-        )}
-        <Field label={labels[kind].link} hint={labels[kind].linkHint}>
-          <input
-            className={controlClass}
-            type="url"
-            required
-            value={sourceUrl}
-            onChange={(event) => setSourceUrl(event.target.value)}
-            placeholder="https://"
-          />
-        </Field>
-        <Field label="Contexto" optional>
-          <textarea
-            className={textareaClass}
-            maxLength={1200}
-            value={notes}
-            onChange={(event) => setNotes(event.target.value)}
-            placeholder={
-              kind === "claim"
-                ? "Cuéntanos cuál es tu rol y cómo podemos comprobarlo."
-                : "Algo que debamos saber al verificar esta información."
-            }
-          />
-        </Field>
-      </div>
+          <Field
+            label="Enlace a la publicación"
+            hint="La página donde está publicada o donde se postula."
+          >
+            <input
+              className={controlClass}
+              type="url"
+              required
+              placeholder="https://"
+              value={link}
+              onChange={(event) => setLink(event.target.value)}
+            />
+          </Field>
+        </Section>
+      )}
 
-      <div className="grid gap-4 border-t border-line pt-6">
-        <p className="text-[13px] leading-5 text-muted">
-          Lo envías desde tu cuenta{" "}
-          <strong className="text-body">{accountEmail}</strong>; si necesitamos
-          confirmar algo, te escribiremos ahí. Al enviar confirmas que la
-          información es pública o que tienes autorización para compartirla.
-          Puedes enviar hasta 5 por día.
-        </p>
-        {state === "error" && <FormError>{message}</FormError>}
-        <button
-          className={buttonClass({ className: "sm:justify-self-start" })}
-          type="submit"
-          disabled={state === "sending"}
-        >
-          {state === "sending" && (
-            <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
+      {mode === "claim" && (
+        <Section title="Tu rol">
+          <Field
+            label="Enlace que muestre tu rol en la startup"
+            hint="Tu perfil de LinkedIn o la página del equipo donde apareces."
+          >
+            <input
+              className={controlClass}
+              type="url"
+              required
+              placeholder="https://"
+              value={roleUrl}
+              onChange={(event) => setRoleUrl(event.target.value)}
+            />
+          </Field>
+        </Section>
+      )}
+
+      {mode === "correction" && (
+        <Section title="La corrección">
+          <Field label="Qué hay que corregir">
+            <textarea
+              className={textareaClass}
+              required
+              minLength={10}
+              maxLength={1200}
+              placeholder="Ej. La vacante de diseño ya cerró el 10 de octubre."
+              value={notes}
+              onChange={(event) => setNotes(event.target.value)}
+            />
+          </Field>
+          <Field
+            label="Enlace que lo respalde"
+            hint="Una página oficial donde se vea el dato correcto."
+          >
+            <input
+              className={controlClass}
+              type="url"
+              required
+              placeholder="https://"
+              value={link}
+              onChange={(event) => setLink(event.target.value)}
+            />
+          </Field>
+        </Section>
+      )}
+
+      {!alreadyListed && (
+        <div className="grid gap-5 border-t border-line pt-6">
+          {(mode === "opportunity" || mode === "startup") && (
+            <div className="grid gap-4">
+              <Check
+                input={
+                  <input
+                    className={checkClass}
+                    type="checkbox"
+                    checked={represents}
+                    onChange={(event) => setRepresents(event.target.checked)}
+                  />
+                }
+              >
+                <span className="font-semibold text-ink">
+                  Represento a {startupName || "esta startup"}
+                </span>
+                <span className="mt-0.5 block text-[13px] leading-5 text-muted">
+                  Al aprobarlo, te damos su panel para publicar oportunidades,
+                  sumar a tu equipo y ver postulaciones.
+                </span>
+              </Check>
+              {represents && (
+                <Field
+                  label="Enlace que muestre tu rol en la startup"
+                  hint="Tu perfil de LinkedIn o la página del equipo donde apareces."
+                >
+                  <input
+                    className={controlClass}
+                    type="url"
+                    required
+                    placeholder="https://"
+                    value={roleUrl}
+                    onChange={(event) => setRoleUrl(event.target.value)}
+                  />
+                </Field>
+              )}
+            </div>
           )}
-          {state === "sending" ? "Enviando…" : "Enviar para revisión"}
-        </button>
-      </div>
+          {mode !== "correction" &&
+            (showNotes ? (
+              <Field label="Comentario" optional>
+                <textarea
+                  className={textareaClass}
+                  maxLength={1200}
+                  placeholder="Algo que debamos saber para revisarla."
+                  value={notes}
+                  onChange={(event) => setNotes(event.target.value)}
+                />
+              </Field>
+            ) : (
+              <button
+                type="button"
+                className={cx(textLinkClass, "justify-self-start text-sm")}
+                onClick={() => setShowNotes(true)}
+              >
+                Agregar un comentario
+              </button>
+            ))}
+          <p className="text-[13px] leading-5 text-muted">
+            Lo envías desde{" "}
+            <strong className="font-semibold text-body">{accountEmail}</strong>.
+            Una persona lo revisa antes de publicarlo y, si necesitamos
+            confirmar algo, te escribimos ahí. Hasta 5 envíos por día.
+          </p>
+          {state === "error" && <FormError>{message}</FormError>}
+          <button
+            className={buttonClass({ className: "sm:justify-self-start" })}
+            type="submit"
+            disabled={state === "sending"}
+          >
+            {state === "sending" && (
+              <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
+            )}
+            {state === "sending" ? "Enviando…" : "Enviar para revisión"}
+          </button>
+        </div>
+      )}
     </form>
+  );
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="grid gap-4">
+      <h2 className="text-base font-semibold">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+function ChosenStartup({
+  choice,
+  onClear,
+}: {
+  choice: StartupChoice;
+  onClear: () => void;
+}) {
+  return (
+    <div className="flex min-h-11 items-center justify-between gap-3 rounded-control bg-paper py-2 pr-2 pl-4">
+      <span className="min-w-0">
+        <span className="block truncate font-semibold text-ink">
+          {choice.name}
+        </span>
+        <span className="block text-[13px] text-muted">
+          {choice.kind === "new" ? "Startup nueva" : "Ya está en LinkUp"}
+        </span>
+      </span>
+      <button
+        type="button"
+        className={buttonClass({ variant: "quiet", size: "sm" })}
+        onClick={onClear}
+      >
+        <X className="size-4" aria-hidden="true" />
+        Cambiar
+      </button>
+    </div>
   );
 }

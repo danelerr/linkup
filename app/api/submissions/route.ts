@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
+import { organizationBySlug } from "@/lib/catalog";
 import { getCurrentUser } from "@/lib/session";
 import {
   createSubmission,
   syncUser,
   tooManyRecentSubmissions,
 } from "@/lib/user-data";
-import { submissionSchema } from "@/lib/submission-input";
+import { proposalProblem, submissionSchema } from "@/lib/submission-input";
 import { duplicateSubmission } from "@/lib/submission-ingest";
 
 export async function POST(request: Request) {
@@ -22,24 +23,47 @@ export async function POST(request: Request) {
       ? { ...body, contactEmail: user.email }
       : body,
   );
-  if (!parsed.success) {
+  if (!parsed.success)
     return NextResponse.json(
-      { error: "Revisa los datos y la fuente oficial." },
+      { error: "Revisa los datos y los enlaces." },
       { status: 400 },
     );
-  }
-  await syncUser(user);
+  const problem = proposalProblem(parsed.data);
+  if (problem) return NextResponse.json({ error: problem }, { status: 400 });
   const { company: _company, ...data } = parsed.data;
   void _company;
-  if (await duplicateSubmission(data.kind, data.sourceUrl, data.organizationName))
+
+  let organizationName = data.organizationName;
+  if (data.organizationSlug) {
+    const organization = await organizationBySlug(data.organizationSlug);
+    if (!organization)
+      return NextResponse.json(
+        { error: "Esa startup no está publicada en LinkUp." },
+        { status: 400 },
+      );
+    organizationName = organization.name;
+  }
+  // The link a reviewer opens first: the posting, the startup's site, the
+  // page showing the person's role, or the source of a correction.
+  const sourceUrl =
+    data.kind === "startup"
+      ? data.websiteUrl
+      : data.kind === "claim"
+        ? data.roleUrl
+        : data.sourceUrl;
+
+  await syncUser(user);
+  if (await duplicateSubmission(data.kind, sourceUrl, organizationName))
     return NextResponse.json(
       {
         error:
-          "Esta fuente ya está registrada o en revisión. Puedes enviar una corrección si cambió.",
+          data.kind === "startup"
+            ? "Esta startup ya está en LinkUp o en revisión."
+            : "Esta publicación ya está en LinkUp o en revisión.",
       },
       { status: 409 },
     );
-  if (await tooManyRecentSubmissions(user.userId)) {
+  if (await tooManyRecentSubmissions(user.userId))
     return NextResponse.json(
       {
         error:
@@ -47,11 +71,28 @@ export async function POST(request: Request) {
       },
       { status: 429 },
     );
-  }
+  const newStartup = !data.organizationSlug;
   try {
     const id = await createSubmission({
       userId: user.userId,
-      ...data,
+      contactEmail: data.contactEmail,
+      kind: data.kind,
+      organizationName,
+      websiteUrl: newStartup ? data.websiteUrl : "",
+      opportunityTitle: data.kind === "opportunity" ? data.opportunityTitle : "",
+      sourceUrl,
+      notes: data.notes,
+      payload: {
+        ...(data.organizationSlug && {
+          organizationSlug: data.organizationSlug,
+        }),
+        ...(newStartup &&
+          data.startupDescription && {
+            startupDescription: data.startupDescription,
+          }),
+        ...(data.opportunityType && { opportunityType: data.opportunityType }),
+        ...(data.represents && { represents: true, roleUrl: data.roleUrl }),
+      },
     });
     return NextResponse.json(
       { ok: true, id, status: "pending" },
@@ -60,7 +101,7 @@ export async function POST(request: Request) {
   } catch (error) {
     if (String(error).includes("UNIQUE constraint"))
       return NextResponse.json(
-        { error: "Esta fuente ya está en revisión." },
+        { error: "Esta publicación ya está en revisión." },
         { status: 409 },
       );
     throw error;

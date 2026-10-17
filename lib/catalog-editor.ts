@@ -7,6 +7,7 @@ import {
   catalogOpportunities,
   submissions,
   moderationDecisions,
+  organizationMembers,
 } from "@/db/schema";
 import {
   ensureCatalog,
@@ -21,6 +22,7 @@ import {
   type Organization,
   type Opportunity,
 } from "@/lib/catalog-types";
+import type { SubmissionPayload } from "@/lib/submission-input";
 import { httpUrlSchema } from "@/lib/validation";
 
 const short = z.string().trim().max(160);
@@ -123,6 +125,8 @@ export const catalogEditSchema = z.object({
   existingSlug: z.string().max(120).optional(),
   expectedUpdatedAt: z.string().max(40).optional(),
   submissionId: z.string().uuid().optional(),
+  /** The proposer says they represent the startup: make them its owner. */
+  grantAccess: z.boolean().default(false),
   reason: z.string().trim().min(3).max(300),
 });
 /** Spanish names of the editor fields, for validation messages. */
@@ -213,7 +217,7 @@ export class CatalogError extends Error {
 }
 export async function saveCatalogEntry(
   actorId: string,
-  input: z.infer<typeof catalogEditSchema>,
+  input: z.input<typeof catalogEditSchema>,
 ) {
   await ensureCatalog();
   const parsed = (
@@ -242,6 +246,10 @@ export async function saveCatalogEntry(
           409,
         );
       let submission;
+      // A new startup proposed together with an opportunity is created
+      // first without deciding the proposal; publishing the opportunity
+      // approves it.
+      let preparing = false;
       if (input.submissionId) {
         [submission] = await tx
           .select()
@@ -253,7 +261,13 @@ export async function saveCatalogEntry(
             "Este envío ya fue revisado o no existe.",
             409,
           );
-        if (submission.kind !== input.kind && submission.kind !== "correction")
+        preparing =
+          submission.kind === "opportunity" && input.kind === "startup";
+        if (
+          !preparing &&
+          submission.kind !== input.kind &&
+          submission.kind !== "correction"
+        )
           throw new CatalogError(
             "El tipo de registro no coincide con el envío.",
           );
@@ -261,7 +275,7 @@ export async function saveCatalogEntry(
           throw new CatalogError(
             "Una corrección se aplica a un registro existente.",
           );
-        if (value.status === "draft")
+        if (!preparing && value.status === "draft")
           throw new CatalogError(
             "Publica el registro para aprobar el envío; un borrador no cuenta como aprobación.",
           );
@@ -314,7 +328,17 @@ export async function saveCatalogEntry(
             .where(eq(catalogOpportunities.slug, value.slug));
         else await tx.insert(catalogOpportunities).values(values);
       }
-      if (submission) {
+      const payload = (submission?.payload ?? {}) as SubmissionPayload;
+      let grantedTo: string | undefined;
+      if (submission && preparing) {
+        await tx
+          .update(submissions)
+          .set({
+            payload: { ...payload, organizationSlug: value.slug },
+            updatedAt: now,
+          })
+          .where(eq(submissions.id, submission.id));
+      } else if (submission) {
         await tx
           .update(submissions)
           .set({ status: "approved", updatedAt: now })
@@ -327,6 +351,29 @@ export async function saveCatalogEntry(
           reason: input.reason,
           createdAt: now,
         });
+        if (input.grantAccess && payload.represents && submission.userId) {
+          grantedTo =
+            input.kind === "startup"
+              ? value.slug
+              : (value as z.infer<typeof opportunitySchema>).organizationSlug;
+          await tx
+            .insert(organizationMembers)
+            .values({
+              organizationSlug: grantedTo,
+              userId: submission.userId,
+              memberRole: "owner",
+              status: "active",
+              approvedBy: actorId,
+              createdAt: now,
+            })
+            .onConflictDoUpdate({
+              target: [
+                organizationMembers.organizationSlug,
+                organizationMembers.userId,
+              ],
+              set: { memberRole: "owner", status: "active", approvedBy: actorId },
+            });
+        }
       }
       await tx.insert(auditEvents).values({
         id: crypto.randomUUID(),
@@ -337,12 +384,20 @@ export async function saveCatalogEntry(
         detail: {
           reason: input.reason,
           submissionId: input.submissionId,
+          ownerGrantedFor: grantedTo,
           status: value.status,
           before: existing ?? null,
         },
         createdAt: now,
       });
-      return { slug: value.slug, updatedAt: base.updatedAt };
+      return {
+        slug: value.slug,
+        updatedAt: base.updatedAt,
+        // After the startup, the proposal continues with its opportunity.
+        ...(preparing && {
+          next: `/admin/catalogo/editar?tipo=opportunity&envio=${submission!.id}`,
+        }),
+      };
     });
   } catch (error) {
     if (error instanceof CatalogError) throw error;

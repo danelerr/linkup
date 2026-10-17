@@ -27,7 +27,7 @@ export type Opportunity = {
   title: string;
   summary: string;
   description: string;
-  type: "Empleo" | "Pasantía" | "Proyecto pagado" | "Trainee" | "Programa";
+  type: "Empleo" | "Pasantía" | "Trainee" | "Proyecto" | "Programa" | "Beca";
   area: string;
   level: string;
   modality: "Remoto" | "Híbrido" | "Presencial";
@@ -296,7 +296,7 @@ export const opportunities: Opportunity[] = [
       "Limpia y documenta un conjunto de datos para alertas agrícolas tempranas.",
     description:
       "Proyecto acotado de seis semanas para explorar calidad de datos meteorológicos, documentar anomalías y entregar un notebook reproducible. Incluye responsable técnico y criterios de finalización explícitos.",
-    type: "Proyecto pagado",
+    type: "Proyecto",
     area: "Datos",
     level: "Junior",
     modality: "Remoto",
@@ -440,7 +440,7 @@ export const opportunities: Opportunity[] = [
       "Convierte procesos internos de respaldo en guías comprobables para clientes.",
     description:
       "Proyecto corto para probar procedimientos, identificar supuestos y escribir guías que un cliente pueda seguir sin acompañamiento. Tendrás un entorno de prueba y revisión técnica semanal.",
-    type: "Proyecto pagado",
+    type: "Proyecto",
     area: "Contenido técnico",
     level: "Junior",
     modality: "Remoto",

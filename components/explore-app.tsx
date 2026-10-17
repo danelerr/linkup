@@ -599,7 +599,10 @@ function NoResults({
         <p className="mx-auto mt-2 max-w-md text-[15px] leading-6 text-body">
           Si conoces una, agrégala. La revisamos antes de publicarla.
         </p>
-        <Link className={buttonClass({ className: "mt-6" })} href="/agregar">
+        <Link
+          className={buttonClass({ className: "mt-6" })}
+          href="/agregar?tipo=startup"
+        >
           Agregar una startup
         </Link>
       </div>

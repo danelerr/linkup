@@ -16,6 +16,7 @@ import { OpeningRow } from "@/components/opening-row";
 import { OpportunityActions } from "@/components/opportunity-actions";
 import { SiteShell } from "@/components/site-shell";
 import { Badge } from "@/components/ui/badge";
+import { textLinkClass } from "@/components/ui/button";
 import { StartupLogo } from "@/components/ui/startup-logo";
 import { safeRelativeReturnPath } from "@/lib/navigation";
 import { getCurrentUser } from "@/lib/session";
@@ -116,12 +117,20 @@ export default async function OpportunityDetailPage({
       : []),
   ];
   const source = (
-    <SourceStamp
-      label={opportunity.sourceLabel}
-      verifiedAt={opportunity.verifiedAt}
-      sourceUrl={opportunity.sourceUrl}
-      today={today}
-    />
+    <>
+      <SourceStamp
+        label={opportunity.sourceLabel}
+        verifiedAt={opportunity.verifiedAt}
+        sourceUrl={opportunity.sourceUrl}
+        today={today}
+      />
+      <Link
+        className={`${textLinkClass} mt-3 inline-block text-[13px]`}
+        href={`/agregar?tipo=correccion&startup=${organization.slug}`}
+      >
+        ¿Algo está mal? Corrígelo
+      </Link>
+    </>
   );
 
   return (

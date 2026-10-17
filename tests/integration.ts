@@ -174,12 +174,25 @@ try {
   const external = {
     kind: "opportunity",
     organizationName: "Estudio estudio",
+    websiteUrl: "https://estudio.example.com",
+    startupDescription: "Herramientas para equipos que construyen productos.",
+    opportunityType: "Empleo",
     opportunityTitle: "Desarrollo de producto",
     sourceUrl: "https://jobs.example.com/desarrollo",
     contactEmail: "contributor@example.test",
-    websiteUrl: "",
     notes: "Fuente pendiente de revisión",
   };
+  assert.equal(
+    (
+      await api(
+        "/api/submissions",
+        "POST",
+        { ...external, startupDescription: "" },
+        adminCookie,
+      )
+    ).data.error,
+    "Cuenta en una línea qué hace la startup.",
+  );
   assert.equal(
     (await api("/api/submissions", "POST", external)).response.status,
     401,
@@ -212,7 +225,8 @@ try {
       {
         kind: "startup",
         organizationName: `Límite ${index}`,
-        sourceUrl: `https://limite-${index}.example.com`,
+        websiteUrl: `https://limite-${index}.example.com`,
+        startupDescription: "Una startup de prueba para el límite diario.",
       },
       adminCookie,
     );
@@ -230,15 +244,31 @@ try {
     400,
   );
   check(
-    "intake requires an account, uses its email, deduplicates, limits volume and cannot approve without publishing",
+    "intake requires an account, explains what is missing, deduplicates, limits volume and cannot approve without publishing",
   );
   let result = await api(
     "/api/admin/catalog",
     "POST",
-    { kind: "startup", data: startup(), reason: "Fuente comprobada" },
+    {
+      kind: "startup",
+      data: startup(),
+      submissionId: submitted.data.id,
+      reason: "Fuente comprobada",
+    },
     adminCookie,
   );
   assert.equal(result.response.status, 200, JSON.stringify(result.data));
+  assert.equal(
+    result.data.next,
+    `/admin/catalogo/editar?tipo=opportunity&envio=${submitted.data.id}`,
+  );
+  assert.deepEqual(
+    await one<{ status: string; slug: string }>(
+      "SELECT status, payload->>'organizationSlug' AS slug FROM submissions WHERE id=$1",
+      [submitted.data.id],
+    ),
+    { status: "pending", slug: "estudio" },
+  );
   result = await api(
     "/api/admin/catalog",
     "POST",
@@ -273,7 +303,7 @@ try {
     (await detail.text()).includes("https://jobs.example.com/desarrollo/apply"),
   );
   check(
-    "moderation atomically publishes a searchable record without rebuilding",
+    "a proposal with a new startup creates it first and publishing the opportunity approves it",
   );
   const registeredTalent = await api("/api/auth/sign-up/email", "POST", {
     email: "talent@example.test",
@@ -668,12 +698,23 @@ try {
       .response.status,
     401,
   );
-  const claim = await api(
-    "/api/submissions",
-    "POST",
-    { ...external, kind: "claim", contactEmail: "talent@example.test" },
-    cookie,
+  const claimBody = {
+    kind: "claim",
+    organizationSlug: "estudio",
+    roleUrl: "https://linkedin.example.com/in/test-talent",
+  };
+  assert.equal(
+    (
+      await api(
+        "/api/submissions",
+        "POST",
+        { ...claimBody, roleUrl: "" },
+        cookie,
+      )
+    ).data.error,
+    "Falta un enlace que muestre tu rol en la startup.",
   );
+  const claim = await api("/api/submissions", "POST", claimBody, cookie);
   assert.equal(claim.response.status, 201);
   assert.equal(
     (
@@ -725,6 +766,88 @@ try {
   );
   check(
     "organization claims require a session, explicit admin approval and cannot be approved twice",
+  );
+  assert.equal(
+    (
+      await api(
+        "/api/admin/catalog",
+        "POST",
+        { kind: "startup", data: startup("otra"), reason: "Fuente comprobada" },
+        adminCookie,
+      )
+    ).response.status,
+    200,
+  );
+  const represented = await api(
+    "/api/submissions",
+    "POST",
+    {
+      kind: "opportunity",
+      organizationSlug: "otra",
+      opportunityType: "Beca",
+      opportunityTitle: "Beca de formación",
+      sourceUrl: "https://otra.example.com/beca",
+      represents: true,
+      roleUrl: "https://linkedin.example.com/in/test-talent",
+    },
+    cookie,
+  );
+  assert.equal(
+    represented.response.status,
+    201,
+    JSON.stringify(represented.data),
+  );
+  assert.deepEqual(
+    await one<{ name: string; payload: Record<string, unknown> }>(
+      "SELECT organization_name AS name, payload FROM submissions WHERE id=$1",
+      [represented.data.id],
+    ),
+    {
+      name: "Estudio otra",
+      payload: {
+        organizationSlug: "otra",
+        opportunityType: "Beca",
+        represents: true,
+        roleUrl: "https://linkedin.example.com/in/test-talent",
+      },
+    },
+  );
+  assert.equal(
+    (
+      await api(
+        "/api/admin/catalog",
+        "POST",
+        {
+          kind: "opportunity",
+          data: {
+            ...opportunity("beca-otra", "otra"),
+            title: "Beca de formación",
+            type: "Beca",
+            sourceUrl: "https://otra.example.com/beca",
+            applicationUrl: "https://otra.example.com/beca/postular",
+          },
+          submissionId: represented.data.id,
+          grantAccess: true,
+          reason: "Beca y rol comprobados",
+        },
+        adminCookie,
+      )
+    ).response.status,
+    200,
+  );
+  assert.equal(
+    (
+      await one<{ role: string }>(
+        "SELECT m.member_role AS role FROM organization_members m JOIN auth_user a ON a.id = m.user_id WHERE m.organization_slug = 'otra' AND a.email = $1",
+        ["talent@example.test"],
+      )
+    ).role,
+    "owner",
+  );
+  // The account deletion checks below expect a single startup to hand over.
+  await db.query("DELETE FROM organization_members WHERE organization_slug = 'otra'");
+  check(
+    "publishing a proposal from someone who represents the startup makes them its owner",
   );
   const { data: nativeStored } = await one<{
     data: { updatedAt: string; [key: string]: unknown };

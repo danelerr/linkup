@@ -38,7 +38,7 @@ export async function SiteHeader() {
           {user ? (
             <>
               <HeaderLink className="max-sm:hidden" href="/agregar">
-                Agregar
+                Publicar
               </HeaderLink>
               <AccountMenu
                 name={user.displayName}

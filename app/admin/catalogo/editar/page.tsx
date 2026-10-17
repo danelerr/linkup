@@ -10,7 +10,11 @@ import {
   organizationBySlug,
   opportunityBySlug,
 } from "@/lib/catalog";
+import { slugify } from "@/lib/catalog-import-columns";
+import { opportunityTypes, type OpportunityType } from "@/lib/catalog-types";
+import type { SubmissionPayload } from "@/lib/submission-input";
 import { getSubmissionById } from "@/lib/user-data";
+import { isSafeHttpUrl } from "@/lib/validation";
 
 export const metadata = {
   title: "Editar catálogo",
@@ -35,15 +39,31 @@ export default async function EditorPage({
     : undefined;
   if (query.envio && (!submission || submission.status !== "pending"))
     notFound();
+  const payload = (submission?.payload ?? {}) as SubmissionPayload;
+  // An opportunity that came with a new startup: the startup goes first.
+  const preparing = submission?.kind === "opportunity" && kind === "startup";
+  const proposedType = opportunityTypes.find(
+    (type) => type === payload.opportunityType,
+  );
   const today = new Date().toISOString().slice(0, 10);
   const organizations = await getOrganizations(true);
+  const proposedSlug = !submission
+    ? ""
+    : kind === "startup"
+      ? slugify(submission.organizationName)
+      : slugify(
+          `${submission.opportunityTitle} ${payload.organizationSlug ?? submission.organizationName}`,
+        );
   const initial = existing
     ? { ...existing }
     : {
-        slug: "",
+        slug: proposedSlug,
         status: "draft",
         sourceLabel: "Fuente oficial",
-        sourceUrl: submission?.sourceUrl || "",
+        sourceUrl:
+          (kind === "startup" ? submission?.websiteUrl : "") ||
+          submission?.sourceUrl ||
+          "",
         verifiedAt: today,
         isDemo: false,
         ...(kind === "startup"
@@ -51,7 +71,7 @@ export default async function EditorPage({
               name: submission?.organizationName || "",
               monogram:
                 submission?.organizationName.slice(0, 2).toUpperCase() || "",
-              shortDescription: "",
+              shortDescription: payload.startupDescription || "",
               description: "",
               industry: "",
               stage: "",
@@ -65,14 +85,16 @@ export default async function EditorPage({
           : {
               title: submission?.opportunityTitle || "",
               organizationSlug:
+                payload.organizationSlug ||
                 organizations.find(
                   (item) =>
                     item.name.toLocaleLowerCase() ===
                     submission?.organizationName.toLocaleLowerCase(),
-                )?.slug || "",
+                )?.slug ||
+                "",
               summary: "",
               description: "",
-              type: "Empleo",
+              type: (proposedType ?? "Empleo") as OpportunityType,
               area: "",
               level: "",
               modality: "Remoto",
@@ -99,8 +121,30 @@ export default async function EditorPage({
           title={`${existing ? "Editar" : "Agregar"} ${kind === "startup" ? "startup" : "oportunidad"}`}
           description="Información clara, con una fuente y un estado explícitos."
         />
+        {preparing && (
+          <Notice title="Primero la startup">
+            Esta oportunidad llegó con una startup que no está en LinkUp.
+            Guárdala publicada y seguirás con la oportunidad.
+          </Notice>
+        )}
+        {submission && payload.represents && !preparing && (
+          <Notice title="Dice representar a la startup">
+            {payload.roleUrl && isSafeHttpUrl(payload.roleUrl) ? (
+              <a
+                className="break-all text-action hover:underline"
+                href={payload.roleUrl}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {payload.roleUrl}
+              </a>
+            ) : (
+              "No dejó un enlace de su rol."
+            )}
+          </Notice>
+        )}
         {submission?.notes && (
-          <Notice title="Contexto del envío">{submission.notes}</Notice>
+          <Notice title="Comentario del envío">{submission.notes}</Notice>
         )}
         <CatalogEditor
           key={`${kind}:${query.slug || "new"}`}
@@ -108,6 +152,12 @@ export default async function EditorPage({
           initial={initial}
           existingSlug={query.slug}
           submissionId={submission?.id}
+          preparing={preparing}
+          grantAccessTo={
+            submission && payload.represents && !preparing
+              ? submission.contactEmail
+              : undefined
+          }
           organizations={organizations.map(({ slug, name }) => ({
             slug,
             name,

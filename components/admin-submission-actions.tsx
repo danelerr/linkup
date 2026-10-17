@@ -20,11 +20,14 @@ export function AdminSubmissionActions({
   id,
   kind,
   suggestedSlug,
+  needsStartup = false,
   organizations,
 }: {
   id: string;
   kind: string;
   suggestedSlug?: string;
+  /** An opportunity whose startup is not in LinkUp yet: create it first. */
+  needsStartup?: boolean;
   organizations: OrganizationOption[];
 }) {
   const router = useRouter();
@@ -118,10 +121,16 @@ export function AdminSubmissionActions({
             href={
               kind === "correction"
                 ? `/admin/catalogo?envio=${id}`
-                : `/admin/catalogo/editar?tipo=${kind}&envio=${id}`
+                : needsStartup
+                  ? `/admin/catalogo/editar?tipo=startup&envio=${id}`
+                  : `/admin/catalogo/editar?tipo=${kind}&envio=${id}`
             }
           >
-            Revisar y publicar
+            {kind === "correction"
+              ? "Revisar y corregir"
+              : needsStartup
+                ? "Crear la startup y seguir"
+                : "Revisar y publicar"}
           </Link>
         )}
         <button
