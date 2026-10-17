@@ -5,9 +5,8 @@ import { clientRequest } from "@/lib/client-request";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { LoaderCircle } from "lucide-react";
-import { selectClass } from "@/components/ui/field";
+import { Select } from "@/components/ui/select";
 import { statusInfo } from "@/lib/application-status";
-import { cx } from "@/lib/cx";
 
 const statuses = [
   "enviada",
@@ -66,22 +65,20 @@ export function OrganizationApplicationControl({
             aria-hidden="true"
           />
         )}
-        <select
-          className={cx(selectClass, "min-h-10 w-auto text-sm font-semibold")}
+        <Select
+          variant="compact"
           value={currentStatus}
-          onChange={(event) => update(event.target.value)}
+          onChange={update}
           disabled={loading || closed}
           aria-label={`Estado de la postulación de ${candidateName}`}
-        >
-          {statuses.map((status) => (
-            <option value={status} key={status}>
-              {statusInfo(status).label}
-            </option>
-          ))}
-          {currentStatus === "retirada" && (
-            <option value="retirada">{statusInfo("retirada").label}</option>
-          )}
-        </select>
+          options={[
+            ...statuses,
+            ...(currentStatus === "retirada" ? ["retirada"] : []),
+          ].map((status) => ({
+            value: status,
+            label: statusInfo(status).label,
+          }))}
+        />
       </span>
       {error && (
         <p className="text-[13px] font-medium text-danger" role="alert">

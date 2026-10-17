@@ -15,7 +15,7 @@ import { StateIcon } from "@/components/state-icon";
 import { OpeningRow } from "@/components/opening-row";
 import { Badge } from "@/components/ui/badge";
 import { buttonClass, textLinkClass } from "@/components/ui/button";
-import { selectClass } from "@/components/ui/field";
+import { Select } from "@/components/ui/select";
 import { StartupLogo } from "@/components/ui/startup-logo";
 import { cx } from "@/lib/cx";
 import { modalities, opportunityTypes } from "@/lib/catalog-types";
@@ -273,20 +273,19 @@ export function ExploreApp({
           ).map(([key, label, options]) => (
             <label className="grid gap-1.5" key={key}>
               <span className="text-sm font-semibold text-body">{label}</span>
-              <select
-                className={selectClass}
+              <Select
                 value={draft[key]}
-                onChange={(event) =>
-                  setDraft({ ...draft, [key]: event.target.value })
-                }
-              >
-                <option value="">Cualquiera</option>
-                {[
-                  ...new Set([...options, ...(draft[key] ? [draft[key]] : [])]),
-                ].map((value) => (
-                  <option key={value}>{value}</option>
-                ))}
-              </select>
+                onChange={(next) => setDraft({ ...draft, [key]: next })}
+                options={[
+                  { value: "", label: "Cualquiera" },
+                  ...[
+                    ...new Set([
+                      ...options,
+                      ...(draft[key] ? [draft[key]] : []),
+                    ]),
+                  ].map((value) => ({ value, label: value })),
+                ]}
+              />
             </label>
           ))}
           <div className="flex items-center justify-between gap-3 border-t border-line pt-4">
@@ -338,18 +337,16 @@ export function ExploreApp({
             : `${data.total} ${data.total === 1 ? "startup" : "startups"} · ${data.opportunityCount} ${data.opportunityCount === 1 ? "oportunidad" : "oportunidades"}`}
         </p>
         <div className="flex items-center gap-1">
-          <label className="sr-only" htmlFor="directory-sort">
-            Ordenar resultados
-          </label>
-          <select
-            id="directory-sort"
-            className="select-chevron min-h-9 rounded-full bg-transparent pl-3 text-[13px] font-semibold text-body transition-colors hover:bg-surface"
+          <Select
+            variant="ghost"
+            aria-label="Ordenar resultados"
             value={filters.orden}
-            onChange={(event) => navigate({ orden: event.target.value })}
-          >
-            <option value="recientes">Recientes</option>
-            <option value="nombre">A–Z</option>
-          </select>
+            onChange={(orden) => navigate({ orden })}
+            options={[
+              { value: "recientes", label: "Recientes" },
+              { value: "nombre", label: "A–Z" },
+            ]}
+          />
           <Link
             className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold text-action transition-colors hover:bg-action/5"
             href={alertHref}

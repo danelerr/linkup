@@ -11,8 +11,8 @@ import {
   controlClass,
   Field,
   FormError,
-  selectClass,
 } from "@/components/ui/field";
+import { Select } from "@/components/ui/select";
 
 type OrganizationOption = { slug: string; name: string };
 
@@ -69,18 +69,15 @@ export function AdminSubmissionActions({
       <div className="grid gap-4 sm:grid-cols-2">
         {kind === "claim" && (
           <Field label="Organización vinculada">
-            <select
-              className={selectClass}
+            <Select
+              placeholder="Seleccionar startup"
               value={organizationSlug}
-              onChange={(event) => setOrganizationSlug(event.target.value)}
-            >
-              <option value="">Seleccionar startup</option>
-              {organizations.map((organization) => (
-                <option value={organization.slug} key={organization.slug}>
-                  {organization.name}
-                </option>
-              ))}
-            </select>
+              onChange={setOrganizationSlug}
+              options={organizations.map(({ slug, name }) => ({
+                value: slug,
+                label: name,
+              }))}
+            />
           </Field>
         )}
         <Field

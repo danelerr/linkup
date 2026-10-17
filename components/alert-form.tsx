@@ -13,8 +13,8 @@ import {
   Field,
   FormError,
   FormSuccess,
-  selectClass,
 } from "@/components/ui/field";
+import { Select } from "@/components/ui/select";
 import { directoryHref, parseFilters } from "@/lib/directory-filters";
 
 const filterKeys = ["industria", "area", "tipo", "modalidad", "nivel"];
@@ -102,16 +102,14 @@ export function AlertForm({
           />
         </Field>
         <Field label="Frecuencia">
-          <select
-            className={selectClass}
+          <Select
             value={frequency}
-            onChange={(event) =>
-              setFrequency(event.target.value as "diaria" | "semanal")
-            }
-          >
-            <option value="semanal">Una vez por semana</option>
-            <option value="diaria">Todos los días</option>
-          </select>
+            onChange={(next) => setFrequency(next as "diaria" | "semanal")}
+            options={[
+              { value: "semanal", label: "Una vez por semana" },
+              { value: "diaria", label: "Todos los días" },
+            ]}
+          />
         </Field>
         <div className="flex items-end">
           <button

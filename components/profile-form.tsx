@@ -13,9 +13,9 @@ import {
   Field,
   FormError,
   FormSuccess,
-  selectClass,
   textareaClass,
 } from "@/components/ui/field";
+import { Select } from "@/components/ui/select";
 import type { TalentProfile } from "@/lib/user-data";
 
 function FormSection({
@@ -131,19 +131,13 @@ export function ProfileForm({
           />
         </Field>
         <Field label="Modalidad preferida">
-          <select
-            className={selectClass}
+          <Select
             value={profile.modality}
-            onChange={(event) =>
-              setProfile({ ...profile, modality: event.target.value })
-            }
-          >
-            <option value="">Seleccionar</option>
-            <option>Remoto</option>
-            <option>Híbrido</option>
-            <option>Presencial</option>
-            <option>Flexible</option>
-          </select>
+            onChange={(modality) => setProfile({ ...profile, modality })}
+            options={["Remoto", "Híbrido", "Presencial", "Flexible"].map(
+              (value) => ({ value, label: value }),
+            )}
+          />
         </Field>
         <Field label="Disponibilidad">
           <input
@@ -223,18 +217,17 @@ export function ProfileForm({
           gestionar mis acciones en LinkUp.
         </Check>
         <Field className="sm:col-span-2" label="Visibilidad">
-          <select
-            className={selectClass}
+          <Select
             value={profile.privacy}
-            onChange={(event) =>
-              setProfile({ ...profile, privacy: event.target.value })
-            }
-          >
-            <option value="private">Privado: solo yo</option>
-            <option value="applications">
-              Compartir únicamente al postular
-            </option>
-          </select>
+            onChange={(privacy) => setProfile({ ...profile, privacy })}
+            options={[
+              { value: "private", label: "Privado: solo yo" },
+              {
+                value: "applications",
+                label: "Compartir únicamente al postular",
+              },
+            ]}
+          />
         </Field>
       </FormSection>
 

@@ -6,9 +6,6 @@ export const controlClass =
 
 export const textareaClass = cx(controlClass, "min-h-28 resize-y py-2.5");
 
-// pr-9 keeps room for the chevron; controlClass's px-3 would override it.
-export const selectClass = cx(controlClass, "select-chevron pr-9");
-
 export const checkClass = "size-[18px] shrink-0 accent-action";
 
 export const hintClass = "text-[13px] leading-5 font-normal text-muted";

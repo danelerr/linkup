@@ -6,9 +6,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { LoaderCircle } from "lucide-react";
 import { buttonClass } from "@/components/ui/button";
-import { selectClass } from "@/components/ui/field";
+import { Select } from "@/components/ui/select";
 import { statusInfo } from "@/lib/application-status";
-import { cx } from "@/lib/cx";
 
 const selfReported = [
   "contactada",
@@ -114,21 +113,16 @@ export function ApplicationStatusControl({
           <span className="text-sm font-semibold whitespace-nowrap text-body">
             ¿Qué pasó?
           </span>
-          <select
-            className={cx(selectClass, "min-h-10 w-auto text-sm")}
+          <Select
+            variant="compact"
             value={status}
-            onChange={(event) => update(event.target.value)}
+            onChange={update}
             disabled={loading}
-          >
-            <option value={status}>{statusInfo(status).label}</option>
-            {selfReported
-              .filter((item) => item !== status)
-              .map((item) => (
-                <option value={item} key={item}>
-                  {statusInfo(item).label}
-                </option>
-              ))}
-          </select>
+            options={[
+              status,
+              ...selfReported.filter((item) => item !== status),
+            ].map((item) => ({ value: item, label: statusInfo(item).label }))}
+          />
           {loading && (
             <LoaderCircle
               className="size-4 animate-spin text-muted"

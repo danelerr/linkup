@@ -4,15 +4,14 @@ import { useRouter } from "next/navigation";
 import { LoaderCircle, UserPlus } from "lucide-react";
 import { clientRequest } from "@/lib/client-request";
 import { memberRoleLabels } from "@/lib/application-status";
-import { cx } from "@/lib/cx";
 import { buttonClass } from "@/components/ui/button";
 import {
   controlClass,
   Field,
   FormError,
   FormSuccess,
-  selectClass,
 } from "@/components/ui/field";
+import { Select } from "@/components/ui/select";
 
 type Member = {
   userId: string;
@@ -126,17 +125,14 @@ export function TeamManager({
           />
         </Field>
         <Field label="Rol">
-          <select
-            className={selectClass}
+          <Select
             name="memberRole"
             defaultValue="recruiter"
-          >
-            {roles.map((role) => (
-              <option key={role} value={role}>
-                {memberRoleLabels[role]}
-              </option>
-            ))}
-          </select>
+            options={roles.map((role) => ({
+              value: role,
+              label: memberRoleLabels[role],
+            }))}
+          />
         </Field>
         <button className={buttonClass()} disabled={busy === "add"}>
           {busy === "add" ? (
@@ -205,21 +201,17 @@ export function TeamManager({
               </span>
             ) : (
               <span className="flex items-center gap-2">
-                <select
-                  className={cx(selectClass, "min-h-10 w-auto text-sm")}
+                <Select
+                  variant="compact"
                   value={member.memberRole}
                   disabled={busy === member.userId}
                   aria-label={`Rol de ${member.displayName}`}
-                  onChange={(event) =>
-                    save(member.email, event.target.value, member.userId)
-                  }
-                >
-                  {roles.map((role) => (
-                    <option key={role} value={role}>
-                      {memberRoleLabels[role]}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(role) => save(member.email, role, member.userId)}
+                  options={roles.map((role) => ({
+                    value: role,
+                    label: memberRoleLabels[role],
+                  }))}
+                />
                 <button
                   className={buttonClass({ variant: "quiet", size: "sm" })}
                   type="button"

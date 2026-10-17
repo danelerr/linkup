@@ -11,8 +11,8 @@ import {
   Field,
   FormError,
   FormSuccess,
-  selectClass,
 } from "@/components/ui/field";
+import { Select } from "@/components/ui/select";
 
 type Operator = {
   userId: string;
@@ -87,10 +87,14 @@ export function PeopleManager({
           />
         </Field>
         <Field label="Rol">
-          <select className={selectClass} name="role" defaultValue="curator">
-            <option value="curator">{userRoleLabels.curator}</option>
-            <option value="admin">{userRoleLabels.admin}</option>
-          </select>
+          <Select
+            name="role"
+            defaultValue="curator"
+            options={["curator", "admin"].map((role) => ({
+              value: role,
+              label: userRoleLabels[role],
+            }))}
+          />
         </Field>
         <button className={buttonClass()} disabled={busy === "form"}>
           {busy === "form" && (

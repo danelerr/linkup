@@ -14,9 +14,9 @@ import {
   FormError,
   FormSuccess,
   hintClass,
-  selectClass,
   textareaClass,
 } from "@/components/ui/field";
+import { Select } from "@/components/ui/select";
 import { StartupLogo } from "@/components/ui/startup-logo";
 import { isSafeHttpUrl } from "@/lib/validation";
 
@@ -189,17 +189,14 @@ export function CatalogEditor({
     const value = data[key];
     const text = Array.isArray(value) ? value.join("\n") : String(value ?? "");
     const control = options ? (
-      <select
-        className={selectClass}
+      <Select
         value={text}
-        onChange={(event) => set(key, event.target.value)}
-      >
-        {options.map((option) => (
-          <option key={option} value={option}>
-            {optionLabels[option] || option}
-          </option>
-        ))}
-      </select>
+        onChange={(next) => set(key, next)}
+        options={options.map((option) => ({
+          value: option,
+          label: optionLabels[option] || option,
+        }))}
+      />
     ) : type === "textarea" || type === "lines" ? (
       <textarea
         className={textareaClass}
@@ -293,19 +290,15 @@ export function CatalogEditor({
               </>
             }
           >
-            <select
-              className={selectClass}
+            <Select
               required
               value={String(data.organizationSlug || "")}
-              onChange={(event) => set("organizationSlug", event.target.value)}
-            >
-              <option value="">Seleccionar</option>
-              {organizations.map((item) => (
-                <option key={item.slug} value={item.slug}>
-                  {item.name}
-                </option>
-              ))}
-            </select>
+              onChange={(next) => set("organizationSlug", next)}
+              options={organizations.map((item) => ({
+                value: item.slug,
+                label: item.name,
+              }))}
+            />
           </FieldShell>
         )}
         {(kind === "startup" ? startupFields : opportunityFields).map(field)}
