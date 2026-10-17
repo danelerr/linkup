@@ -11,8 +11,9 @@ Hecho con Next.js, React, TypeScript, Tailwind CSS, Better Auth y PostgreSQL (Ne
 - [Producto](docs/producto.md): qué es, para quién, alcance del MVP, métrica norte, negocio y piloto.
 - [Marca e interfaz](docs/marca.md): logotipo, paleta, tipografía, layout, voz y contraste.
 - [Confianza y privacidad](docs/confianza-y-privacidad.md): qué significa cada etiqueta, qué protege la alfa y qué falta antes del piloto.
-- [Decisiones y asuntos abiertos](docs/decisiones.md): registro D-001 a D-028 y O-001 a O-015. Prevalece si otro documento lo contradice.
+- [Decisiones y asuntos abiertos](docs/decisiones.md): registro D-001 a D-030 y O-001 a O-015. Prevalece si otro documento lo contradice.
 - [Infraestructura y costos](docs/infraestructura-y-costos.md): opciones de alojamiento, base de datos y correo.
+- [Base de datos](docs/base-de-datos.md): cómo entrar, tablas, roles y valores válidos, consultas frecuentes y scripts.
 
 ## Ejecutar la alfa
 

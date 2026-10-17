@@ -1,0 +1,6 @@
+ALTER TABLE "catalog_opportunities" ADD CONSTRAINT "catalog_opportunities_status_check" CHECK ("catalog_opportunities"."status" IN ('draft', 'published', 'closed'));--> statement-breakpoint
+ALTER TABLE "catalog_organizations" ADD CONSTRAINT "catalog_organizations_status_check" CHECK ("catalog_organizations"."status" IN ('draft', 'published', 'closed'));--> statement-breakpoint
+ALTER TABLE "organization_members" ADD CONSTRAINT "organization_members_role_check" CHECK ("organization_members"."member_role" IN ('owner', 'recruiter', 'viewer'));--> statement-breakpoint
+ALTER TABLE "submissions" ADD CONSTRAINT "submissions_kind_check" CHECK ("submissions"."kind" IN ('startup', 'opportunity', 'claim', 'correction'));--> statement-breakpoint
+ALTER TABLE "submissions" ADD CONSTRAINT "submissions_status_check" CHECK ("submissions"."status" IN ('pending', 'approved', 'rejected'));--> statement-breakpoint
+ALTER TABLE "users" ADD CONSTRAINT "users_role_check" CHECK ("users"."role" IN ('talent', 'curator', 'admin'));

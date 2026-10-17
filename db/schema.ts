@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import {
   bigint,
   boolean,
+  check,
   date,
   index,
   integer,
@@ -11,6 +12,7 @@ import {
   text,
   timestamp,
   uniqueIndex,
+  type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import type { Opportunity, Organization } from "@/lib/catalog-types";
 
@@ -18,6 +20,16 @@ const createdAt = () =>
   timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
 const updatedAt = () =>
   timestamp("updated_at", { withTimezone: true }).notNull().defaultNow();
+
+// Columns people may edit by hand in an SQL editor only accept the values the
+// code knows (lib/application-status.ts, lib/catalog-types.ts), so a typo
+// fails instead of silently removing access or hiding a record.
+const oneOf = (name: string, column: AnyPgColumn, values: string[]) =>
+  check(
+    name,
+    sql`${column} IN (${sql.raw(values.map((value) => `'${value}'`).join(", "))})`,
+  );
+const publicationStatus = ["draft", "published", "closed"];
 
 // Better Auth's tables (users, sessions, sign-in methods, codes and request
 // limits). Property names are the field names Better Auth expects.
@@ -96,17 +108,23 @@ export const authRateLimit = pgTable("auth_rate_limit", {
   lastRequest: bigint("last_request", { mode: "number" }).notNull(),
 });
 
-export const users = pgTable("users", {
-  id: text("id").primaryKey(),
-  email: text("email").notNull(),
-  displayName: text("display_name").notNull(),
-  role: text("role").notNull().default("talent"),
-  createdAt: createdAt(),
-  updatedAt: updatedAt(),
-  lastSeenAt: timestamp("last_seen_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-});
+export const users = pgTable(
+  "users",
+  {
+    id: text("id").primaryKey(),
+    email: text("email").notNull(),
+    displayName: text("display_name").notNull(),
+    role: text("role").notNull().default("talent"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    oneOf("users_role_check", table.role, ["talent", "curator", "admin"]),
+  ],
+);
 
 export const talentProfiles = pgTable("talent_profiles", {
   userId: text("user_id").primaryKey(),
@@ -202,6 +220,11 @@ export const organizationMembers = pgTable(
   (table) => [
     primaryKey({ columns: [table.organizationSlug, table.userId] }),
     index("organization_members_user_idx").on(table.userId),
+    oneOf("organization_members_role_check", table.memberRole, [
+      "owner",
+      "recruiter",
+      "viewer",
+    ]),
   ],
 );
 
@@ -242,6 +265,17 @@ export const submissions = pgTable(
       table.createdAt,
     ),
     index("submissions_user_date_idx").on(table.userId, table.createdAt),
+    oneOf("submissions_kind_check", table.kind, [
+      "startup",
+      "opportunity",
+      "claim",
+      "correction",
+    ]),
+    oneOf("submissions_status_check", table.status, [
+      "pending",
+      "approved",
+      "rejected",
+    ]),
   ],
 );
 
@@ -290,6 +324,7 @@ export const catalogOrganizations = pgTable(
   },
   (table) => [
     index("catalog_organizations_filter_idx").on(table.status, table.industry),
+    oneOf("catalog_organizations_status_check", table.status, publicationStatus),
   ],
 );
 
@@ -326,6 +361,7 @@ export const catalogOpportunities = pgTable(
       table.type,
       table.area,
     ),
+    oneOf("catalog_opportunities_status_check", table.status, publicationStatus),
   ],
 );
 
