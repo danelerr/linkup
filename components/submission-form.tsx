@@ -16,29 +16,34 @@ import { cx } from "@/lib/cx";
 
 type SubmissionKind = "startup" | "opportunity" | "claim" | "correction";
 
+// Each kind asks for one link, the one a reviewer needs to check it.
 const labels: Record<
   SubmissionKind,
-  { title: string; description: string; source: string }
+  { title: string; description: string; link: string; linkHint: string }
 > = {
   startup: {
     title: "Agregar una startup",
     description: "Una empresa que todavía no está en LinkUp.",
-    source: "Página oficial de la startup",
+    link: "Sitio web de la startup",
+    linkHint: "Lo revisamos para confirmar que existe antes de publicarla.",
   },
   opportunity: {
     title: "Agregar una oportunidad",
     description: "Una vacante, pasantía, proyecto o programa vigente.",
-    source: "Enlace directo a la publicación",
+    link: "Enlace a la publicación",
+    linkHint: "La página donde está publicada, para confirmar que sigue abierta.",
   },
   claim: {
     title: "Reclamar una startup",
     description: "Representas a la startup y quieres gestionarla.",
-    source: "Fuente que ayude a verificar tu relación",
+    link: "Enlace que muestre tu rol en la startup",
+    linkHint: "Por ejemplo, tu perfil de LinkedIn o la página del equipo donde apareces.",
   },
   correction: {
     title: "Corregir información",
     description: "Un dato publicado cambió o es incorrecto.",
-    source: "Fuente que respalde la corrección",
+    link: "Enlace que respalde la corrección",
+    linkHint: "Una página oficial donde se vea el dato correcto.",
   },
 };
 
@@ -53,7 +58,6 @@ export function SubmissionForm({
 }) {
   const [kind, setKind] = useState<SubmissionKind>(initialKind);
   const [organizationName, setOrganizationName] = useState(initialOrganization);
-  const [websiteUrl, setWebsiteUrl] = useState("");
   const [opportunityTitle, setOpportunityTitle] = useState("");
   const [sourceUrl, setSourceUrl] = useState("");
   const [notes, setNotes] = useState("");
@@ -73,7 +77,8 @@ export function SubmissionForm({
       body: JSON.stringify({
         kind,
         organizationName,
-        websiteUrl,
+        // A startup's own site is both its website and its source.
+        websiteUrl: kind === "startup" ? sourceUrl : "",
         opportunityTitle,
         sourceUrl,
         notes,
@@ -96,7 +101,7 @@ export function SubmissionForm({
   if (state === "success") {
     return (
       <div
-        className="mt-10 rounded-panel border border-success/25 bg-success-soft p-6 sm:p-8"
+        className="mt-10 rounded-panel bg-success-soft p-6 sm:p-8"
         role="status"
       >
         <CheckCircle2 className="size-7 text-success" aria-hidden="true" />
@@ -162,7 +167,7 @@ export function SubmissionForm({
       </fieldset>
 
       <div className="grid gap-5 border-t border-line pt-8">
-        <Field label="Nombre de la organización">
+        <Field label="Nombre de la startup">
           <input
             className={controlClass}
             required
@@ -173,17 +178,6 @@ export function SubmissionForm({
             placeholder="Nombre público"
           />
         </Field>
-        {(kind === "startup" || kind === "opportunity") && (
-          <Field label="Sitio web" optional>
-            <input
-              className={controlClass}
-              type="url"
-              value={websiteUrl}
-              onChange={(event) => setWebsiteUrl(event.target.value)}
-              placeholder="https://"
-            />
-          </Field>
-        )}
         {kind === "opportunity" && (
           <Field label="Título de la oportunidad">
             <input
@@ -196,10 +190,7 @@ export function SubmissionForm({
             />
           </Field>
         )}
-        <Field
-          label={labels[kind].source}
-          hint="No publicamos automáticamente: una persona revisa procedencia, vigencia y posibles duplicados."
-        >
+        <Field label={labels[kind].link} hint={labels[kind].linkHint}>
           <input
             className={controlClass}
             type="url"

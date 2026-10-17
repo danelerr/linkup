@@ -39,11 +39,11 @@ npm run build
 npm run test:integration
 ```
 
-Abre `http://localhost:3000`. Las variables están explicadas en `.env.example`. Si cambias el puerto o el dominio, ajusta `BETTER_AUTH_URL` al origen exacto. Los scripts de `npm run` (admin, password, importar, alerts, recopilar, db:migrate) también leen `.env.local`; una variable ya definida en la terminal tiene prioridad.
+Abre `http://localhost:3000`. Las variables están explicadas en `.env.example`. Si cambias el puerto o el dominio, ajusta `BETTER_AUTH_URL` al origen exacto. Los scripts de `npm run` (admin, password, importar, alerts, recopilar, db:migrate, db:studio) también leen `.env.local`; una variable ya definida en la terminal tiene prioridad.
 
 **Hoy desarrollo y producción usan la misma base de Neon.** Lo que hagas en local aparece en la app publicada. Mientras no haya usuarios no importa; antes del piloto conviene una rama de Neon para desarrollo.
 
-El esquema vive en `db/schema.ts`, incluidas las tablas de Better Auth. Tras cambiarlo: `npm run db:generate` escribe la migración en `drizzle/` y `npm run db:migrate` la aplica. En Vercel, cada build aplica las migraciones antes de `next build` (`vercel.json`), con la conexión directa que recomienda Neon. Las contraseñas se procesan con Better Auth; no se guardan en texto plano. En local, sin `BETTER_AUTH_SECRET`, se genera `.data/auth-secret`; en Vercel es obligatorio definirlo. No subas `.data` ni secretos a git.
+El esquema vive en `db/schema.ts`, incluidas las tablas de Better Auth. Tras cambiarlo: `npm run db:generate` escribe la migración en `drizzle/` y `npm run db:migrate` la aplica. `npm run db:studio` abre las tablas en el navegador (https://local.drizzle.studio) para verlas y editarlas; con el `.env.local` actual es la base de producción. En Vercel, cada build aplica las migraciones antes de `next build` (`vercel.json`), con la conexión directa que recomienda Neon. Las contraseñas se procesan con Better Auth; no se guardan en texto plano. En local, sin `BETTER_AUTH_SECRET`, se genera `.data/auth-secret`; en Vercel es obligatorio definirlo. No subas `.data` ni secretos a git.
 
 Las fichas ficticias (`LINKUP_SEED_DEMO=true`) solo deben usarse con un `DATABASE_URL` aparte, nunca con la base de producción; en producción se ignoran. Las fechas originales se conservan: una oportunidad demostrativa vencida no aparece como activa.
 
