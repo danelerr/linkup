@@ -11,7 +11,7 @@ Hecho con Next.js, React, TypeScript, Tailwind CSS, Better Auth y PostgreSQL (Ne
 - [Producto](docs/producto.md): qué es, para quién, alcance del MVP, métrica norte, negocio y piloto.
 - [Marca e interfaz](docs/marca.md): logotipo, paleta, tipografía, layout, voz y contraste.
 - [Confianza y privacidad](docs/confianza-y-privacidad.md): qué significa cada etiqueta, qué protege la alfa y qué falta antes del piloto.
-- [Decisiones y asuntos abiertos](docs/decisiones.md): registro D-001 a D-031 y O-001 a O-015. Prevalece si otro documento lo contradice.
+- [Decisiones y asuntos abiertos](docs/decisiones.md): registro D-001 a D-032 y O-001 a O-015. Prevalece si otro documento lo contradice.
 - [Infraestructura y costos](docs/infraestructura-y-costos.md): opciones de alojamiento, base de datos y correo.
 - [Base de datos](docs/base-de-datos.md): cómo entrar, tablas, roles y valores válidos, consultas frecuentes y scripts.
 
@@ -76,7 +76,7 @@ La lista de propuestas admite hasta 100 filas / 1 MB. Columnas: `kind` (startup 
 - Guardados, perfil, postulaciones nativas con consentimiento y copia del perfil, seguimiento externo, roles de organización, revisión de candidatos, exportación y eliminación de cuenta/sesiones.
 - Alertas con todos los filtros, máximo 20 por cuenta, sin duplicados. Las coincidencias nuevas se generan al entrar en Alertas según la frecuencia. `npm run alerts` permite ejecutarlo en un programador local, en lotes de hasta 200 búsquedas vencidas por ejecución. No se ha programado ni conectado ningún servicio.
 - **Correo con Resend** (D-027, D-029): con `RESEND_API_KEY` en `.env.local`, se ingresa escribiendo el correo y un código de 6 dígitos que llega por correo. La primera vez, ese código crea la cuenta y LinkUp pide el nombre; no se crean cuentas con contraseña. La contraseña es opcional: se crea en Para ti → Perfil con otro código y desde entonces sirve como atajo. Restablecer la contraseña con un código cierra todas las sesiones abiertas. Sin la clave no se envía nada y solo hay contraseña.
-- **Resend sin dominio verificado** solo entrega desde `onboarding@resend.dev` y solo al correo dueño de la cuenta de Resend. Para que cualquiera reciba códigos hay que verificar un dominio en Resend (O-012) y definir `LINKUP_EMAIL_FROM`. Si Resend rechaza un correo, la terminal del servidor muestra el motivo.
+- **Correo desde `camba.tech`** (D-032): los códigos salen de `LinkUp <linkup@camba.tech>`, un dominio verificado en Resend, así que llegan a cualquier correo. El remitente se define con `LINKUP_EMAIL_FROM` (en Vercel y en `.env.local`); sin esa variable se usa `onboarding@resend.dev`, que solo entrega al dueño de la cuenta de Resend. Si Resend rechaza un correo, la terminal del servidor muestra el motivo.
 - Todavía no se envían por correo los cambios de estado de una postulación ni las alertas; siguen dentro de la app. Las reclamaciones de startups siguen requiriendo comprobación humana.
 - La base es PostgreSQL en Neon (São Paulo) y las funciones de Vercel corren en la misma región (`gru1`). Los límites de intentos de Better Auth se guardan en la base, así valen entre todas las instancias de Vercel.
 - La búsqueda usa campos normalizados y filtros indexados, no IA ni ranking semántico. A gran volumen, evaluar la búsqueda de texto completo de PostgreSQL y medir latencia. El catálogo y los campos públicos no se recopilan ni verifican solos.

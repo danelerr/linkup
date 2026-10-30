@@ -49,7 +49,7 @@ Medido en el código del 25 de septiembre de 2026:
 
 ## 5. Correo
 
-El correo es necesario para verificar cuentas, recuperar contraseñas y enviar alertas. Todos los proveedores exigen un **dominio propio** configurado (SPF y DKIM) para no caer en spam; está pendiente en O-012.
+El correo es necesario para verificar cuentas, recuperar contraseñas y enviar alertas. Todos los proveedores exigen un **dominio propio** configurado (SPF y DKIM) para no caer en spam. LinkUp envía desde `camba.tech`, verificado en Resend con SPF, DKIM y DMARC (D-032).
 
 | Proveedor | Plan gratuito | Lectura para LinkUp |
 |---|---|---|
@@ -102,7 +102,7 @@ Cualquier opción exige borrar los archivos al eliminar la cuenta; `deleteUserDa
 ## 9. Riesgos que ningún escenario resuelve solo
 
 - **Respaldos:** definir quién los hace, con qué frecuencia y probar una restauración.
-- **Dominio y marca** (O-002, O-012) antes de configurar correo.
+- **Dominio y marca** (O-002, O-012): el correo ya sale de `camba.tech`; falta el dominio propio del sitio.
 - **Datos personales** (O-009) antes de guardar perfiles o CV en proveedores externos.
 
 ## Fuentes (verificadas el 25 de septiembre de 2026)

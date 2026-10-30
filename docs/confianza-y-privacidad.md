@@ -50,4 +50,3 @@ Revisión preliminar de agosto de 2026, pendiente de asesoría local:
 - Acuerdo y plantilla para proyectos pagados o campañas gestionadas.
 - Canal de reportes, moderación y apelación.
 - Registro de proveedores de datos y plan de incidentes.
-- Dominio verificado en Resend, para que los códigos lleguen a cualquier persona (O-012).
