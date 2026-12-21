@@ -1,3 +1,7 @@
+import { todayIso } from "@/lib/dates";
+
+export { formatShortDate } from "@/lib/dates";
+
 export type PublicationStatus = "draft" | "published" | "closed";
 
 export type Organization = {
@@ -44,6 +48,9 @@ export type Opportunity = {
   publishedAt: string;
   verifiedAt: string;
   closesAt?: string;
+  /** Age range it is for; 0 or missing means no limit on that side. */
+  ageMin?: number;
+  ageMax?: number;
   applicationMode: "external" | "native";
   managedByLinkUp: boolean;
   responsibilities: string[];
@@ -57,20 +64,9 @@ export type Opportunity = {
   updatedAt: string;
 };
 
-export function formatShortDate(date: string) {
-  const parsed = new Date(`${date.slice(0, 10)}T12:00:00Z`);
-  if (!Number.isFinite(parsed.getTime())) return "Sin fecha";
-  return new Intl.DateTimeFormat("es", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(parsed);
-}
-
 export function isOpportunityOpen(
   opportunity: Pick<Opportunity, "status" | "closesAt">,
-  today = new Date().toISOString().slice(0, 10),
+  today = todayIso(),
 ) {
   return (
     opportunity.status === "published" &&
@@ -86,13 +82,23 @@ export function normalizeText(value: string) {
     .trim();
 }
 
+// D-034. Order is the order people see them in menus.
 export const opportunityTypes = [
-  "Empleo",
-  "Pasantía",
-  "Trainee",
-  "Proyecto",
-  "Programa",
   "Beca",
+  "Curso",
+  "Intercambio",
+  "Voluntariado",
+  "Liderazgo",
+  "Concurso",
+  "Pasantía",
+  "Empleo",
 ] as const;
 export type OpportunityType = (typeof opportunityTypes)[number];
+
+/** The type as LinkUp writes it, whatever the case or the accents typed. */
+export function canonicalOpportunityType(value: string): OpportunityType | undefined {
+  const normalized = normalizeText(value);
+  return opportunityTypes.find((type) => normalizeText(type) === normalized);
+}
+
 export const modalities = ["Remoto", "Híbrido", "Presencial"] as const;

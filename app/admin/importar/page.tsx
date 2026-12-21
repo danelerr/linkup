@@ -24,8 +24,8 @@ export default async function ImportPage() {
           <div>
             <h2 className={sectionTitleClass}>Fichas completas</h2>
             <p className="mt-1 text-[15px] leading-6 text-body">
-              Para cargar startups y vacantes con todos sus datos de una vez. Se
-              crean como borradores.
+              Carga organizaciones y oportunidades con sus datos, requisitos y
+              fuentes.
             </p>
           </div>
           <CatalogRecordsImport />

@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { after, test } from "node:test";
 import { startup, opportunity } from "./fixtures";
 import { startTestDatabase } from "./postgres";
 import { parseFilters, directoryHref } from "../lib/directory-filters";
 import { isOpportunityOpen, normalizeText } from "../lib/catalog-types";
 import { safeRelativeReturnPath } from "../lib/navigation";
+import { parseSentence } from "../lib/sentence";
+import { todayIso } from "../lib/dates";
 
 const database = await startTestDatabase();
 process.env.DATABASE_URL = database.url;
@@ -18,6 +21,74 @@ const {
   similarOpportunities,
 } = await import("../lib/catalog");
 const { getDirectory } = await import("../lib/directory");
+const { getHomeData } = await import("../lib/home");
+
+test("the home filters the complete catalog before paginating", async () => {
+  await saveCatalogEntry("test-operator", {
+    kind: "startup",
+    data: startup("home-audit"),
+    reason: "Prueba de la portada",
+  });
+  const pool = getPool();
+  try {
+    await pool.query(`
+      INSERT INTO catalog_opportunities
+        (id, slug, organization_slug, title, type, area, modality, level, status,
+         closes_at, search_text, data, published_at, updated_at)
+      SELECT 'home-job-' || i, 'home-job-' || i, 'home-audit', 'Empleo ' || i,
+        'Empleo', 'Ingeniería', 'Remoto', 'Junior', 'published', $1::date,
+        'empleo', jsonb_build_object('slug', 'home-job-' || i, 'title', 'Empleo ' || i,
+          'type', 'Empleo', 'modality', 'Remoto', 'location', ''), now(), now()
+      FROM generate_series(1, 300) i
+    `, [todayIso()]);
+    await saveCatalogEntry("test-operator", {
+      kind: "opportunity",
+      data: {
+        ...opportunity("home-beca", "home-audit"),
+        type: "Beca",
+        // Capitals with accents: lower() alone would not match them here.
+        location: "POTOSÍ, Bolivia",
+        modality: "Presencial",
+        ageMin: 16,
+        ageMax: 24,
+      },
+      reason: "Prueba de filtros",
+    });
+    const all = await getHomeData(parseSentence({}), 99);
+    assert.equal(all.total, 301);
+    assert.equal(all.page, 13);
+    assert.equal(all.items.at(-1)?.slug, "home-beca");
+    // The nearest closing date comes from every page, not only this one.
+    assert.equal(all.nearest, todayIso());
+    const filtered = await getHomeData(
+      parseSentence({ tipo: "Beca", ciudad: "potosi", edad: "24" }), 1,
+    );
+    assert.equal(filtered.total, 1);
+    assert.equal(filtered.items[0].slug, "home-beca");
+    assert.equal(filtered.nearest, undefined);
+    for (const filters of [{ edad: "25" }, { edad: "15" }, { ciudad: "La Paz" }]) {
+      assert.equal((await getHomeData(parseSentence({ tipo: "Beca", ...filters }), 1)).total, 0);
+    }
+    assert.equal((await getHomeData(parseSentence({ tipo: "Empleo", ciudad: "La Paz" }), 1)).total, 300);
+  } finally {
+    await pool.query("DELETE FROM catalog_opportunities WHERE organization_slug = 'home-audit'");
+    await pool.query("DELETE FROM catalog_organizations WHERE slug = 'home-audit'");
+  }
+});
+
+test("saved alerts move to the current opportunity types", async () => {
+  const pool = getPool();
+  const query = { tipo: "Programa", abiertas: "1", area: "Ingeniería" };
+  await pool.query("INSERT INTO saved_searches (id, user_id, label, query) VALUES ('old-search', 'test', 'Programas', $1)", [query]);
+  try {
+    const migration = await readFile(new URL("../drizzle/0003_saved_search_opportunity_types.sql", import.meta.url), "utf8");
+    await pool.query(migration);
+    const result = await pool.query("SELECT query FROM saved_searches WHERE id = 'old-search'");
+    assert.deepEqual(result.rows[0].query, { ...query, tipo: "Curso" });
+  } finally {
+    await pool.query("DELETE FROM saved_searches WHERE id = 'old-search'");
+  }
+});
 const { normalizedAlertQuery, generateNotifications, listNotifications } =
   await import("../lib/alerts");
 after(async () => {
@@ -30,7 +101,7 @@ test("normalizes filters, pagination and safe return URLs", () => {
   assert.equal(parseFilters({ pagina: "Infinity" }).pagina, 10000);
   assert.equal(
     directoryHref(parseFilters({ q: "Python", modalidad: "Remoto" })),
-    "/?q=Python&modalidad=Remoto",
+    "/organizaciones?q=Python&modalidad=Remoto",
   );
   for (const path of [
     "https://outside.test",
@@ -327,7 +398,7 @@ test("similar opportunities require the same area and experience, not just emplo
       slug: "match-project",
       area: "Ingeniería",
       level: "Senior",
-      type: "Proyecto" as const,
+      type: "Voluntariado" as const,
     },
     {
       slug: "match-onsite",

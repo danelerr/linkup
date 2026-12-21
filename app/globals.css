@@ -2,7 +2,7 @@
  * Sistema visual de LinkUp. Los valores provienen de
  * docs/marca.md; cambia primero el documento.
  * Los componentes se estilan con utilidades de Tailwind; aquí solo viven
- * los tokens, la base y la firma visual (línea Link).
+ * los tokens, la base y las utilidades del cuaderno (papel, cinta, sello).
  */
 @import "tailwindcss";
 
@@ -39,8 +39,15 @@
   --color-danger: #b42318;
   --color-danger-soft: #fdf0ee;
 
-  --radius-control: 10px;
-  --radius-panel: 16px;
+  --color-ink-hover: #0b2842;
+  --color-ink-active: #081e33;
+
+  /* Lo que se toca es redondo, como un sticker; lo que se lee es papel
+     recortado, de esquinas casi rectas (docs/marca.md). */
+  --radius-control: 14px;
+  --radius-panel: 5px;
+  --shadow-paper:
+    0 1px 0 rgb(15 49 81 / 0.08), 0 16px 22px -17px rgb(15 49 81 / 0.42);
   --shadow-popover: 0 16px 40px rgb(15 49 81 / 0.16);
   --shadow-float: 0 8px 28px rgb(15 49 81 / 0.07);
 
@@ -55,13 +62,44 @@
   }
 }
 
+/* Afiche de convocatoria (D-033): campos de color, stickers por tipo de
+   oportunidad y rojo solo para lo que cierra pronto. `static` publica las
+   variables aunque ninguna utilidad las use, porque los módulos CSS de la
+   portada las leen directamente. */
+@theme static {
+  --color-sun: #ffd23f; /* Amarillo: stickers de la frase y organizaciones */
+  --color-mint: #cdeee9; /* Menta: búsqueda y publicar */
+  --color-hot: #c23b22; /* Rojo: solo lo que cierra esta semana */
+
+  /* Un color y un fondo por tipo de oportunidad (lib/kinds.ts). */
+  --color-beca: #8a5a00;
+  --color-beca-tint: #fff0c2;
+  --color-curso: #5636c0;
+  --color-curso-tint: #ebe5ff;
+  --color-inter: #1d58b5;
+  --color-inter-tint: #e1ebff;
+  --color-volun: #1b7342;
+  --color-volun-tint: #daf2e2;
+  --color-lider: #ad4a16;
+  --color-lider-tint: #ffe5d6;
+  --color-conc: #ad2860;
+  --color-conc-tint: #ffe0ec;
+  --color-pas: #0b6b74;
+  --color-pas-tint: #d4efed;
+  --color-emp: #0f3151;
+  --color-emp-tint: #e2e8ef;
+}
+
 /* next/font define estas variables en <html>. Lato para texto y datos;
-   Raleway para títulos y la marca. */
+   Bricolage Grotesque para títulos; Raleway solo para el wordmark. */
 @theme inline {
   --font-sans: var(--font-lato), ui-sans-serif, system-ui, sans-serif;
   --font-meta: var(--font-lato), ui-sans-serif, system-ui, sans-serif;
   --font-display:
-    var(--font-raleway), var(--font-lato), ui-sans-serif, sans-serif;
+    var(--font-bricolage), var(--font-lato), ui-sans-serif, sans-serif;
+  --font-wordmark: var(--font-raleway), var(--font-lato), sans-serif;
+  /* Apuntes a mano: solo notas cortas al margen, nunca texto de lectura. */
+  --font-hand: var(--font-shantell), var(--font-lato), cursive;
 }
 
 @layer base {
@@ -91,12 +129,11 @@
     background-color: var(--color-navy);
   }
 
-  /* Raleway usa números de estilo antiguo por defecto; "lnum" los alinea. */
   h1,
   h2,
   h3 {
     font-family: var(--font-display);
-    font-feature-settings: "lnum" 1;
+    font-variation-settings: "wdth" 92;
   }
 
   :focus-visible {
@@ -123,7 +160,150 @@
   }
 }
 
-/* Degradado canónico: solo logotipo y línea Link. */
+/* Grano de imprenta sobre las páginas públicas, para que ningún campo de
+   color se vea como pantalla plana. Una sola textura, muy suave, sin modo
+   de mezcla para que no pese en teléfonos modestos. */
+@utility grain {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0.36;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .06 0 0 0 0 .19 0 0 0 0 .32 0 0 0 1 -.42'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+/*
+ * Cuaderno y collage (D-036). LinkUp se arma como el cuaderno de un
+ * estudiante: hojas cuadriculadas, recortes pegados con cinta, sellos,
+ * resaltador y apuntes a mano. Cada pieza dice algo: la cinta sostiene un
+ * recorte, el sello marca una fecha, el resaltador marca lo urgente.
+ */
+
+/* Hoja cuadriculada, como los cuadernos de colegio. */
+@utility grid-paper {
+  background-image:
+    linear-gradient(var(--grid-line, rgb(17 144 157 / 0.12)) 1px, transparent 1px),
+    linear-gradient(
+      90deg,
+      var(--grid-line, rgb(17 144 157 / 0.12)) 1px,
+      transparent 1px
+    );
+  background-size: 28px 28px;
+  background-position: 50% -1px;
+}
+
+/* Un recorte pegado con cinta. --tape-x mueve la cinta, --tape-r la gira y
+   --tape-color la tiñe. */
+@utility taped {
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: -14px;
+    left: var(--tape-x, 50%);
+    z-index: 1;
+    width: 96px;
+    height: 28px;
+    translate: -50% 0;
+    rotate: var(--tape-r, -3deg);
+    background-color: var(--tape-color, rgb(255 210 63 / 0.78));
+    clip-path: var(--tape-ends);
+    pointer-events: none;
+  }
+}
+
+/* Los extremos de una cinta, cortados a mano. La usan los recortes (`taped`)
+   y el título de la portada, que va escrito sobre un trozo de cinta. */
+:root {
+  --tape-ends: polygon(
+    0 0,
+    3.5% 14%,
+    0 28%,
+    3.5% 42%,
+    0 56%,
+    3.5% 70%,
+    0 84%,
+    3% 100%,
+    97% 100%,
+    100% 86%,
+    96.5% 72%,
+    100% 58%,
+    96.5% 44%,
+    100% 30%,
+    96.5% 16%,
+    100% 0
+  );
+}
+
+/* Al cambiar la búsqueda de la portada, las tarjetas se reacomodan con una
+   transición de vista (components/home/opportunity-results.tsx). */
+::view-transition {
+  /* Sin esto, la página no recibe toques mientras dura. */
+  pointer-events: none;
+}
+
+::view-transition-group(*) {
+  animation-duration: 0.36s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Solo se mueven las tarjetas; la página cambia sin fundido. */
+::view-transition-old(root) {
+  display: none;
+}
+
+::view-transition-new(root) {
+  animation: none;
+}
+
+/* Sello de tinta: fechas y estados. El color lo pone quien lo usa. */
+@utility stamp {
+  display: inline-block;
+  padding: 5px 11px 4px;
+  /* Dos líneas de tinta, como un sello de goma. */
+  border: 5px double currentColor;
+  border-radius: 4px;
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  rotate: var(--stamp-r, -3deg);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='i'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3.8 2.85'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23i)'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='i'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3.8 2.85'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23i)'/%3E%3C/svg%3E");
+}
+
+/* Resaltador: solo para lo que urge. */
+@utility highlighted {
+  margin-inline: -0.22em;
+  padding-inline: 0.22em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath d='M3 9C40 5 92 8 133 6c22-1 44-2 63 1l-2 27c-30 3-61 1-92 2-33 1-66 3-98-1Z' fill='%23ffd23f'/%3E%3C/svg%3E") no-repeat 0 62% / 100% 82%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Subrayado a lapicero: dónde estás en el menú. */
+@utility scribbled {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6c18-3 37-4 56-3 20 1 40 3 60 0' fill='none' stroke='%2311909d' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat 50% 100% / calc(100% - 20px) 7px;
+}
+
+/* Apunte a mano. */
+@utility hand {
+  font-family: var(--font-hand);
+  font-variation-settings: "BNCE" 30, "INFM" 100;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+/* Borde rasgado: cuelga de la hoja de arriba (--torn es su color). */
+@utility torn-edge {
+  height: 22px;
+  background-color: var(--torn, var(--color-mint));
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='22' viewBox='0 0 640 22' preserveAspectRatio='none'%3E%3Cpath d='M0 0H640V13.4L637.6 11.7L630.9 13.1L622.8 9.2L617.1 7.5L612.9 9.1L605.8 7.2L597.4 10.2L588.5 10.9L578.6 13.0L573.3 11.8L564.6 15.9L556.0 15.1L549.8 15.8L541.6 18.7L531.7 14.7L527.6 14.3L522.7 13.8L513.0 11.1L508.0 17.0L502.4 14.9L497.8 14.0L490.9 16.9L481.0 18.2L476.2 13.9L470.1 11.1L465.2 11.8L456.0 5.5L449.8 5.2L444.9 5L440.6 7.1L435.6 7.0L431.2 6.7L423.4 7.9L417.0 9.9L408.2 11.9L399.5 10.2L395.2 8.0L387.5 6.1L379.4 9.4L372.0 7.3L365.5 7.1L359.9 12.7L353.0 12.2L347.6 12.6L342.7 17.8L333.4 13.3L326.9 11.9L317.7 14.7L308.4 13.8L301.7 12.2L292.5 16.5L287.0 15.8L278.4 15.7L273.7 15.9L266.9 13.4L258.9 13.3L253.2 14.4L243.2 11.6L235.0 7.9L227.0 11.4L217.4 14.6L210.6 12.8L203.1 12.3L197.2 11.9L189.7 9.1L181.7 5L174.8 5L166.3 5.7L161.5 10.4L155.8 10.4L146.6 11.4L139.1 10.5L130.9 13.8L125.1 11.0L117.6 9.2L111.0 11.3L105.8 7.8L101.4 11.6L95.2 13.8L87.7 13.3L78.8 16.5L74.1 16.1L68.4 20.8L64.1 21L57.7 17.4L48.0 15.4L42.7 11.1L33.7 12.4L29.2 10.3L22.6 10.9L15.5 12.0L9.3 15.5L4.9 16.1L0.0 13.4Z'/%3E%3C/svg%3E") repeat-x 0 0 / 640px 100%;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='22' viewBox='0 0 640 22' preserveAspectRatio='none'%3E%3Cpath d='M0 0H640V13.4L637.6 11.7L630.9 13.1L622.8 9.2L617.1 7.5L612.9 9.1L605.8 7.2L597.4 10.2L588.5 10.9L578.6 13.0L573.3 11.8L564.6 15.9L556.0 15.1L549.8 15.8L541.6 18.7L531.7 14.7L527.6 14.3L522.7 13.8L513.0 11.1L508.0 17.0L502.4 14.9L497.8 14.0L490.9 16.9L481.0 18.2L476.2 13.9L470.1 11.1L465.2 11.8L456.0 5.5L449.8 5.2L444.9 5L440.6 7.1L435.6 7.0L431.2 6.7L423.4 7.9L417.0 9.9L408.2 11.9L399.5 10.2L395.2 8.0L387.5 6.1L379.4 9.4L372.0 7.3L365.5 7.1L359.9 12.7L353.0 12.2L347.6 12.6L342.7 17.8L333.4 13.3L326.9 11.9L317.7 14.7L308.4 13.8L301.7 12.2L292.5 16.5L287.0 15.8L278.4 15.7L273.7 15.9L266.9 13.4L258.9 13.3L253.2 14.4L243.2 11.6L235.0 7.9L227.0 11.4L217.4 14.6L210.6 12.8L203.1 12.3L197.2 11.9L189.7 9.1L181.7 5L174.8 5L166.3 5.7L161.5 10.4L155.8 10.4L146.6 11.4L139.1 10.5L130.9 13.8L125.1 11.0L117.6 9.2L111.0 11.3L105.8 7.8L101.4 11.6L95.2 13.8L87.7 13.3L78.8 16.5L74.1 16.1L68.4 20.8L64.1 21L57.7 17.4L48.0 15.4L42.7 11.1L33.7 12.4L29.2 10.3L22.6 10.9L15.5 12.0L9.3 15.5L4.9 16.1L0.0 13.4Z'/%3E%3C/svg%3E") repeat-x 0 0 / 640px 100%;
+}
+
+/* Degradado canónico: solo logotipo y la barra de búsqueda en curso. */
 @utility link-gradient {
   background-image: linear-gradient(
     115deg,
@@ -131,66 +311,6 @@
     var(--color-teal) 55%,
     var(--color-cyan) 100%
   );
-}
-
-/*
- * Línea Link: nace bajo el logo de una startup, baja junto a sus
- * oportunidades y termina con una breve subida en la última.
- * El contenedor define --trunk-x (centro de la línea), --li-x (inicio
- * de cada fila), --trunk-top y --trunk-bottom.
- */
-@utility link-tree {
-  position: relative;
-
-  &::before {
-    content: "";
-    position: absolute;
-    top: var(--trunk-top, 0px);
-    bottom: var(--trunk-bottom, 0px);
-    left: calc(var(--trunk-x, 0px) - 1px);
-    width: 2px;
-    border-radius: 2px;
-    background-image: linear-gradient(
-      180deg,
-      var(--color-navy) 0%,
-      var(--color-teal) 55%,
-      var(--color-cyan) 100%
-    );
-    pointer-events: none;
-  }
-}
-
-@utility link-tree-end {
-  position: relative;
-
-  /* Oculta el tronco por debajo del centro de la última fila. Con contenido
-     debajo de la lista, el contenedor fija --tree-mask y oculta el desborde. */
-  &::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    bottom: calc(-1 * var(--tree-mask, calc(var(--trunk-bottom, 0px) + 1px)));
-    left: calc(var(--trunk-x, 0px) - var(--li-x, 0px) - 2px);
-    width: 4px;
-    background-color: var(--tree-bg, var(--color-canvas));
-    pointer-events: none;
-  }
-
-  /* Inclinación ascendente final. */
-  &::before {
-    content: "";
-    position: absolute;
-    z-index: 1;
-    top: calc(50% - 1px);
-    left: calc(var(--trunk-x, 0px) - var(--li-x, 0px) - 1px);
-    width: 15px;
-    height: 2px;
-    border-radius: 2px;
-    background-color: var(--color-cyan);
-    transform: rotate(-36deg);
-    transform-origin: 1px 1px;
-    pointer-events: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -205,5 +325,12 @@
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
   }
 }

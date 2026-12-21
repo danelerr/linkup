@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { OpeningRow } from "@/components/opening-row";
+import {
+  OpportunityCard,
+  OpportunityCards,
+} from "@/components/opportunity-card";
 import { textLinkClass } from "@/components/ui/button";
 import { EmptyState, PageHeader } from "@/components/ui/layout";
 import { opportunitiesWithOrganizations } from "@/lib/catalog";
@@ -26,23 +29,23 @@ export default async function SavedPage() {
         description="Las que cierran pronto aparecen marcadas."
       />
       {saved.length ? (
-        <ul className="border-t border-line pt-2">
-          {saved.map(({ opportunity, organization }) => (
-            <li key={opportunity.id} className="border-b border-line py-1">
-              <OpeningRow
-                opportunity={opportunity}
-                organizationName={organization.name}
-                href={`/oportunidades/${opportunity.slug}`}
-                today={today}
-              />
-            </li>
+        <OpportunityCards className="pt-3">
+          {saved.map(({ opportunity, organization }, index) => (
+            <OpportunityCard
+              key={opportunity.id}
+              opportunity={opportunity}
+              organization={organization.name}
+              href={`/oportunidades/${opportunity.slug}`}
+              today={today}
+              index={index}
+            />
           ))}
-        </ul>
+        </OpportunityCards>
       ) : (
         <EmptyState
           title="No guardaste oportunidades todavía."
           actions={
-            <Link className={textLinkClass} href="/?abiertas=1">
+            <Link className={textLinkClass} href="/">
               Explorar oportunidades abiertas
             </Link>
           }

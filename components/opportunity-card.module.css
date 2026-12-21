@@ -1,0 +1,120 @@
+/*
+ * Una oportunidad como recorte (D-033, D-036): papel del color de su tipo,
+ * pegado con cinta, con su sticker en la esquina, una frase con quién la
+ * ofrece y dónde, y la fecha de cierre sellada. La cinta y el sello son las
+ * utilidades `taped` y `stamp` de app/globals.css.
+ */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: 40px 26px;
+  /* Lugar para la cinta y el sticker, que sobresalen del papel. */
+  padding-top: 16px;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 232px;
+  padding: 32px 24px 22px;
+  border-radius: 5px;
+  background: var(--tint);
+  color: var(--color-navy);
+  text-decoration: none;
+  rotate: var(--tilt);
+  box-shadow:
+    0 1px 0 rgb(15 49 81 / 0.08),
+    0 16px 22px -17px rgb(15 49 81 / 0.42);
+  transition:
+    rotate 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.4),
+    translate 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.4),
+    box-shadow 0.25s;
+}
+
+a.card:hover,
+a.card:focus-visible {
+  rotate: 0deg;
+  translate: 0 -6px;
+  box-shadow:
+    0 1px 0 rgb(15 49 81 / 0.08),
+    0 26px 26px -18px rgb(15 49 81 / 0.45);
+}
+
+.card:focus-visible {
+  outline: 3px solid var(--color-action);
+  outline-offset: 4px;
+}
+
+.sticker {
+  position: absolute;
+  top: -22px;
+  right: -14px;
+  z-index: 2;
+  width: 78px;
+  height: 78px;
+  rotate: 10deg;
+  filter: drop-shadow(0 3px 0 rgb(15 49 81 / 0.16))
+    drop-shadow(0 8px 10px rgb(15 49 81 / 0.12));
+  transition:
+    rotate 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.6),
+    scale 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.6);
+}
+
+a.card:hover .sticker,
+a.card:focus-visible .sticker {
+  rotate: -6deg;
+  scale: 1.1;
+}
+
+.title {
+  padding-right: 46px;
+  font: 700 clamp(22px, 2.2vw, 27px)/1.12 var(--font-bricolage), sans-serif;
+  letter-spacing: -0.02em;
+  font-variation-settings: "wdth" 92;
+  text-wrap: balance;
+}
+
+.text {
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--color-body);
+}
+
+.text b {
+  font-weight: 900;
+}
+
+/* La fecha, sellada al pie del recorte. */
+.when {
+  margin-top: auto;
+  color: rgb(15 49 81 / 0.82);
+}
+
+.soon {
+  color: var(--color-hot);
+}
+
+.closed {
+  color: var(--color-muted);
+}
+
+.example {
+  color: var(--color-body);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+@media (max-width: 860px) {
+  .sticker {
+    right: 0;
+    width: 68px;
+    height: 68px;
+  }
+
+  .card {
+    min-height: 0;
+  }
+}

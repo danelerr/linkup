@@ -48,7 +48,7 @@ export default async function OrganizationLayout({
           </div>
           <Link
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-action hover:underline"
-            href={`/startups/${organization.slug}`}
+            href={`/organizaciones/${organization.slug}`}
           >
             Ver perfil público
             <ArrowUpRight className="size-4" aria-hidden="true" />

@@ -10,9 +10,11 @@ import {
   Paragraphs,
   SourceStamp,
 } from "@/components/detail";
-import { OpeningRow } from "@/components/opening-row";
+import {
+  OpportunityCard,
+  OpportunityCards,
+} from "@/components/opportunity-card";
 import { SiteShell } from "@/components/site-shell";
-import { Badge } from "@/components/ui/badge";
 import { buttonClass, textLinkClass } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/layout";
 import { StartupLogo } from "@/components/ui/startup-logo";
@@ -37,11 +39,11 @@ export async function generateMetadata({
   return {
     title: organization.name,
     description: organization.shortDescription,
-    alternates: { canonical: `/startups/${organization.slug}` },
+    alternates: { canonical: `/organizaciones/${organization.slug}` },
   };
 }
 
-export default async function StartupDetailPage({
+export default async function OrganizationPage({
   params,
   searchParams,
 }: {
@@ -62,11 +64,11 @@ export default async function StartupDetailPage({
   return (
     <SiteShell>
       <article className="pt-4 pb-24 sm:pt-8">
-        <BackLink href={from}>Volver al directorio</BackLink>
+        <BackLink href={from}>Volver</BackLink>
 
         <div className="mt-4 grid gap-10 lg:mt-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-16">
           <div className="max-w-[680px] min-w-0">
-            <header className="flex items-start gap-4 sm:gap-5">
+            <header className="taped flex items-start gap-4 rounded-panel bg-paper p-6 pt-8 shadow-paper [--tape-r:-3deg] [--tape-x:22%] sm:gap-5 sm:p-8 sm:pt-9">
               <StartupLogo
                 monogram={organization.monogram}
                 logoUrl={organization.logoUrl}
@@ -74,27 +76,27 @@ export default async function StartupDetailPage({
               />
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                  <h1 className="text-[2rem] leading-[1.08] font-semibold tracking-[-0.04em] sm:text-[2.625rem]">
+                  <h1 className="text-[2.25rem] leading-[1.04] font-bold tracking-[-0.03em] sm:text-[3rem]">
                     {organization.name}
                   </h1>
                   {openings.length > 0 && (
-                    <Badge tone="success">
+                    <span className="hand text-[19px] text-action">
                       {openings.length}{" "}
-                      {openings.length === 1 ? "vacante" : "vacantes"}
-                    </Badge>
+                      {openings.length === 1 ? "abierta" : "abiertas"}
+                    </span>
                   )}
                 </div>
                 <p className="mt-2 text-[17px] leading-7 text-body">
                   {organization.shortDescription}
                 </p>
-                <p className="mt-2 font-meta text-[13px] tracking-[0.02em] text-muted">
+                <p className="mt-2 text-[13px] text-muted">
                   {[
                     organization.industry,
                     organization.stage,
                     organization.city,
                   ]
                     .filter(Boolean)
-                    .join(" · ")}
+                    .join(", ")}
                 </p>
                 {organization.websiteUrl && (
                   <a
@@ -121,7 +123,7 @@ export default async function StartupDetailPage({
               </Notice>
             )}
             {organization.isDemo && (
-              <Notice title="Startup de ejemplo" className="mt-6">
+              <Notice title="Organización de ejemplo" className="mt-6">
                 No es una empresa real.
               </Notice>
             )}
@@ -134,24 +136,17 @@ export default async function StartupDetailPage({
                 Oportunidades abiertas
               </h2>
               {openings.length ? (
-                <div className="link-tree mt-3 [--li-x:36px] [--trunk-bottom:0px] [--trunk-top:12px] [--trunk-x:11px]">
-                  <ul className="pl-9">
-                    {openings.map((opportunity, index) => (
-                      <li
-                        key={opportunity.id}
-                        className={cx(
-                          index === openings.length - 1 && "link-tree-end",
-                        )}
-                      >
-                        <OpeningRow
-                          opportunity={opportunity}
-                          href={`/oportunidades/${opportunity.slug}?from=${encodeURIComponent(from)}`}
-                          today={today}
-                        />
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                <OpportunityCards className="mt-6">
+                  {openings.map((opportunity, index) => (
+                    <OpportunityCard
+                      key={opportunity.id}
+                      opportunity={opportunity}
+                      href={`/oportunidades/${opportunity.slug}?from=${encodeURIComponent(from)}`}
+                      today={today}
+                      index={index}
+                    />
+                  ))}
+                </OpportunityCards>
               ) : (
                 <EmptyState
                   className="mt-4"
@@ -182,9 +177,9 @@ export default async function StartupDetailPage({
 
           <aside
             className="lg:sticky lg:top-24 lg:self-start"
-            aria-label="Datos de la startup"
+            aria-label="Datos de la organización"
           >
-            <div className="rounded-panel bg-paper p-5">
+            <div className="taped rounded-panel bg-paper p-5 pt-8 shadow-paper [--tape-color:rgb(17_144_157/0.4)] [--tape-r:3deg] [--tape-x:62%]">
               <FactList
                 className="grid-cols-2"
                 facts={[

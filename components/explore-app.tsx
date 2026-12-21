@@ -1,5 +1,11 @@
 "use client";
-import { useEffect, useRef, useState, useTransition } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+  type CSSProperties,
+} from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -12,13 +18,15 @@ import {
   X,
 } from "lucide-react";
 import { StateIcon } from "@/components/state-icon";
-import { OpeningRow } from "@/components/opening-row";
-import { Badge } from "@/components/ui/badge";
+import { Sticker } from "@/components/stickers";
 import { buttonClass, textLinkClass } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
+import { containerClass } from "@/components/ui/layout";
 import { StartupLogo } from "@/components/ui/startup-logo";
 import { cx } from "@/lib/cx";
 import { modalities, opportunityTypes } from "@/lib/catalog-types";
+import { closingLabel } from "@/lib/dates";
+import { kindOf, kinds } from "@/lib/kinds";
 import {
   directoryHref,
   filterParams,
@@ -72,7 +80,10 @@ export function ExploreApp({
   const idleCollapsed = firstIdle > 0 && idleShownFor !== href;
   const idleTotal = data.total - data.hiring;
   const visibleRows = idleCollapsed ? data.rows.slice(0, firstIdle) : data.rows;
-  const idleHeading = useRef<HTMLParagraphElement>(null);
+  const idleHeading = useRef<HTMLHeadingElement>(null);
+  const split = firstIdle < 0 ? visibleRows.length : firstIdle;
+  const hiringRows = visibleRows.slice(0, split);
+  const idleRows = visibleRows.slice(split);
   const focusIdleHeading = useRef(false);
 
   function navigate(change: Partial<DirectoryFilters>, replace = false) {
@@ -105,359 +116,444 @@ export function ExploreApp({
   }
 
   return (
-    <section
-      className="w-full pt-9 pb-20 sm:pt-16"
-      aria-labelledby="explore-title"
-    >
-      <header className="max-w-3xl">
-        <h1
-          id="explore-title"
-          className="text-[2.125rem] leading-[1.04] font-semibold tracking-[-0.045em] text-balance sm:text-5xl lg:text-[3.5rem]"
-        >
-          Encuentra dónde sumarte
-        </h1>
-        <CatalogPulse catalog={data.catalog} />
-      </header>
+    <section aria-labelledby="explore-title">
+      <div className="bg-mint pb-10 sm:pb-14">
+        <div className={cx(containerClass, "pt-9 sm:pt-16")}>
+          <header className="max-w-3xl">
+            <h1
+              id="explore-title"
+              className="text-[2.125rem] leading-[1.04] font-bold tracking-[-0.03em] text-balance sm:text-5xl lg:text-[3.5rem]"
+            >
+              Organizaciones que publican en LinkUp
+            </h1>
+            <CatalogPulse catalog={data.catalog} />
+          </header>
 
-      <form
-        role="search"
-        className="mt-8 sm:mt-10"
-        onSubmit={(event) => {
-          event.preventDefault();
-          navigate({ q: search.value }, true);
-        }}
-      >
-        <div className="relative flex h-14 items-center gap-3 overflow-hidden rounded-panel border border-line-strong bg-paper px-4 text-muted shadow-float transition focus-within:border-action focus-within:ring-4 focus-within:ring-action/10 sm:h-16 sm:gap-3.5 sm:px-5">
-          <Search
-            className="size-5 shrink-0"
-            strokeWidth={1.8}
-            aria-hidden="true"
-          />
-          <label className="sr-only" htmlFor="directory-search">
-            Buscar en LinkUp
-          </label>
-          <input
-            id="directory-search"
-            type="search"
-            className="h-full w-full min-w-0 bg-transparent text-base font-medium text-ink outline-none placeholder:text-muted/80 sm:text-[17px]"
-            value={search.value}
-            onChange={(event) => {
-              const value = event.target.value;
-              setSearch((current) => ({ ...current, value }));
-              clearTimeout(searchTimer.current);
-              searchTimer.current = setTimeout(
-                () => navigate({ q: value }, true),
-                300,
-              );
+          <form
+            role="search"
+            className="mt-8 sm:mt-10"
+            onSubmit={(event) => {
+              event.preventDefault();
+              navigate({ q: search.value }, true);
             }}
-            placeholder="Busca una startup, industria o rol"
-            autoComplete="off"
-            enterKeyHint="search"
-            maxLength={120}
-          />
-          {search.value && (
-            <button
-              className="grid size-9 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-surface hover:text-ink"
-              type="button"
-              onClick={() => {
-                setSearch((current) => ({ ...current, value: "" }));
-                navigate({ q: "" }, true);
-              }}
-              aria-label="Limpiar búsqueda"
-            >
-              <X className="size-[18px]" aria-hidden="true" />
-            </button>
-          )}
-          {pending && (
-            <span
-              className="absolute inset-x-0 bottom-0 h-0.5 overflow-hidden"
-              aria-hidden="true"
-            >
-              <span className="block h-full w-2/5 link-gradient animate-link-sweep" />
-            </span>
-          )}
-        </div>
-      </form>
-
-      <div className="mt-4 flex items-center justify-between gap-3">
-        <div
-          className="inline-flex rounded-full bg-surface p-1"
-          role="group"
-          aria-label="Qué startups mostrar"
-        >
-          {(
-            [
-              ["", "Todas"],
-              ["1", "Con vacantes"],
-            ] as const
-          ).map(([value, label]) => (
-            <button
-              key={label}
-              type="button"
-              aria-pressed={filters.abiertas === value}
-              onClick={() =>
-                filters.abiertas !== value && navigate({ abiertas: value })
-              }
-              className={cx(
-                "min-h-9 rounded-full px-3.5 text-[13px] font-semibold transition-colors sm:px-4",
-                filters.abiertas === value
-                  ? "bg-paper text-ink"
-                  : "text-muted hover:text-ink",
-              )}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <button
-          className={cx(
-            "inline-flex min-h-11 items-center gap-2 rounded-full border px-3.5 text-[13px] font-semibold transition-colors",
-            active.length
-              ? "border-transparent bg-action/10 text-action"
-              : "border-transparent text-body hover:bg-surface hover:text-ink",
-          )}
-          type="button"
-          aria-haspopup="dialog"
-          aria-expanded={open}
-          onClick={() => {
-            setDraft(filters);
-            setOpen(true);
-          }}
-        >
-          <StateIcon state={open ? "close" : "filters"} />
-          Filtros
-          {active.length > 0 && (
-            <span className="grid size-5 place-items-center rounded-full bg-action font-meta text-xs text-white">
-              <span className="sr-only">activos: </span>
-              {active.length}
-            </span>
-          )}
-        </button>
-      </div>
-
-      <dialog
-        ref={dialog}
-        onClose={() => setOpen(false)}
-        aria-labelledby="filters-title"
-        className="m-auto w-[min(420px,calc(100vw-2rem))] rounded-panel bg-paper text-ink shadow-popover max-sm:mb-0 max-sm:w-full max-sm:max-w-full max-sm:rounded-b-none"
-      >
-        <form
-          className="grid gap-5 p-5 sm:p-6"
-          onSubmit={(event) => {
-            event.preventDefault();
-            navigate(draft);
-            setOpen(false);
-          }}
-        >
-          <div className="flex items-center justify-between">
-            <h2 id="filters-title" className="text-lg font-semibold">
-              Filtros
-            </h2>
-            <button
-              className="grid size-10 place-items-center rounded-lg text-muted transition-colors hover:bg-surface hover:text-ink"
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label="Cerrar filtros"
-            >
-              <StateIcon state="close" />
-            </button>
-          </div>
-          {(
-            [
-              ["industria", "Industria", data.facets.industries],
-              ["area", "Área del rol", data.facets.areas],
-              ["tipo", "Tipo de oportunidad", opportunityTypes],
-              ["modalidad", "Modalidad", modalities],
-              ["nivel", "Experiencia", data.facets.levels],
-            ] as const
-          ).map(([key, label, options]) => (
-            <label className="grid gap-1.5" key={key}>
-              <span className="text-sm font-semibold text-body">{label}</span>
-              <Select
-                value={draft[key]}
-                onChange={(next) => setDraft({ ...draft, [key]: next })}
-                options={[
-                  { value: "", label: "Cualquiera" },
-                  ...[
-                    ...new Set([
-                      ...options,
-                      ...(draft[key] ? [draft[key]] : []),
-                    ]),
-                  ].map((value) => ({ value, label: value })),
-                ]}
-              />
-            </label>
-          ))}
-          <div className="flex items-center justify-between gap-3 border-t border-line pt-4">
-            <button
-              type="button"
-              className={textLinkClass}
-              onClick={() =>
-                setDraft({
-                  ...draft,
-                  industria: "",
-                  area: "",
-                  tipo: "",
-                  modalidad: "",
-                  nivel: "",
-                })
-              }
-            >
-              Limpiar
-            </button>
-            <button className={buttonClass()}>Ver resultados</button>
-          </div>
-        </form>
-      </dialog>
-
-      {active.length > 0 && (
-        <div className="mt-3 flex flex-wrap gap-2" aria-label="Filtros activos">
-          {active.map((key) => (
-            <button
-              key={key}
-              type="button"
-              className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-surface pr-2 pl-3 text-[13px] font-medium text-body transition-colors hover:bg-line hover:text-ink"
-              onClick={() => navigate({ [key]: "" })}
-              aria-label={`Quitar filtro ${filters[key]}`}
-            >
-              {filters[key]}
-              <X className="size-3.5" aria-hidden="true" />
-            </button>
-          ))}
-        </div>
-      )}
-
-      <div className="mt-6 flex min-h-11 items-center justify-between gap-3 border-b border-line pb-2">
-        <p
-          className="font-meta text-[13px] font-semibold tracking-[0.02em] text-muted"
-          role="status"
-        >
-          {pending
-            ? "Buscando…"
-            : `${data.total} ${data.total === 1 ? "startup" : "startups"} · ${data.opportunityCount} ${data.opportunityCount === 1 ? "oportunidad" : "oportunidades"}`}
-        </p>
-        <div className="flex items-center gap-1">
-          <Select
-            variant="ghost"
-            aria-label="Ordenar resultados"
-            value={filters.orden}
-            onChange={(orden) => navigate({ orden })}
-            options={[
-              { value: "recientes", label: "Recientes" },
-              { value: "nombre", label: "A–Z" },
-            ]}
-          />
-          <Link
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold text-action transition-colors hover:bg-action/5"
-            href={alertHref}
           >
-            <Bell className="size-4" aria-hidden="true" />
-            <span className="max-sm:sr-only">Crear alerta</span>
-          </Link>
+            <div className="relative flex h-14 items-center gap-3 overflow-hidden rounded-full bg-paper px-5 text-muted shadow-[0_3px_0_rgb(15_49_81/0.12)] transition focus-within:ring-4 focus-within:ring-action/25 sm:h-16 sm:gap-3.5 sm:px-6">
+              <Search
+                className="size-5 shrink-0"
+                strokeWidth={1.8}
+                aria-hidden="true"
+              />
+              <label className="sr-only" htmlFor="directory-search">
+                Buscar en LinkUp
+              </label>
+              <input
+                id="directory-search"
+                type="search"
+                className="h-full w-full min-w-0 bg-transparent text-base font-medium text-ink outline-none placeholder:text-muted/80 sm:text-[17px]"
+                value={search.value}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  setSearch((current) => ({ ...current, value }));
+                  clearTimeout(searchTimer.current);
+                  searchTimer.current = setTimeout(
+                    () => navigate({ q: value }, true),
+                    300,
+                  );
+                }}
+                placeholder="Busca una organización, área o rol"
+                autoComplete="off"
+                enterKeyHint="search"
+                maxLength={120}
+              />
+              {search.value && (
+                <button
+                  className="grid size-9 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-surface hover:text-ink"
+                  type="button"
+                  onClick={() => {
+                    setSearch((current) => ({ ...current, value: "" }));
+                    navigate({ q: "" }, true);
+                  }}
+                  aria-label="Limpiar búsqueda"
+                >
+                  <X className="size-[18px]" aria-hidden="true" />
+                </button>
+              )}
+              {pending && (
+                <span
+                  className="absolute inset-x-0 bottom-0 h-0.5 overflow-hidden"
+                  aria-hidden="true"
+                >
+                  <span className="block h-full w-2/5 link-gradient animate-link-sweep" />
+                </span>
+              )}
+            </div>
+          </form>
+
+          <div className="mt-4 flex items-center justify-between gap-3">
+            <div
+              className="inline-flex rounded-full bg-white/60 p-1"
+              role="group"
+              aria-label="Qué organizaciones mostrar"
+            >
+              {(
+                [
+                  ["", "Todas"],
+                  ["1", "Con vacantes"],
+                ] as const
+              ).map(([value, label]) => (
+                <button
+                  key={label}
+                  type="button"
+                  aria-pressed={filters.abiertas === value}
+                  onClick={() =>
+                    filters.abiertas !== value && navigate({ abiertas: value })
+                  }
+                  className={cx(
+                    "min-h-9 rounded-full px-3.5 text-[13px] font-semibold transition-colors sm:px-4",
+                    filters.abiertas === value
+                      ? "bg-paper text-ink"
+                      : "text-muted hover:text-ink",
+                  )}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <button
+              className={cx(
+                "inline-flex min-h-11 items-center gap-2 rounded-full border px-3.5 text-[13px] font-semibold transition-colors",
+                active.length
+                  ? "border-transparent bg-action/10 text-action"
+                  : "border-transparent text-body hover:bg-white/60 hover:text-ink",
+              )}
+              type="button"
+              aria-haspopup="dialog"
+              aria-expanded={open}
+              onClick={() => {
+                setDraft(filters);
+                setOpen(true);
+              }}
+            >
+              <StateIcon state={open ? "close" : "filters"} />
+              Filtros
+              {active.length > 0 && (
+                <span className="grid size-5 place-items-center rounded-full bg-action font-meta text-xs text-white">
+                  <span className="sr-only">activos: </span>
+                  {active.length}
+                </span>
+              )}
+            </button>
+          </div>
+
+          <dialog
+            ref={dialog}
+            onClose={() => setOpen(false)}
+            aria-labelledby="filters-title"
+            className="m-auto max-h-[92dvh] w-[min(540px,calc(100vw-2rem))] overflow-y-auto rounded-[28px] bg-paper text-ink shadow-popover max-sm:mb-0 max-sm:w-full max-sm:max-w-full max-sm:rounded-b-none"
+          >
+            <form
+              className="grid gap-7 p-6 sm:p-8"
+              onSubmit={(event) => {
+                event.preventDefault();
+                navigate(draft);
+                setOpen(false);
+              }}
+            >
+              <div className="flex items-center justify-between">
+                <h2
+                  id="filters-title"
+                  className="text-2xl font-bold tracking-[-0.02em]"
+                >
+                  Filtros
+                </h2>
+                <button
+                  className="grid size-11 place-items-center rounded-full bg-canvas text-ink transition-colors hover:bg-surface"
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  aria-label="Cerrar filtros"
+                >
+                  <StateIcon state="close" />
+                </button>
+              </div>
+              {/* The kind of opportunity is picked by its sticker. */}
+              <fieldset>
+                <legend className="mb-3 text-sm font-bold text-ink">
+                  Tipo de oportunidad
+                </legend>
+                <div className="flex flex-wrap gap-2">
+                  {opportunityTypes.map((type) => {
+                    const kind = kinds[type];
+                    const on = draft.tipo === type;
+                    return (
+                      <button
+                        key={type}
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() =>
+                          setDraft({ ...draft, tipo: on ? "" : type })
+                        }
+                        className={cx(
+                          "inline-flex min-h-11 items-center gap-2 rounded-full py-1 pr-4 pl-1 text-sm font-bold transition-[rotate,background-color] duration-200",
+                          on
+                            ? "-rotate-2 bg-sun"
+                            : "bg-canvas hover:-rotate-1 hover:bg-surface",
+                        )}
+                      >
+                        <Sticker kind={kind.key} className="size-9" />
+                        {kind.plural}
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend className="mb-3 text-sm font-bold text-ink">
+                  Modalidad
+                </legend>
+                <div className="flex flex-wrap gap-2">
+                  {(["", ...modalities] as const).map((modality) => {
+                    const on = draft.modalidad === modality;
+                    return (
+                      <button
+                        key={modality || "any"}
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() =>
+                          setDraft({ ...draft, modalidad: modality })
+                        }
+                        className={cx(
+                          "min-h-11 rounded-full px-4 text-sm font-bold transition-colors",
+                          on
+                            ? "bg-navy text-white"
+                            : "bg-canvas text-ink hover:bg-surface",
+                        )}
+                      >
+                        {modality || "Cualquiera"}
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+              {(
+                [
+                  ["industria", "Industria", data.facets.industries],
+                  ["area", "Área", data.facets.areas],
+                  ["nivel", "Experiencia", data.facets.levels],
+                ] as const
+              ).map(([key, label, options]) => (
+                <label className="grid gap-2" key={key}>
+                  <span className="text-sm font-bold text-ink">{label}</span>
+                  <Select
+                    value={draft[key]}
+                    onChange={(next) => setDraft({ ...draft, [key]: next })}
+                    options={[
+                      { value: "", label: "Cualquiera" },
+                      ...[
+                        ...new Set([
+                          ...options,
+                          ...(draft[key] ? [draft[key]] : []),
+                        ]),
+                      ].map((value) => ({ value, label: value })),
+                    ]}
+                  />
+                </label>
+              ))}
+              <div className="flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  className={buttonClass({ variant: "secondary" })}
+                  onClick={() =>
+                    setDraft({
+                      ...draft,
+                      industria: "",
+                      area: "",
+                      tipo: "",
+                      modalidad: "",
+                      nivel: "",
+                    })
+                  }
+                >
+                  Limpiar
+                </button>
+                <button className={buttonClass()}>Ver resultados</button>
+              </div>
+            </form>
+          </dialog>
+
+          {active.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-2" aria-label="Filtros activos">
+              {active.map((key) => (
+                <button
+                  key={key}
+                  type="button"
+                  className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-sun pr-2 pl-3 text-[13px] font-bold text-ink transition-transform hover:-rotate-2"
+                  onClick={() => navigate({ [key]: "" })}
+                  aria-label={`Quitar filtro ${filters[key]}`}
+                >
+                  {filters[key]}
+                  <X className="size-3.5" aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
-      <div
-        className={cx(
-          "transition-opacity duration-150",
-          pending && "opacity-60",
-        )}
-        aria-busy={pending}
-      >
-        {data.rows.length === 0 ? (
-          <NoResults
-            searching={searching}
-            query={filters.q}
-            facets={data.facets}
-            alertHref={alertHref}
-          />
-        ) : (
-          <>
-            <ol>
-              {visibleRows.map((row, index) => (
-                <li key={row.organization.id}>
-                  {index === idleHeadingAt && (
-                    <p
+      <div className={cx(containerClass, "pt-8 pb-20")}>
+        <div className="flex min-h-11 items-center justify-between gap-3">
+          <p
+            className="font-meta text-[13px] font-semibold tracking-[0.02em] text-muted"
+            role="status"
+          >
+            {pending
+              ? "Buscando…"
+              : `${data.total} ${data.total === 1 ? "organización" : "organizaciones"} y ${data.opportunityCount} ${data.opportunityCount === 1 ? "oportunidad" : "oportunidades"}`}
+          </p>
+          <div className="flex items-center gap-1">
+            <Select
+              variant="ghost"
+              aria-label="Ordenar resultados"
+              value={filters.orden}
+              onChange={(orden) => navigate({ orden })}
+              options={[
+                { value: "recientes", label: "Recientes" },
+                { value: "nombre", label: "A–Z" },
+              ]}
+            />
+            <Link
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold text-action transition-colors hover:bg-action/5"
+              href={alertHref}
+            >
+              <Bell className="size-4" aria-hidden="true" />
+              <span className="max-sm:sr-only">Crear alerta</span>
+            </Link>
+          </div>
+        </div>
+
+        <div
+          className={cx(
+            "transition-opacity duration-150",
+            pending && "opacity-60",
+          )}
+          aria-busy={pending}
+        >
+          {data.rows.length === 0 ? (
+            <NoResults
+              searching={searching}
+              query={filters.q}
+              facets={data.facets}
+              alertHref={alertHref}
+            />
+          ) : (
+            <>
+              {hiringRows.length > 0 && (
+                <ol className={gridClass}>
+                  {hiringRows.map((row, index) => (
+                    <li key={row.organization.id} className="flex">
+                      <StartupCard
+                        {...row}
+                        index={index}
+                        today={data.today}
+                        entityHref={entityHref}
+                      />
+                    </li>
+                  ))}
+                </ol>
+              )}
+              {idleRows.length > 0 && (
+                <>
+                  {idleHeadingAt >= 0 && (
+                    <h2
                       ref={idleHeading}
                       tabIndex={-1}
-                      className="border-b border-line pt-8 pb-3 text-[13px] font-medium text-muted"
+                      className={cx(
+                        "mb-6 text-2xl font-bold tracking-[-0.02em]",
+                        hiringRows.length > 0 && "mt-14",
+                      )}
                     >
                       Sin vacantes abiertas ahora
-                    </p>
+                    </h2>
                   )}
-                  <DirectoryRow
-                    {...row}
-                    today={data.today}
-                    entityHref={entityHref}
-                  />
-                </li>
-              ))}
-            </ol>
-            {idleCollapsed && (
-              <button
-                type="button"
-                aria-expanded={false}
-                onClick={() => {
-                  focusIdleHeading.current = true;
-                  setIdleShownFor(href);
-                }}
-                className="flex min-h-14 w-full items-center justify-between gap-3 border-b border-line py-4 text-left text-[15px] text-body transition-colors hover:text-ink"
+                  <ol className={gridClass}>
+                    {idleRows.map((row, index) => (
+                      <li key={row.organization.id} className="flex">
+                        <StartupCard
+                          {...row}
+                          index={index + hiringRows.length}
+                          today={data.today}
+                          entityHref={entityHref}
+                        />
+                      </li>
+                    ))}
+                  </ol>
+                </>
+              )}
+              {idleCollapsed && (
+                <button
+                  type="button"
+                  aria-expanded={false}
+                  onClick={() => {
+                    focusIdleHeading.current = true;
+                    setIdleShownFor(href);
+                  }}
+                  className="mt-10 flex min-h-16 w-full items-center justify-between gap-3 rounded-panel border-2 border-dashed border-line-strong px-6 py-4 text-left text-[15px] text-body transition-colors hover:border-navy hover:text-ink"
+                >
+                  <span>
+                    {idleTotal} {idleTotal === 1 ? "organización" : "organizaciones"} sin
+                    vacantes abiertas ahora
+                  </span>
+                  <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-action">
+                    Mostrar
+                    <ChevronDown className="size-4" aria-hidden="true" />
+                  </span>
+                </button>
+              )}
+            </>
+          )}
+        </div>
+
+        {pages > 1 && !(idleCollapsed && data.page === 1) && (
+          <nav
+            className="mt-8 flex items-center justify-between gap-4 text-sm font-semibold"
+            aria-label="Páginas del directorio"
+          >
+            {data.page > 1 ? (
+              <Link
+                className={buttonClass({ variant: "secondary", size: "sm" })}
+                href={directoryHref({ ...filters, pagina: data.page - 1 })}
               >
-                <span>
-                  {idleTotal} {idleTotal === 1 ? "startup" : "startups"} sin
-                  vacantes abiertas ahora
-                </span>
-                <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-action">
-                  Mostrar
-                  <ChevronDown className="size-4" aria-hidden="true" />
-                </span>
-              </button>
+                <ChevronLeft className="size-4" aria-hidden="true" />
+                Anterior
+              </Link>
+            ) : (
+              <span />
             )}
-          </>
+            {idleCollapsed ? (
+              <span />
+            ) : (
+              <span className="font-meta text-[13px] text-muted">
+                Página {data.page} de {pages}
+              </span>
+            )}
+            {data.page < pages && !idleCollapsed ? (
+              <Link
+                className={buttonClass({ variant: "secondary", size: "sm" })}
+                href={directoryHref({ ...filters, pagina: data.page + 1 })}
+              >
+                Siguiente
+                <ChevronRight className="size-4" aria-hidden="true" />
+              </Link>
+            ) : (
+              <span />
+            )}
+          </nav>
+        )}
+        {data.hasDemo && (
+          <p className="mt-8 text-center text-xs text-muted">
+            Incluye organizaciones y oportunidades de ejemplo, que no son reales.
+          </p>
         )}
       </div>
-
-      {pages > 1 && !(idleCollapsed && data.page === 1) && (
-        <nav
-          className="mt-8 flex items-center justify-between gap-4 text-sm font-semibold"
-          aria-label="Páginas del directorio"
-        >
-          {data.page > 1 ? (
-            <Link
-              className={buttonClass({ variant: "secondary", size: "sm" })}
-              href={directoryHref({ ...filters, pagina: data.page - 1 })}
-            >
-              <ChevronLeft className="size-4" aria-hidden="true" />
-              Anterior
-            </Link>
-          ) : (
-            <span />
-          )}
-          {idleCollapsed ? (
-            <span />
-          ) : (
-            <span className="font-meta text-[13px] text-muted">
-              Página {data.page} de {pages}
-            </span>
-          )}
-          {data.page < pages && !idleCollapsed ? (
-            <Link
-              className={buttonClass({ variant: "secondary", size: "sm" })}
-              href={directoryHref({ ...filters, pagina: data.page + 1 })}
-            >
-              Siguiente
-              <ChevronRight className="size-4" aria-hidden="true" />
-            </Link>
-          ) : (
-            <span />
-          )}
-        </nav>
-      )}
-      {data.hasDemo && (
-        <p className="mt-8 text-center text-xs text-muted">
-          Incluye startups y oportunidades de ejemplo, que no son reales.
-        </p>
-      )}
     </section>
   );
 }
@@ -467,7 +563,7 @@ function CatalogPulse({ catalog }: { catalog: DirectoryPage["catalog"] }) {
   if (!catalog.startups)
     return (
       <p className="mt-4 text-base text-body sm:text-lg">
-        Startups y las oportunidades que tienen abiertas.
+        Organizaciones y las oportunidades que tienen abiertas.
       </p>
     );
   return (
@@ -477,10 +573,10 @@ function CatalogPulse({ catalog }: { catalog: DirectoryPage["catalog"] }) {
         ? "oportunidad abierta"
         : "oportunidades abiertas"}{" "}
       en <span className={figure}>{catalog.startups}</span>{" "}
-      {catalog.startups === 1 ? "startup" : "startups"}
+      {catalog.startups === 1 ? "organización" : "organizaciones"}
       {catalog.newThisWeek > 0 && (
         <>
-          {" · "}
+          {", "}
           <span className={figure}>{catalog.newThisWeek}</span>{" "}
           {catalog.newThisWeek === 1 ? "nueva" : "nuevas"} esta semana
         </>
@@ -490,90 +586,126 @@ function CatalogPulse({ catalog }: { catalog: DirectoryPage["catalog"] }) {
   );
 }
 
-function DirectoryRow({
+const gridClass =
+  "mt-7 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3";
+const cardTilts = [-0.8, 0.6, -0.3, 0.9, -0.6, 0.4];
+const cardTapes = [
+  { x: "30%", r: "-3deg", color: "rgb(255 210 63 / 0.8)" },
+  { x: "56%", r: "2.5deg", color: "rgb(17 144 157 / 0.4)" },
+  { x: "40%", r: "-1.5deg", color: "rgb(194 59 34 / 0.34)" },
+];
+
+/**
+ * A startup as a card: logo, name, what it does and, below, the openings that
+ * match the search as strips tinted by their kind (docs/marca.md).
+ */
+function StartupCard({
   organization,
   matchingOpportunities,
   openingCount,
   today,
+  index,
   entityHref,
 }: DirectoryResult & {
   today: string;
+  index: number;
   entityHref: (path: string) => string;
 }) {
-  const startupHref = entityHref(`/startups/${organization.slug}`);
-  const hiring = matchingOpportunities.length > 0;
+  const startupHref = entityHref(`/organizaciones/${organization.slug}`);
+  const place = [organization.industry, organization.city && `en ${organization.city}`]
+    .filter(Boolean)
+    .join(", ");
   return (
     <article
-      className={cx(
-        "grid grid-cols-[48px_minmax(0,1fr)] gap-x-(--gap) border-b border-line py-6 [--gap:14px] sm:[--gap:20px]",
-        hiring &&
-          "link-tree overflow-hidden [--li-x:calc(48px_+_var(--gap))] [--tree-mask:120px] [--trunk-bottom:24px] [--trunk-top:82px] [--trunk-x:24px]",
-      )}
+      className="taped flex w-full flex-col rounded-panel bg-paper p-6 pt-8 shadow-paper transition-[rotate,translate] duration-300 rotate-(--tilt) hover:-translate-y-1 hover:rotate-0 motion-reduce:transition-none"
+      style={
+        {
+          "--tilt": `${cardTilts[index % cardTilts.length]}deg`,
+          "--tape-x": cardTapes[index % cardTapes.length].x,
+          "--tape-r": cardTapes[index % cardTapes.length].r,
+          "--tape-color": cardTapes[index % cardTapes.length].color,
+        } as CSSProperties
+      }
     >
-      <Link
-        href={startupHref}
-        tabIndex={-1}
-        aria-hidden="true"
-        className="self-start transition-transform duration-150 hover:-translate-y-px"
-      >
+      <div className="flex items-start gap-4">
         <StartupLogo
           monogram={organization.monogram}
           logoUrl={organization.logoUrl}
+          size={56}
         />
-      </Link>
-      <div className="min-w-0">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <h2 className="min-w-0 truncate text-lg leading-6 font-semibold tracking-[-0.02em]">
+        <div className="min-w-0 flex-1">
+          <h2 className="text-xl leading-tight font-bold tracking-[-0.02em]">
+            {/* The whole card opens the startup; its openings sit above. */}
             <Link
-              className="transition-colors hover:text-action"
+              className="after:absolute after:inset-0 after:rounded-panel"
               href={startupHref}
             >
               {organization.name}
             </Link>
           </h2>
-          {openingCount > 0 && (
-            <Badge tone="success">
-              {openingCount} {openingCount === 1 ? "vacante" : "vacantes"}
-            </Badge>
-          )}
+          {/* Jotted next to the name, like a note in the margin. */}
+          <p
+            className={cx(
+              "hand mt-1.5 text-[17px]",
+              openingCount ? "text-action" : "text-muted",
+            )}
+          >
+            {openingCount
+              ? `${openingCount} ${openingCount === 1 ? "abierta" : "abiertas"}`
+              : "sin vacantes ahora"}
+          </p>
         </div>
-        <p className="mt-1 line-clamp-2 max-w-[680px] text-[15px] leading-6 text-body">
-          {organization.shortDescription}
-        </p>
-        <p className="mt-1.5 font-meta text-[13px] tracking-[0.02em] text-muted">
-          {[organization.industry, organization.stage, organization.city]
-            .filter(Boolean)
-            .join(" · ")}
-        </p>
       </div>
-      {hiring && (
-        <div className="col-start-2 mt-3">
-          <ul aria-label={`Oportunidades en ${organization.name}`}>
-            {matchingOpportunities.map((opportunity, index) => (
-              <li
-                key={opportunity.id}
-                className={cx(
-                  index === matchingOpportunities.length - 1 && "link-tree-end",
-                )}
-              >
-                <OpeningRow
-                  opportunity={opportunity}
+      <p className="mt-4 line-clamp-3 text-[15px] leading-6 text-body">
+        {organization.shortDescription}
+      </p>
+      {place && <p className="mt-2 text-[13px] text-muted">{place}</p>}
+      {matchingOpportunities.length > 0 && (
+        <ul
+          className="relative z-10 mt-5 grid grid-cols-[minmax(0,1fr)] gap-2"
+          aria-label={`Oportunidades en ${organization.name}`}
+        >
+          {matchingOpportunities.map((opportunity) => {
+            const kind = kindOf(opportunity.type);
+            const closing = closingLabel(opportunity.closesAt, today);
+            return (
+              <li key={opportunity.id}>
+                <Link
                   href={entityHref(`/oportunidades/${opportunity.slug}`)}
-                  today={today}
-                />
+                  className="flex items-center gap-3 rounded-panel px-3 py-2.5 transition-transform duration-200 hover:-translate-y-0.5"
+                  style={{ background: `var(--color-${kind.key}-tint)` }}
+                >
+                  <Sticker
+                    kind={kind.key}
+                    className="size-10 shrink-0 drop-shadow-[0_2px_0_rgb(15_49_81/0.16)]"
+                  />
+                  <span className="min-w-0">
+                    <span className="block truncate text-[15px] font-bold text-ink">
+                      {opportunity.title}
+                    </span>
+                    <span
+                      className={cx(
+                        "block text-[13px]",
+                        closing?.urgent ? "font-bold text-hot" : "text-body",
+                      )}
+                    >
+                      {closing?.text ?? "Sin fecha de cierre"}
+                    </span>
+                  </span>
+                </Link>
               </li>
-            ))}
-          </ul>
-          {openingCount > matchingOpportunities.length && (
-            <Link
-              className="mt-1 inline-flex items-center gap-1.5 py-1.5 text-[13px] font-semibold text-action hover:underline"
-              href={startupHref}
-            >
-              Ver las {openingCount} oportunidades
-              <ArrowRight className="size-3.5" aria-hidden="true" />
-            </Link>
-          )}
-        </div>
+            );
+          })}
+        </ul>
+      )}
+      {openingCount > matchingOpportunities.length && (
+        <Link
+          className="relative z-10 mt-3 inline-flex items-center gap-1.5 self-start py-1.5 text-[13px] font-bold text-action hover:underline"
+          href={startupHref}
+        >
+          Ver las {openingCount} oportunidades
+          <ArrowRight className="size-3.5" aria-hidden="true" />
+        </Link>
       )}
     </article>
   );
@@ -592,18 +724,18 @@ function NoResults({
 }) {
   if (!searching)
     return (
-      <div className="py-16 text-center">
-        <p className="text-lg font-semibold">
-          Todavía no hay startups publicadas.
+      <div className="rounded-panel border-2 border-dashed border-line-strong px-6 py-16 text-center">
+        <p className="font-display text-2xl font-bold tracking-[-0.02em]">
+          Todavía no hay organizaciones publicadas.
         </p>
         <p className="mx-auto mt-2 max-w-md text-[15px] leading-6 text-body">
           Si conoces una, agrégala. La revisamos antes de publicarla.
         </p>
         <Link
           className={buttonClass({ className: "mt-6" })}
-          href="/agregar?tipo=startup"
+          href="/agregar?tipo=organizacion"
         >
-          Agregar una startup
+          Agregar una organización
         </Link>
       </div>
     );
@@ -612,8 +744,8 @@ function NoResults({
     ...facets.industries.map((value) => ({ key: "industria", value })),
   ].slice(0, 6);
   return (
-    <div className="py-14 text-center">
-      <p className="text-lg font-semibold text-balance">
+    <div className="mt-6 rounded-panel border-2 border-dashed border-line-strong px-6 py-14 text-center">
+      <p className="font-display text-2xl font-bold tracking-[-0.02em] text-balance">
         No encontramos resultados
         {query ? (
           <>
@@ -638,7 +770,7 @@ function NoResults({
             {suggestions.map((item) => (
               <Link
                 key={`${item.key}-${item.value}`}
-                className="inline-flex min-h-9 items-center rounded-full bg-surface px-3.5 text-sm font-medium text-body transition-colors hover:bg-action/10 hover:text-action"
+                className="inline-flex min-h-10 items-center rounded-full bg-sun px-4 text-sm font-bold text-ink transition-transform hover:-rotate-2"
                 href={directoryHref({ [item.key]: item.value })}
               >
                 {item.value}
@@ -648,7 +780,7 @@ function NoResults({
         </div>
       )}
       <div className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
-        <Link className={buttonClass({ variant: "secondary" })} href="/">
+        <Link className={buttonClass({ variant: "secondary" })} href="/organizaciones">
           Quitar búsqueda y filtros
         </Link>
         <Link className={textLinkClass} href={alertHref}>

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { StickerDefs } from "@/components/stickers";
 import { containerClass } from "@/components/ui/layout";
 import { cx } from "@/lib/cx";
 
@@ -15,7 +16,10 @@ export function WorkspaceShell({
   children: ReactNode;
 }) {
   return (
-    <div className="flex min-h-dvh flex-col bg-canvas">
+    <div className="grid-paper flex min-h-dvh flex-col bg-canvas">
+      {/* Cards and lists here use the same stickers as the public pages. */}
+      <StickerDefs />
+      <div className="grain" aria-hidden="true" />
       <SiteHeader />
       <main
         id="main-content"

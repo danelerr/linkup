@@ -99,8 +99,8 @@ export const startupColumns: Column[] = [
 export const opportunityColumns: Column[] = [
   {
     key: "organizationSlug",
-    header: "startup",
-    help: "Nombre o enlace de una startup ya cargada (obligatorio)",
+    header: "organizacion",
+    help: "Nombre o enlace de una organización ya cargada (obligatorio)",
     example: "Ruta Viva",
   },
   {
@@ -172,6 +172,18 @@ export const opportunityColumns: Column[] = [
     example: "31/10/2026",
   },
   {
+    key: "ageMin",
+    header: "edad_minima",
+    help: "Edad mínima (opcional)",
+    example: "16",
+  },
+  {
+    key: "ageMax",
+    header: "edad_maxima",
+    help: "Edad máxima (opcional)",
+    example: "24",
+  },
+  {
     key: "applicationMode",
     header: "postulacion",
     help: "externa (por defecto) o linkup",
@@ -241,7 +253,7 @@ export function normalizeHeader(header: string) {
 /** Which template a file follows, from its headers. */
 export function detectKind(headers: string[]): ImportKind | null {
   const normalized = new Set(headers.map(normalizeHeader));
-  if (normalized.has("titulo") && normalized.has("startup"))
+  if (normalized.has("titulo") && normalized.has("organizacion"))
     return "opportunity";
   if (normalized.has("nombre")) return "startup";
   return null;

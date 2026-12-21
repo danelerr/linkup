@@ -1,0 +1,657 @@
+/*
+ * Portada (D-033, D-036, D-037): campos de color como un afiche de
+ * convocatoria, la U↑ del logo cubierta de stickers y la búsqueda escrita como
+ * frase. Los tokens vienen de app/globals.css; los valores se explican en
+ * docs/marca.md.
+ */
+
+/* ---------- Búsqueda: campo menta, la frase y la U ---------- */
+.hero {
+  --deck: clamp(200px, 27vw, 330px);
+  position: relative;
+  overflow-x: clip;
+  background: var(--color-mint);
+  padding: clamp(24px, 4vw, 56px) 0 clamp(64px, 8vw, 104px);
+}
+
+.heroInner {
+  position: relative;
+}
+
+.ask {
+  position: relative;
+  z-index: 1;
+}
+
+/* El nombre de la hoja, escrito a mano sobre un trozo de cinta de papel. */
+.label {
+  display: inline-block;
+  margin: 0 0 clamp(18px, 2.2vw, 28px) -4px;
+  padding: 8px 20px 7px;
+  background: rgb(255 255 255 / 0.74);
+  color: var(--color-navy);
+  font-size: clamp(17px, 1.5vw, 21px);
+  rotate: -1.6deg;
+  clip-path: var(--tape-ends);
+}
+
+.sentence {
+  margin: 0;
+  max-width: 15ch;
+  font-family: var(--font-bricolage), sans-serif;
+  font-weight: 700;
+  /* Deja de crecer cuando el contenedor deja de crecer (1120 px): más grande,
+     "años," caería solo a otro renglón. */
+  font-size: clamp(36px, 5.5vw, 70px);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-variation-settings: "wdth" 92, "opsz" 96;
+  color: var(--color-navy);
+  text-wrap: pretty;
+}
+
+/* En teléfonos la frase corre como un párrafo; desde 720 px, un renglón por
+   pregunta. */
+.line {
+  display: inline;
+}
+
+@media (min-width: 720px) {
+  .sentence {
+    max-width: none;
+  }
+
+  .line {
+    display: block;
+  }
+}
+
+@media (min-width: 861px) {
+  .ask {
+    max-width: calc(100% - clamp(240px, 29vw, 390px));
+  }
+}
+
+/* Los huecos de la frase: stickers pegados un poco torcidos. La lista que
+   abren es la del Select compartido (components/ui/select.tsx). */
+.slot {
+  position: relative;
+  display: inline-grid;
+  align-items: center;
+  vertical-align: baseline;
+  max-width: 100%;
+  height: 1.2em;
+  margin: 0.03em 0;
+  padding: 0 0.58em 0 0.2em;
+  overflow: hidden;
+  border: 0.04em dashed transparent;
+  border-radius: 0.2em;
+  background: var(--color-sun);
+  color: var(--color-navy);
+  font: inherit;
+  letter-spacing: inherit;
+  font-variation-settings: inherit;
+  line-height: 1.12;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  rotate: var(--tilt);
+  box-shadow: 0 0.05em 0 rgb(15 49 81 / 0.18);
+  transition:
+    rotate 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.5),
+    scale 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.5),
+    box-shadow 0.2s;
+}
+
+.line:nth-child(1) .slot {
+  --tilt: -2.5deg;
+}
+
+.line:nth-child(2) .slot {
+  --tilt: 1.6deg;
+}
+
+.line:nth-child(3) .slot {
+  --tilt: -1.2deg;
+}
+
+/* Una flechita a lapicero: el hueco se abre. */
+.slot::after {
+  position: absolute;
+  top: 50%;
+  right: 0.17em;
+  width: 0.27em;
+  height: 0.19em;
+  translate: 0 -40%;
+  background: currentColor;
+  opacity: 0.72;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 21'%3E%3Cpath d='M3 4c4 3 8 8 11 13 4-6 8-10 13-14' fill='none' stroke='%23000' stroke-width='4.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 21'%3E%3Cpath d='M3 4c4 3 8 8 11 13 4-6 8-10 13-14' fill='none' stroke='%23000' stroke-width='4.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: rotate 0.25s;
+  pointer-events: none;
+  content: "";
+}
+
+.slot:hover,
+.slot[aria-expanded="true"] {
+  rotate: 0deg;
+  scale: 1.03;
+  box-shadow: 0 0.09em 0 rgb(15 49 81 / 0.25);
+}
+
+.slot[aria-expanded="true"]::after {
+  rotate: 180deg;
+}
+
+.slot:focus-visible {
+  outline: 3px solid var(--color-action);
+  outline-offset: 4px;
+}
+
+/* Una pregunta todavía sin respuesta ("¿cuántos?"): un espacio punteado,
+   esperando que se llene. */
+.slot[data-unanswered] {
+  border-color: rgb(15 49 81 / 0.62);
+  background: rgb(255 255 255 / 0.5);
+  color: rgb(15 49 81 / 0.78);
+  box-shadow: none;
+}
+
+.answer {
+  margin-top: 30px;
+  max-width: 46ch;
+  min-height: 3em;
+  font-size: clamp(19px, 1.9vw, 23px);
+  line-height: 1.45;
+  color: var(--color-body);
+}
+
+.answer strong {
+  font-weight: 900;
+  color: var(--color-navy);
+}
+
+.answer a {
+  font-weight: 900;
+  color: var(--color-action);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.soon {
+  font-weight: 900;
+  color: var(--color-hot);
+}
+
+/* La U del logo con un sticker por tipo de oportunidad. */
+.deck {
+  position: absolute;
+  right: max(16px, calc(50% - 600px));
+  bottom: 0;
+  z-index: 3;
+  width: var(--deck);
+  aspect-ratio: 330 / 500;
+  transition:
+    opacity 0.3s,
+    filter 0.3s;
+}
+
+/* Sin resultados, la U se apaga. */
+.deckEmpty {
+  opacity: 0.6;
+  filter: saturate(0.3);
+}
+
+.deckNote {
+  position: absolute;
+  right: calc(max(16px, 50% - 600px) + var(--deck) - 4px);
+  bottom: 20px;
+  z-index: 3;
+  rotate: -4deg;
+}
+
+.u {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.stroke {
+  fill: none;
+  stroke: var(--color-teal);
+  stroke-width: 68;
+}
+
+.tip {
+  fill: var(--color-teal);
+}
+
+.st {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: 28%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  translate: -50% -50%;
+  rotate: var(--r);
+  filter: drop-shadow(0 3px 0 rgb(15 49 81 / 0.16))
+    drop-shadow(0 10px 14px rgb(15 49 81 / 0.14));
+  transition:
+    rotate 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.5),
+    scale 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.5),
+    filter 0.25s;
+}
+
+.st svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Su nombre, al pasar el mouse o con el foco. */
+.st::after {
+  content: attr(data-label);
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  translate: -50% -100%;
+  scale: 0;
+  transform-origin: 50% 100%;
+  padding: 7px 11px;
+  border-radius: 999px;
+  background: var(--color-navy);
+  color: var(--color-white);
+  font: 900 14px/1 var(--font-lato), sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: scale 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.6);
+}
+
+.st:focus-visible {
+  outline: none;
+}
+
+.st:focus-visible::after {
+  scale: 1;
+}
+
+.st:focus-visible svg {
+  outline: 3px solid var(--color-action);
+  outline-offset: 5px;
+  border-radius: 30%;
+}
+
+@media (hover: hover) {
+  .st:hover {
+    scale: 1.07;
+    rotate: calc(var(--r) * 0.5);
+  }
+
+  .st:hover::after {
+    scale: 1;
+  }
+}
+
+.st[aria-pressed="true"] {
+  z-index: 2;
+  scale: 1.12;
+  rotate: 0deg;
+}
+
+/* ---------- Movimiento (docs/marca.md) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* Un solo momento al cargar: la frase se asienta, la U se dibuja, aparece
+     su flecha y los stickers se pegan uno por uno. */
+  .label,
+  .line,
+  .answer {
+    animation: settle 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+
+  .line:nth-child(1) {
+    animation-delay: 60ms;
+  }
+
+  .line:nth-child(2) {
+    animation-delay: 120ms;
+  }
+
+  .line:nth-child(3) {
+    animation-delay: 180ms;
+  }
+
+  .answer {
+    animation-delay: 260ms;
+  }
+
+  .stroke {
+    stroke-dasharray: 1;
+    animation: draw 0.9s cubic-bezier(0.6, 0, 0.2, 1) 0.1s backwards;
+  }
+
+  .tip {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: pop 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.5) 0.9s backwards;
+  }
+
+  .st {
+    animation: stick 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.4)
+      calc(0.3s + var(--i) * 70ms) backwards;
+  }
+
+  .deckNote {
+    animation: settle 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 1.2s backwards;
+  }
+
+  /* Al elegir, la palabra nueva sube a su hueco. El Select la monta como un
+     elemento nuevo, así que basta con animar su entrada. */
+  .slot > span {
+    animation: roll-in 0.38s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    translate: 0 0.3em;
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0);
+  }
+}
+
+@keyframes stick {
+  from {
+    opacity: 0;
+    scale: 1.7;
+    rotate: calc(var(--r) * 3 + 20deg);
+  }
+}
+
+@keyframes roll-in {
+  from {
+    opacity: 0;
+    translate: 0 105%;
+  }
+}
+
+/* ---------- Oportunidades: las tarjetas viven en opportunity-card ---------- */
+.list {
+  position: relative;
+  padding: clamp(64px, 7vw, 100px) 0 clamp(64px, 8vw, 110px);
+}
+
+/* El borde rasgado de la hoja menta, con su sombra sobre la cuadrícula. */
+.tear {
+  position: absolute;
+  inset: 0 0 auto;
+  filter: drop-shadow(0 2px 1px rgb(15 49 81 / 0.16));
+  pointer-events: none;
+}
+
+.groups {
+  display: grid;
+  gap: clamp(44px, 5vw, 64px);
+}
+
+.groupTitle {
+  margin: 0 0 24px;
+  font-size: clamp(24px, 2.4vw, 32px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.none {
+  font-size: 19px;
+  color: var(--color-body);
+}
+
+/* ---------- Quiénes publican: campo amarillo, pared de stickers ---------- */
+.who {
+  padding: clamp(64px, 8vw, 110px) 0;
+  background: var(--color-sun);
+}
+
+.bigTitle {
+  margin: 0;
+  max-width: 20ch;
+  font-size: clamp(30px, 3.8vw, 50px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  font-variation-settings: "wdth" 88, "opsz" 72;
+}
+
+.wall {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 12px;
+  max-width: 920px;
+  margin-top: 36px;
+}
+
+.org {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  max-width: 100%;
+  padding: 16px 24px;
+  border: 5px solid var(--color-white);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--fg);
+  font: 700 22px/1.04 var(--font-bricolage), sans-serif;
+  letter-spacing: -0.02em;
+  font-variation-settings: "wdth" 90;
+  text-align: center;
+  text-decoration: none;
+  text-wrap: balance;
+  rotate: var(--r);
+  box-shadow:
+    0 3px 0 rgb(15 49 81 / 0.18),
+    0 12px 18px -10px rgb(15 49 81 / 0.4);
+  transition:
+    rotate 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.5),
+    scale 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.5);
+}
+
+.orgCircle {
+  width: 138px;
+  aspect-ratio: 1;
+  padding: 10px;
+  border-radius: 50%;
+}
+
+.orgRect {
+  padding: 16px 20px;
+  border-radius: 16px;
+}
+
+/* Cuántas oportunidades tiene abiertas. */
+.org::after {
+  content: attr(data-open);
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  translate: -50% -6px;
+  rotate: -4deg;
+  scale: 0;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: var(--color-navy);
+  color: var(--color-white);
+  font: 900 15px/1 var(--font-lato), sans-serif;
+  letter-spacing: 0;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: scale 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.6);
+}
+
+.org:hover,
+.org:focus-visible {
+  z-index: 2;
+  rotate: 0deg;
+  scale: 1.08;
+}
+
+.org:hover::after,
+.org:focus-visible::after {
+  scale: 1;
+}
+
+.orgMore {
+  border: 3px dashed var(--color-navy);
+  background: none;
+  box-shadow: none;
+  color: var(--color-navy);
+  font-size: 20px;
+}
+
+.orgMore::after {
+  content: none;
+}
+
+/* ---------- Publicar: ejemplo de una ficha ---------- */
+.give {
+  padding: clamp(64px, 8vw, 110px) 0 clamp(56px, 7vw, 88px);
+  background: var(--color-mint);
+}
+
+.giveGrid {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 360px);
+  gap: 40px;
+  align-items: end;
+}
+
+.giveTitle {
+  margin: 0;
+  max-width: 18ch;
+  font-size: clamp(28px, 3.6vw, 48px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  font-variation-settings: "wdth" 88;
+}
+
+.giveButton {
+  display: inline-block;
+  margin-top: 26px;
+  padding: 17px 26px;
+  border-radius: 999px;
+  background: var(--color-navy);
+  color: var(--color-white);
+  font-size: 18px;
+  font-weight: 900;
+  text-decoration: none;
+  transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.5);
+}
+
+.giveButton:hover {
+  transform: rotate(-2deg) scale(1.03);
+}
+
+.preview {
+  position: relative;
+  padding-top: 110px;
+}
+
+.up {
+  position: absolute;
+  right: 26px;
+  bottom: 60px;
+  width: 110px;
+  height: auto;
+  transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+}
+
+.give:has(.giveButton:hover, .giveButton:focus-visible) .up {
+  transform: translateY(-26px);
+}
+
+.up path {
+  fill: var(--color-teal);
+}
+
+.up .upStem {
+  fill: none;
+  stroke: var(--color-teal);
+  stroke-width: 68;
+}
+
+.demo {
+  --tint: var(--color-white);
+  --tilt: 2.5deg;
+  --tape-x: 32%;
+  --tape-r: -4deg;
+}
+
+.previewNote {
+  position: absolute;
+  top: 6px;
+  left: 4px;
+  rotate: -5deg;
+}
+
+@media (max-width: 860px) {
+  .hero {
+    --deck: 168px;
+    padding-bottom: 260px;
+  }
+
+  .deck {
+    right: 18px;
+  }
+
+  .deckNote {
+    right: calc(18px + var(--deck) - 2px);
+    bottom: 58px;
+    font-size: 17px;
+  }
+
+  .deckNote > span {
+    max-width: 5.4em;
+  }
+
+  .giveGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .preview {
+    max-width: 360px;
+    padding-top: 90px;
+  }
+
+  .up {
+    right: 30px;
+    width: 76px;
+  }
+
+  .orgCircle {
+    width: 118px;
+  }
+
+  .org {
+    font-size: 19px;
+  }
+}

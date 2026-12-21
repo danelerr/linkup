@@ -8,9 +8,9 @@ import {
   saveCatalogEntry,
 } from "@/lib/catalog-editor";
 import {
+  canonicalOpportunityType,
   modalities,
   normalizeText,
-  opportunityTypes,
 } from "@/lib/catalog-types";
 import {
   normalizeHeader,
@@ -52,6 +52,12 @@ function isoDate(value: string, fallback: string) {
 function canonical(value: string, allowed: readonly string[]) {
   const wanted = normalizeText(value);
   return allowed.find((item) => normalizeText(item) === wanted) ?? value.trim();
+}
+
+/** An empty cell means no limit; anything else must be a whole number. */
+function age(value = "") {
+  const text = value.trim();
+  return text ? Number(text) : 0;
 }
 
 function list(value: string) {
@@ -132,8 +138,8 @@ export function mapOpportunityRow(
       ok: false,
       errors: [
         cell.organizationSlug
-          ? `startup: no encontramos "${cell.organizationSlug}"; impórtala o créala primero`
-          : "startup: falta",
+          ? `organizacion: no encontramos "${cell.organizationSlug}"; impórtala o créala primero`
+          : "organizacion: falta",
       ],
     };
   const mode = normalizeText(cell.applicationMode);
@@ -146,7 +152,7 @@ export function mapOpportunityRow(
       title: cell.title,
       summary: cell.summary,
       description: cell.description,
-      type: canonical(cell.type, opportunityTypes),
+      type: canonicalOpportunityType(cell.type) ?? cell.type,
       area: cell.area,
       level: cell.level,
       modality: canonical(cell.modality, modalities),
@@ -161,6 +167,8 @@ export function mapOpportunityRow(
         "No pagada",
       ]),
       closesAt: isoDate(cell.closesAt, ""),
+      ageMin: age(cell.ageMin),
+      ageMax: age(cell.ageMax),
       applicationMode:
         mode === "linkup" || mode === "native" ? "native" : "external",
       applicationUrl: cell.applicationUrl,

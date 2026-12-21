@@ -23,8 +23,8 @@ type Result = {
 };
 
 const kindLabel: Record<ImportKind, string> = {
-  startup: "startups",
-  opportunity: "vacantes",
+  startup: "organizaciones",
+  opportunity: "oportunidades",
 };
 
 function cell(row: Record<string, unknown>, header: string) {
@@ -61,7 +61,6 @@ function ColumnTable({ columns }: { columns: typeof startupColumns }) {
   );
 }
 
-/** Loads complete startups or openings from a template, as drafts. */
 export function CatalogRecordsImport() {
   const [kind, setKind] = useState<ImportKind | null>(null);
   const [rows, setRows] = useState<Record<string, unknown>[]>([]);
@@ -93,7 +92,7 @@ export function CatalogRecordsImport() {
     const detected = detectKind(csv.meta.fields ?? []);
     if (!detected) {
       setError(
-        "No reconocemos las columnas. Usa la plantilla de startups o la de vacantes.",
+        "No reconocemos las columnas. Usa la plantilla de organizaciones o de oportunidades.",
       );
       return;
     }
@@ -148,22 +147,22 @@ export function CatalogRecordsImport() {
             <span className="mt-3 flex flex-wrap gap-2">
               <a
                 className={buttonClass({ variant: "secondary", size: "sm" })}
-                href="/api/admin/catalog-import?plantilla=startups"
+                href="/api/admin/catalog-import?plantilla=organizaciones"
               >
                 <Download className="size-4" aria-hidden="true" />
-                Startups
+                Organizaciones
               </a>
               <a
                 className={buttonClass({ variant: "secondary", size: "sm" })}
-                href="/api/admin/catalog-import?plantilla=vacantes"
+                href="/api/admin/catalog-import?plantilla=oportunidades"
               >
                 <Download className="size-4" aria-hidden="true" />
-                Vacantes
+                Oportunidades
               </a>
             </span>
           </>,
-          "Sube primero la hoja de startups y después la de vacantes: cada vacante se une a su startup por nombre.",
-          "Todo queda como borrador. Revísalo y publícalo desde el Catálogo.",
+          "Sube primero las organizaciones. Vincula cada oportunidad por nombre o enlace permanente.",
+          "Revisa los borradores en el catálogo y publica primero la organización.",
         ].map((step, index) => (
           <li
             className="rounded-panel bg-paper p-4"
@@ -180,7 +179,7 @@ export function CatalogRecordsImport() {
       <label className="grid cursor-pointer place-items-center gap-2 rounded-panel border-2 border-dashed border-line-strong bg-paper px-6 py-10 text-center transition-colors hover:border-action/50 hover:bg-action/5 has-[:disabled]:cursor-not-allowed">
         <FileUp className="size-6 text-action" aria-hidden="true" />
         <span className="font-semibold">
-          Subir hoja de startups o de vacantes
+          Subir hoja de organizaciones o de oportunidades
         </span>
         <span className="text-sm text-muted">
           Archivo CSV, hasta 100 filas. Detectamos cuál es por sus columnas.
@@ -208,7 +207,7 @@ export function CatalogRecordsImport() {
                 <span className="font-meta text-muted">Fila {index + 2}.</span>{" "}
                 {kind === "startup"
                   ? cell(row, "nombre") || "Sin nombre"
-                  : `${cell(row, "titulo") || "Sin título"} · ${cell(row, "startup") || "sin startup"}`}
+                  : `${cell(row, "titulo") || "Sin título"} · ${cell(row, "organizacion") || "Sin organización"}`}
               </li>
             ))}
           </ol>
@@ -272,8 +271,8 @@ export function CatalogRecordsImport() {
               </li>
             ))}
           </ul>
-          <Link className={`${textLinkClass} text-sm`} href="/admin/catalogo">
-            Ir al catálogo para publicar
+          <Link className={`${textLinkClass} text-sm`} href="/admin/catalogo?estado=draft">
+            Revisar los borradores
           </Link>
         </section>
       )}
@@ -284,18 +283,18 @@ export function CatalogRecordsImport() {
         </summary>
         <div className="grid gap-6 border-t border-line px-4 py-4">
           <div>
-            <h3 className="mb-2 text-sm font-semibold">Hoja de startups</h3>
+            <h3 className="mb-2 text-sm font-semibold">Hoja de organizaciones</h3>
             <ColumnTable columns={startupColumns} />
           </div>
           <div>
-            <h3 className="mb-2 text-sm font-semibold">Hoja de vacantes</h3>
+            <h3 className="mb-2 text-sm font-semibold">Hoja de oportunidades</h3>
             <ColumnTable columns={opportunityColumns} />
           </div>
           <p className="text-[13px] text-muted">
             Los títulos de columna no distinguen tildes ni mayúsculas. Las
-            fechas pueden ir como 25/09/2026 o 2026-09-25. Para publicar, una
-            startup necesita sitio web y fuente; una vacante externa, fuente y
-            enlace para postular.
+            fechas pueden ir como 25/09/2026 o 2026-09-25. Para publicar una
+            organización, añade su sitio y su fuente. Para una oportunidad
+            externa, incluye la convocatoria y el enlace de postulación.
           </p>
         </div>
       </details>

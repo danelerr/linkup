@@ -5,9 +5,15 @@ import {
   daysBetween,
   formatDayMonth,
   relativePast,
+  todayIso,
 } from "../lib/dates";
 
 const today = "2026-09-25";
+
+test("the catalog date changes at midnight in Bolivia", () => {
+  assert.equal(todayIso(new Date("2026-11-19T03:59:59Z")), "2026-11-18");
+  assert.equal(todayIso(new Date("2026-11-19T04:00:00Z")), "2026-11-19");
+});
 
 test("closing dates read as urgency, not as raw dates", () => {
   assert.equal(closingLabel(undefined, today), null);

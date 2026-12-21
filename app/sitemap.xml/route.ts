@@ -25,9 +25,11 @@ export async function GET(request: Request) {
   const visible = new Set(organizations.map((item) => item.slug));
   const paths = [
     "/",
+    "/organizaciones",
+    "/acerca",
     "/agregar",
     "/confianza",
-    ...organizations.map((organization) => `/startups/${organization.slug}`),
+    ...organizations.map((organization) => `/organizaciones/${organization.slug}`),
     // A draft startup hides its opportunities, so their pages return 404.
     // Closed or expired openings stay reachable but are not offered to search
     // engines as current jobs.

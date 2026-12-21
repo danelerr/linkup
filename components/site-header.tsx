@@ -3,7 +3,7 @@ import { getCurrentUser } from "@/lib/session";
 import { AccountMenu } from "@/components/account-menu";
 import { Brand } from "@/components/brand";
 import { HeaderLink } from "@/components/header-link";
-import { buttonClass } from "@/components/ui/button";
+import { MobileMenu } from "@/components/mobile-menu";
 import { containerClass } from "@/components/ui/layout";
 import { cx } from "@/lib/cx";
 
@@ -14,11 +14,22 @@ function initials(value: string) {
   return value.slice(0, 2).toUpperCase();
 }
 
-export async function SiteHeader() {
+export async function SiteHeader({
+  tone = "canvas",
+}: {
+  tone?: "canvas" | "mint";
+}) {
   const user = await getCurrentUser();
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line/80 bg-canvas/90 backdrop-blur-md">
+    <header
+      className={cx(
+        "sticky top-0 z-30",
+        tone === "mint"
+          ? "bg-mint"
+          : "border-b border-line/80 bg-canvas/90 backdrop-blur-md",
+      )}
+    >
       <div
         className={cx(
           containerClass,
@@ -30,14 +41,21 @@ export async function SiteHeader() {
           className="flex items-center gap-1 text-sm font-semibold sm:gap-2"
           aria-label="Navegación principal"
         >
-          {/* On phones the logo already leads to Explorar. */}
-          <HeaderLink className="max-sm:hidden" href="/" exact>
-            Explorar
+          <HeaderLink className="max-lg:hidden" href="/">
+            Oportunidades
           </HeaderLink>
-          <HeaderLink href="/para-ti">Para ti</HeaderLink>
+          <HeaderLink className="max-lg:hidden" href="/organizaciones">
+            Organizaciones
+          </HeaderLink>
+          <HeaderLink className="max-lg:hidden" href="/acerca">
+            Acerca de
+          </HeaderLink>
+          <HeaderLink className="max-lg:hidden" href="/para-ti">
+            Para ti
+          </HeaderLink>
           {user ? (
             <>
-              <HeaderLink className="max-sm:hidden" href="/agregar">
+              <HeaderLink className="max-lg:hidden" href="/agregar">
                 Publicar
               </HeaderLink>
               <AccountMenu
@@ -48,16 +66,13 @@ export async function SiteHeader() {
             </>
           ) : (
             <Link
-              className={buttonClass({
-                variant: "secondary",
-                size: "sm",
-                className: "ml-1 rounded-full",
-              })}
+              className="ml-1 inline-flex min-h-10 items-center rounded-full bg-navy px-4 font-bold text-white transition-transform hover:-rotate-2 motion-reduce:hover:rotate-0"
               href="/ingresar"
             >
               Ingresar
             </Link>
           )}
+          <MobileMenu />
         </nav>
       </div>
     </header>

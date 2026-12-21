@@ -100,7 +100,7 @@ try {
   const forYou = await fetch(`${origin}/para-ti`);
   assert.equal(forYou.status, 200);
   const forYouHtml = await forYou.text();
-  assert.match(forYouHtml, /Ingresa para usar estas secciones/);
+  assert.match(forYouHtml, /Ingresa para usarlo/);
   assert.match(forYouHtml, /ingresar\?return_to=%2Fpara-ti"/);
   assert.doesNotMatch(forYouHtml, /Cerrar sesión/);
   // A redirect after streaming starts arrives as a refresh, not a 307.
@@ -191,7 +191,7 @@ try {
         adminCookie,
       )
     ).data.error,
-    "Cuenta en una línea qué hace la startup.",
+    "Cuenta en una línea qué hace la organización.",
   );
   assert.equal(
     (await api("/api/submissions", "POST", external)).response.status,
@@ -290,14 +290,14 @@ try {
     ).status,
     "approved",
   );
-  const page = await fetch(origin + "/?q=Python&modalidad=Remoto");
+  const page = await fetch(origin + "/organizaciones?q=Python&modalidad=Remoto");
   const html = await page.text();
   assert.equal(page.status, 200);
   assert(html.includes("Desarrollo de producto"));
   const detail = await fetch(
     origin +
       "/oportunidades/desarrollo?from=" +
-      encodeURIComponent("/?q=Python&modalidad=Remoto"),
+      encodeURIComponent("/organizaciones?q=Python&modalidad=Remoto"),
   );
   assert(
     (await detail.text()).includes("https://jobs.example.com/desarrollo/apply"),
@@ -588,14 +588,14 @@ try {
     "batch imports report duplicates and validation errors without auto-publication",
   );
   const template = await fetch(
-    origin + "/api/admin/catalog-import?plantilla=vacantes",
+    origin + "/api/admin/catalog-import?plantilla=oportunidades",
     { headers: { cookie: adminCookie } },
   );
   assert.equal(template.status, 200);
   const templateBytes = Buffer.from(await template.arrayBuffer());
   // UTF-8 BOM so Excel keeps accents; fetch's text() would strip it.
   assert.deepEqual([...templateBytes.subarray(0, 3)], [0xef, 0xbb, 0xbf]);
-  assert.ok(templateBytes.toString("utf8", 3).startsWith("startup,titulo,"));
+  assert.ok(templateBytes.toString("utf8", 3).startsWith("organizacion,titulo,"));
   const startupsImport = await api(
     "/api/admin/catalog-import",
     "POST",
@@ -634,7 +634,7 @@ try {
       kind: "opportunity",
       rows: [
         {
-          startup: "importada uno",
+          organizacion: "importada uno",
           titulo: "Pasantía de operaciones",
           resumen: "Acompaña a vendedores en su primera semana con la app.",
           descripcion: "Visitarás mercados con el equipo y documentarás dudas.",
@@ -645,6 +645,7 @@ try {
           dedicacion: "Medio tiempo",
           compensacion: "Beca USD 250 / mes",
           tipo_compensacion: "Beca",
+          comprobado: new Date(Date.now() - 40 * 86400000).toISOString().slice(0, 10),
         },
       ],
     },
@@ -656,8 +657,14 @@ try {
     [opportunitiesImport.data.results[0].slug],
   );
   assert.equal(draftRow.status, "draft");
+  const catalogDrafts = await fetch(
+    origin + "/admin/catalogo?registro=opportunity&estado=draft&revision=pendiente&q=operaciones",
+    { headers: { cookie: adminCookie } },
+  );
+  assert.equal(catalogDrafts.status, 200);
+  assert.match(await catalogDrafts.text(), /Pasantía de operaciones/);
   assert.ok(
-    !(await (await fetch(origin + "/?q=Importada")).text()).includes(
+    !(await (await fetch(origin + "/organizaciones?q=Importada")).text()).includes(
       "Pasantía de operaciones",
     ),
   );
@@ -712,7 +719,7 @@ try {
         cookie,
       )
     ).data.error,
-    "Falta un enlace que muestre tu rol en la startup.",
+    "Falta un enlace que muestre tu rol en la organización.",
   );
   const claim = await api("/api/submissions", "POST", claimBody, cookie);
   assert.equal(claim.response.status, 201);

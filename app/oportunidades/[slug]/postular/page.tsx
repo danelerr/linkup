@@ -62,7 +62,7 @@ export default async function ApplyPage({
               title="Esta oportunidad ya está cerrada."
               actions={
                 <Link
-                  href="/?abiertas=1"
+                  href="/"
                   className={buttonClass({ variant: "secondary" })}
                 >
                   Ver oportunidades abiertas

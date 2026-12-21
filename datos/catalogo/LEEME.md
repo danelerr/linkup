@@ -1,5 +1,7 @@
 # Catálogo inicial
 
+El corte de oportunidades para jóvenes del [18 de noviembre de 2026](2026-11-18/LEEME.md) incluye sus propias plantillas de organizaciones y oportunidades. Los CSV de esta carpeta corresponden a la carga histórica de septiembre.
+
 Datos públicos comprobados el 28 de septiembre de 2026, en el formato de las plantillas de `/admin/importar`.
 
 - `startups.csv`: 12 startups bolivianas y 2 extranjeras (Worldly y PermitFlow) con puestos remotos que aceptan Bolivia.

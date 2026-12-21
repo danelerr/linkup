@@ -1,3 +1,5 @@
+import { canonicalOpportunityType } from "@/lib/catalog-types";
+
 export type DirectoryFilters = {
   q: string;
   industria: string;
@@ -18,7 +20,7 @@ export function parseFilters(
     q: text("q"),
     industria: text("industria"),
     area: text("area"),
-    tipo: text("tipo"),
+    tipo: canonicalOpportunityType(text("tipo")) ?? text("tipo"),
     modalidad: text("modalidad"),
     nivel: text("nivel"),
     abiertas: text("abiertas") === "1" ? "1" : "",
@@ -41,5 +43,5 @@ export function filterParams(filters: Partial<DirectoryFilters>) {
 }
 export function directoryHref(filters: Partial<DirectoryFilters>) {
   const query = filterParams(filters).toString();
-  return query ? `/?${query}` : "/";
+  return query ? `/organizaciones?${query}` : "/organizaciones";
 }

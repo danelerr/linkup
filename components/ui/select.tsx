@@ -6,6 +6,7 @@ import {
   useState,
   type KeyboardEvent,
 } from "react";
+import { createPortal } from "react-dom";
 import { Check, ChevronDown } from "lucide-react";
 import { cx } from "@/lib/cx";
 
@@ -14,12 +15,31 @@ export type SelectOption = { value: string; label: string };
 const triggers = {
   // Same frame as controlClass, so it lines up with the inputs around it.
   field:
-    "min-h-11 w-full rounded-control border border-line-strong bg-paper px-3 text-base text-ink",
+    "min-h-12 w-full rounded-control border-2 border-line bg-paper px-4 text-base font-semibold text-ink",
   compact:
-    "min-h-10 rounded-control border border-line-strong bg-paper px-3 text-sm font-semibold text-ink",
+    "min-h-10 rounded-control border-2 border-line bg-paper px-3 text-sm font-bold text-ink",
   ghost:
     "min-h-9 rounded-full px-3 text-[13px] font-semibold text-body hover:bg-surface aria-expanded:bg-surface",
+  // A word of a sentence that can be changed (the home search). It sits in
+  // the line of text and className draws it.
+  sticker: "",
 };
+const optionSizes = {
+  field: "text-[15px]",
+  compact: "text-sm",
+  ghost: "text-sm",
+  sticker: "text-[17px]",
+};
+
+/** The text of the label around a control, without the control itself. */
+function labelText(control: HTMLButtonElement) {
+  const label = control.labels?.[0];
+  if (!label) return undefined;
+  const copy = label.cloneNode(true) as HTMLElement;
+  for (const item of copy.querySelectorAll("button, input, select, textarea"))
+    item.remove();
+  return copy.textContent?.trim() || undefined;
+}
 
 /**
  * A select with its own list instead of the browser's. It follows the
@@ -33,7 +53,7 @@ export function Select({
   defaultValue = "",
   onChange,
   name,
-  placeholder = "Seleccionar",
+  placeholder,
   required = false,
   disabled = false,
   variant = "field",
@@ -46,6 +66,10 @@ export function Select({
   defaultValue?: string;
   onChange?: (value: string) => void;
   name?: string;
+  /**
+   * Shown while the value is empty, also when an option has the empty value
+   * (the one that clears the choice).
+   */
   placeholder?: string;
   required?: boolean;
   disabled?: boolean;
@@ -64,26 +88,46 @@ export function Select({
   const optionId = (index: number) => `${id}-${index}`;
   const selectedIndex = options.findIndex((option) => option.value === current);
   const selected = options[selectedIndex];
+  const unanswered = !selected || (current === "" && placeholder !== undefined);
+  const label = unanswered ? (placeholder ?? "Seleccionar") : selected.label;
+  // The list is the same for every reader: named like the control.
+  const [listName, setListName] = useState(ariaLabel);
+  // The list is rendered outside any <label> around the button, so the
+  // control's name never takes in the options. In a modal dialog it stays
+  // inside the dialog: anywhere else it would be inert.
+  const [host, setHost] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    setHost(button.current?.closest("dialog") ?? document.body);
+  }, []);
 
+  /** Under the button, or above it when there is more room, always on screen. */
   function place() {
     const trigger = button.current?.getBoundingClientRect();
     const panel = list.current;
     if (!trigger || !panel) return;
-    panel.style.minWidth = `${trigger.width}px`;
+    if (variant !== "sticker") panel.style.minWidth = `${trigger.width}px`;
     const left = Math.min(trigger.left, innerWidth - panel.offsetWidth - 8);
     panel.style.left = `${Math.max(8, left)}px`;
-    const below = innerHeight - trigger.bottom;
-    const above = trigger.top;
-    const height = panel.offsetHeight;
-    panel.style.top =
-      below < height + 8 && above > below
-        ? `${Math.max(8, trigger.top - height - 4)}px`
-        : `${trigger.bottom + 4}px`;
+    // Room above and below, counted on the visible screen even when the
+    // button is partly scrolled out of it.
+    const start = Math.max(0, trigger.bottom);
+    const end = Math.min(innerHeight, trigger.top);
+    const below = innerHeight - start;
+    const above = end;
+    const up = below < Math.min(panel.scrollHeight, 320) + 12 && above > below;
+    // As tall as the room on that side, so the last option is never cut off;
+    // one option (44 px) is the least it can show.
+    const room = (up ? above : below) - 12;
+    panel.style.maxHeight = `${Math.min(320, Math.max(52, room))}px`;
+    panel.style.top = up
+      ? `${Math.max(8, end - panel.offsetHeight - 4)}px`
+      : `${start + 4}px`;
   }
 
   function show() {
-    if (disabled || !list.current) return;
+    if (disabled || !list.current || !button.current) return;
     setActive(Math.max(0, selectedIndex));
+    setListName(ariaLabel ?? labelText(button.current));
     list.current.showPopover();
     place();
     setOpen(true);
@@ -183,7 +227,13 @@ export function Select({
   });
 
   return (
-    <div className={cx("relative", variant === "field" && "w-full")}>
+    <div
+      className={cx(
+        "relative",
+        variant === "field" && "w-full",
+        variant === "sticker" && "inline-block max-w-full",
+      )}
+    >
       <button
         ref={button}
         type="button"
@@ -194,10 +244,12 @@ export function Select({
         aria-activedescendant={open ? optionId(active) : undefined}
         aria-label={ariaLabel}
         disabled={disabled}
+        data-unanswered={unanswered || undefined}
         className={cx(
-          "flex items-center justify-between gap-2 text-left transition-colors focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-disabled disabled:text-muted",
-          variant !== "ghost" &&
-            "hover:border-ink/35 focus-visible:border-action focus-visible:ring-1 focus-visible:ring-action aria-expanded:border-action",
+          variant !== "sticker" &&
+            "flex items-center justify-between gap-2 text-left transition-colors focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-disabled disabled:text-muted",
+          (variant === "field" || variant === "compact") &&
+            "hover:border-line-strong focus-visible:border-action aria-expanded:border-navy",
           variant === "ghost" &&
             "focus-visible:ring-2 focus-visible:ring-action",
           triggers[variant],
@@ -206,55 +258,66 @@ export function Select({
         onClick={() => (open ? hide() : show())}
         onKeyDown={onKeyDown}
       >
-        <span className={cx("truncate", !selected && "text-muted")}>
-          {selected?.label ?? placeholder}
-        </span>
-        <ChevronDown
-          className={cx(
-            "size-4 shrink-0 text-muted transition-transform",
-            open && "rotate-180",
-          )}
-          aria-hidden="true"
-        />
+        {variant === "sticker" ? (
+          // Keyed by its text: a new word is a new element, so CSS can
+          // animate it coming in while the button keeps the focus.
+          <span key={label}>{label}</span>
+        ) : (
+          <>
+            <span className={cx("truncate", unanswered && "text-muted")}>
+              {label}
+            </span>
+            <ChevronDown
+              className={cx(
+                "size-4 shrink-0 text-muted transition-transform",
+                open && "rotate-180",
+              )}
+              aria-hidden="true"
+            />
+          </>
+        )}
       </button>
       {/* Keys go to the button (aria-activedescendant), so neither the list
           nor its options take focus or keyboard handlers. */}
-      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
-      <div
-        ref={list}
-        id={`${id}-list`}
-        popover="manual"
-        role="listbox"
-        tabIndex={-1}
-        className="fixed inset-auto m-0 max-h-72 overflow-y-auto rounded-control border-0 bg-paper p-1 text-ink shadow-popover"
-        // Keep focus on the button, and stop a wrapping <label> from
-        // turning the click into another click on the button.
-        onMouseDown={(event) => event.preventDefault()}
-        onClick={(event) => event.preventDefault()}
-      >
-        {options.map((option, index) => (
-          // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus
+      {host &&
+        createPortal(
           <div
-            key={option.value}
-            id={optionId(index)}
-            role="option"
-            aria-selected={index === selectedIndex}
-            className={cx(
-              "flex min-h-10 cursor-pointer items-center justify-between gap-4 rounded-[8px] px-3 whitespace-nowrap",
-              variant === "field" ? "text-[15px]" : "text-sm",
-              index === active && "bg-surface",
-              index === selectedIndex && "font-semibold",
-            )}
-            onMouseMove={() => index !== active && setActive(index)}
-            onClick={() => choose(index)}
+            ref={list}
+            id={`${id}-list`}
+            popover="manual"
+            role="listbox"
+            aria-label={listName}
+            tabIndex={-1}
+            className="fixed inset-auto m-0 max-h-80 overflow-y-auto overscroll-contain rounded-[20px] border-0 bg-paper p-2 font-sans leading-normal tracking-normal text-ink shadow-[0_30px_70px_-28px_rgb(15_49_81/0.6)] [font-variation-settings:normal] [scrollbar-width:thin]"
+            // Keep focus on the button.
+            onMouseDown={(event) => event.preventDefault()}
           >
-            {option.label}
-            {index === selectedIndex && (
-              <Check className="size-4 text-action" aria-hidden="true" />
-            )}
-          </div>
-        ))}
-      </div>
+            {options.map((option, index) => (
+              // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus
+              <div
+                key={option.value}
+                id={optionId(index)}
+                role="option"
+                aria-selected={index === selectedIndex}
+                className={cx(
+                  "flex min-h-11 cursor-pointer items-center justify-between gap-4 rounded-[13px] px-3.5 font-semibold whitespace-nowrap",
+                  optionSizes[variant],
+                  index === selectedIndex
+                    ? "bg-sun"
+                    : index === active && "bg-canvas",
+                )}
+                onMouseMove={() => index !== active && setActive(index)}
+                onClick={() => choose(index)}
+              >
+                {option.label}
+                {index === selectedIndex && (
+                  <Check className="size-4 text-ink" aria-hidden="true" />
+                )}
+              </div>
+            ))}
+          </div>,
+          host,
+        )}
       {required ? (
         // Native validation for a required choice, placed under the button.
         <input

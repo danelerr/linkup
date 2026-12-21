@@ -55,15 +55,15 @@ export default async function AlertsPage({
             </h2>
             {unread > 0 && <MarkAlertsRead />}
           </div>
-          <ul className="mt-4 divide-y divide-line rounded-panel bg-paper">
+          <ul className="mt-4 grid gap-3">
             {notifications.map((item) => (
               <li key={item.id}>
                 <Link
-                  className="group flex items-center justify-between gap-4 p-4 transition-colors hover:bg-surface sm:px-5"
+                  className="group flex items-center justify-between gap-4 rounded-panel bg-paper p-5 shadow-paper transition-transform duration-200 hover:-translate-y-0.5"
                   href={`/oportunidades/${item.slug}`}
                 >
                   <span className="min-w-0">
-                    <span className="flex items-center gap-2 font-semibold group-hover:text-action">
+                    <span className="flex items-center gap-2 font-bold group-hover:text-action">
                       {!item.read_at && (
                         <span
                           className="size-2 shrink-0 rounded-full bg-action"
@@ -95,10 +95,10 @@ export default async function AlertsPage({
           </span>
         </h2>
         {alerts.length ? (
-          <ul className="mt-4 divide-y divide-line rounded-panel bg-paper">
+          <ul className="mt-4 grid gap-3">
             {alerts.map((alert) => (
               <li
-                className="flex items-center gap-3 p-4 sm:px-5"
+                className="flex items-center gap-3 rounded-panel bg-paper p-5 shadow-paper"
                 key={alert.id}
               >
                 <Bell
@@ -106,7 +106,7 @@ export default async function AlertsPage({
                   aria-hidden="true"
                 />
                 <span className="min-w-0 flex-1">
-                  <span className="block font-semibold">{alert.label}</span>
+                  <span className="block font-bold">{alert.label}</span>
                   <span className="font-meta text-[13px] text-muted">
                     {alert.frequency === "diaria"
                       ? "Todos los días"
@@ -115,7 +115,7 @@ export default async function AlertsPage({
                 </span>
                 <Link
                   className="grid size-10 place-items-center rounded-lg text-muted transition-colors hover:bg-surface hover:text-action"
-                  href={`/?${new URLSearchParams(alert.query)}`}
+                  href={`/organizaciones?${new URLSearchParams(alert.query)}`}
                   aria-label={`Abrir búsqueda ${alert.label}`}
                 >
                   <Search className="size-4" aria-hidden="true" />

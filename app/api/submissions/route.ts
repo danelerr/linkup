@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isUniqueViolation } from "@/db";
 import { organizationBySlug } from "@/lib/catalog";
 import { getCurrentUser } from "@/lib/session";
 import {
@@ -38,7 +39,7 @@ export async function POST(request: Request) {
     const organization = await organizationBySlug(data.organizationSlug);
     if (!organization)
       return NextResponse.json(
-        { error: "Esa startup no está publicada en LinkUp." },
+        { error: "Esa organización no está publicada en LinkUp." },
         { status: 400 },
       );
     organizationName = organization.name;
@@ -58,7 +59,7 @@ export async function POST(request: Request) {
       {
         error:
           data.kind === "startup"
-            ? "Esta startup ya está en LinkUp o en revisión."
+            ? "Esta organización ya está en LinkUp o en revisión."
             : "Esta publicación ya está en LinkUp o en revisión.",
       },
       { status: 409 },
@@ -99,7 +100,7 @@ export async function POST(request: Request) {
       { status: 201 },
     );
   } catch (error) {
-    if (String(error).includes("UNIQUE constraint"))
+    if (isUniqueViolation(error))
       return NextResponse.json(
         { error: "Esta publicación ya está en revisión." },
         { status: 409 },

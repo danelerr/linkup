@@ -52,13 +52,13 @@ export function proposalProblem(data: SubmissionInput): string | null {
   const describesStartup =
     data.kind === "startup" || (data.kind === "opportunity" && newStartup);
   if (describesStartup) {
-    if (data.organizationName.length < 2) return "Falta el nombre de la startup.";
-    if (!data.websiteUrl) return "Falta el sitio web de la startup.";
+    if (data.organizationName.length < 2) return "Falta el nombre de la organización.";
+    if (!data.websiteUrl) return "Falta el sitio web de la organización.";
     if (data.startupDescription.length < 10)
-      return "Cuenta en una línea qué hace la startup.";
+      return "Cuenta en una línea qué hace la organización.";
   }
   if ((data.kind === "claim" || data.kind === "correction") && newStartup)
-    return "Elige la startup.";
+    return "Elige la organización.";
   if (data.kind === "opportunity") {
     if (!data.opportunityType) return "Elige el tipo de oportunidad.";
     if (data.opportunityTitle.length < 3)
@@ -66,12 +66,12 @@ export function proposalProblem(data: SubmissionInput): string | null {
     if (!data.sourceUrl) return "Falta el enlace a la publicación.";
   }
   if (data.kind === "claim" && !data.roleUrl)
-    return "Falta un enlace que muestre tu rol en la startup.";
+    return "Falta un enlace que muestre tu rol en la organización.";
   if (data.kind === "correction") {
     if (data.notes.length < 10) return "Cuéntanos qué hay que corregir.";
     if (!data.sourceUrl) return "Falta un enlace que respalde la corrección.";
   }
   if (data.represents && !data.roleUrl)
-    return "Falta un enlace que muestre tu rol en la startup.";
+    return "Falta un enlace que muestre tu rol en la organización.";
   return null;
 }

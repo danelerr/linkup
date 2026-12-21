@@ -59,7 +59,7 @@ export function ApplicationStatusControl({
   if (closed)
     return (
       <p className="text-sm text-muted">
-        Proceso cerrado · {statusInfo(status).label}
+        Proceso cerrado: {statusInfo(status).label.toLocaleLowerCase("es")}
       </p>
     );
 

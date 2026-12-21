@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isUniqueViolation } from "@/db";
 import { apiOperator } from "@/lib/api-operator";
 import { submissionSchema } from "@/lib/submission-input";
 import { duplicateSubmission } from "@/lib/submission-ingest";
@@ -61,7 +62,7 @@ export async function POST(request: Request) {
         message: "En cola de revisión.",
       });
     } catch (error) {
-      if (String(error).includes("UNIQUE constraint"))
+      if (isUniqueViolation(error))
         results.push({
           row: index + 1,
           status: "duplicate",

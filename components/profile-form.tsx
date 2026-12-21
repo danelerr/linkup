@@ -93,7 +93,7 @@ export function ProfileForm({
     <form className="grid gap-8" onSubmit={submit}>
       <FormSection
         title="Lo que buscas"
-        description="La startup lo ve cuando postulas."
+        description="La organización lo ve cuando postulas."
       >
         <Field className="sm:col-span-2" label="Rol u objetivo principal">
           <input

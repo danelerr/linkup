@@ -63,8 +63,9 @@ export function SectionNav({
             ref={active ? current : undefined}
             className={cx(
               "inline-flex min-h-10 shrink-0 items-center gap-2.5 rounded-full px-3.5 text-sm font-semibold whitespace-nowrap transition-colors lg:rounded-control",
+              // Yellow marks the current choice everywhere (docs/marca.md).
               active
-                ? "bg-ink text-white lg:bg-surface lg:text-ink"
+                ? "bg-sun text-ink lg:-rotate-1"
                 : "text-muted hover:bg-surface hover:text-ink",
             )}
           >

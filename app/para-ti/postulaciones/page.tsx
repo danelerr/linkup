@@ -3,6 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { ApplicationProgress } from "@/components/application-progress";
 import { ApplicationStatusControl } from "@/components/application-status-control";
+import { Sticker } from "@/components/stickers";
 import { FormSuccess } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
 import { textLinkClass } from "@/components/ui/button";
@@ -13,6 +14,7 @@ import {
   opportunitiesWithOrganizations,
 } from "@/lib/catalog";
 import { requireSyncedUser } from "@/lib/current-user";
+import { kindOf } from "@/lib/kinds";
 import { listApplications } from "@/lib/user-data";
 
 export const metadata: Metadata = {
@@ -39,7 +41,7 @@ export default async function ApplicationsPage({
     <div className="grid gap-8">
       <PageHeader
         title="Postulaciones"
-        description="Las que enviaste por LinkUp y las que registraste desde el sitio de cada startup."
+        description="Las que enviaste por LinkUp y las que registraste desde el sitio de cada organización."
       />
       {params.enviada === "1" && (
         <FormSuccess>
@@ -55,26 +57,33 @@ export default async function ApplicationsPage({
             const info = statusInfo(row.status);
             return (
               <article
-                className="rounded-panel bg-paper p-5 sm:p-6"
+                className="rounded-panel bg-paper p-6 shadow-paper sm:p-7"
                 key={row.id}
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <h2 className="text-lg font-semibold tracking-[-0.02em]">
-                      <Link
-                        className="hover:text-action"
-                        href={`/oportunidades/${opportunity.slug}`}
-                      >
-                        {opportunity.title}
-                      </Link>
-                    </h2>
-                    <p className="mt-0.5 font-meta text-[13px] tracking-[0.02em] text-muted">
-                      {organization.name} ·{" "}
-                      {row.mode === "native"
-                        ? "Postulación en LinkUp"
-                        : "Sitio oficial"}{" "}
-                      · {formatShortDate(row.createdAt.toISOString().slice(0, 10))}
-                    </p>
+                  <div className="flex min-w-0 items-start gap-3">
+                    <Sticker
+                      kind={kindOf(opportunity.type).key}
+                      className="size-12 shrink-0 drop-shadow-[0_2px_0_rgb(15_49_81/0.16)]"
+                    />
+                    <div className="min-w-0">
+                      <h2 className="text-xl font-bold tracking-[-0.02em]">
+                        <Link
+                          className="hover:text-action"
+                          href={`/oportunidades/${opportunity.slug}`}
+                        >
+                          {opportunity.title}
+                        </Link>
+                      </h2>
+                      <p className="mt-0.5 text-[13px] text-muted">
+                        {organization.name},{" "}
+                        {row.mode === "native"
+                          ? "postulación en LinkUp"
+                          : "sitio oficial"}
+                        , el{" "}
+                        {formatShortDate(row.createdAt.toISOString().slice(0, 10))}
+                      </p>
+                    </div>
                   </div>
                   <Badge tone={info.tone}>{info.label}</Badge>
                 </div>
@@ -83,7 +92,7 @@ export default async function ApplicationsPage({
                   status={row.status}
                   mode={row.mode}
                 />
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-4">
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
                   <ApplicationStatusControl
                     applicationId={row.id}
                     mode={row.mode}
@@ -105,7 +114,7 @@ export default async function ApplicationsPage({
         <EmptyState
           title="Todavía no registraste postulaciones."
           actions={
-            <Link className={textLinkClass} href="/?abiertas=1">
+            <Link className={textLinkClass} href="/">
               Buscar oportunidades abiertas
             </Link>
           }

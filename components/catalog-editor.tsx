@@ -89,6 +89,20 @@ const opportunityFields: Field[] = [
   },
   { key: "closesAt", label: "Fecha de cierre", type: "date", optional: true },
   {
+    key: "ageMin",
+    label: "Edad mínima",
+    type: "number",
+    optional: true,
+    hint: "0 si no hay mínimo.",
+  },
+  {
+    key: "ageMax",
+    label: "Edad máxima",
+    type: "number",
+    optional: true,
+    hint: "0 si no hay máximo.",
+  },
+  {
     key: "applicationMode",
     label: "Postulación",
     options: ["external", "native"],

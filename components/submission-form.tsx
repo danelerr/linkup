@@ -10,6 +10,7 @@ import {
   type StartupChoice,
   type StartupOption,
 } from "@/components/startup-picker";
+import { Sticker } from "@/components/stickers";
 import { buttonClass, textLinkClass } from "@/components/ui/button";
 import {
   Check,
@@ -20,16 +21,19 @@ import {
   textareaClass,
 } from "@/components/ui/field";
 import { cx } from "@/lib/cx";
+import { kinds } from "@/lib/kinds";
 
 export type SubmissionMode = "opportunity" | "startup" | "claim" | "correction";
 
 const titleExamples: Record<OpportunityType, string> = {
-  Empleo: "Ej. Desarrollador/a frontend",
-  Pasantía: "Ej. Pasantía en marketing",
-  Trainee: "Ej. Trainee de operaciones",
-  Proyecto: "Ej. Rediseño del sitio web",
-  Programa: "Ej. Programa de aceleración 2026",
   Beca: "Ej. Beca para estudiar programación",
+  Curso: "Ej. Taller de oratoria para jóvenes",
+  Intercambio: "Ej. Semestre de intercambio en ingeniería",
+  Voluntariado: "Ej. Voluntariado en ferias de ciencia",
+  Liderazgo: "Ej. Programa de liderazgo juvenil 2027",
+  Concurso: "Ej. Hackatón de movilidad urbana",
+  Pasantía: "Ej. Pasantía en marketing",
+  Empleo: "Ej. Desarrollador/a frontend",
 };
 
 export function SubmissionForm({
@@ -72,7 +76,7 @@ export function SubmissionForm({
     event.preventDefault();
     if (!startup) {
       setState("error");
-      setMessage("Elige la startup.");
+      setMessage("Elige la organización.");
       return;
     }
     setState("sending");
@@ -110,10 +114,10 @@ export function SubmissionForm({
 
   if (state === "success")
     return (
-      <div className="mt-10 rounded-panel bg-success-soft p-6 sm:p-8" role="status">
+      <div className="rounded-panel bg-success-soft p-6 sm:p-8" role="status">
         <CheckCircle2 className="size-7 text-success" aria-hidden="true" />
         <p className="mt-4 font-meta text-[13px] text-success">
-          Recibido · {reference}
+          Recibido con la referencia {reference}
         </p>
         <h2 className="mt-1 text-lg font-semibold tracking-[-0.02em]">
           {mode === "claim" || mode === "correction"
@@ -136,14 +140,14 @@ export function SubmissionForm({
     );
 
   return (
-    <form className="mt-10 grid gap-10" onSubmit={submit}>
+    <form className="grid gap-10" onSubmit={submit}>
       <Section
         title={
           mode === "opportunity"
-            ? "¿Qué startup la publica?"
+            ? "¿Qué organización la publica?"
             : mode === "correction"
-              ? "¿Sobre qué startup?"
-              : "Startup"
+              ? "¿Sobre qué organización?"
+              : "Organización"
         }
       >
         {startup ? (
@@ -186,7 +190,7 @@ export function SubmissionForm({
           <div className="grid gap-4">
             <Field
               label="Sitio web"
-              hint="Lo revisamos para confirmar que la startup existe."
+              hint="Lo revisamos para confirmar que la organización existe."
             >
               <input
                 className={controlClass}
@@ -215,7 +219,7 @@ export function SubmissionForm({
       {mode === "opportunity" && (
         <Section title="La oportunidad">
           <fieldset>
-            <legend className="text-sm font-semibold text-body">Tipo</legend>
+            <legend className="text-sm font-bold text-ink">Tipo</legend>
             <div className="mt-2 flex flex-wrap gap-2">
               {opportunityTypes.map((item) => (
                 <label key={item} className="cursor-pointer">
@@ -228,8 +232,10 @@ export function SubmissionForm({
                     checked={type === item}
                     onChange={() => setType(item)}
                   />
-                  <span className="inline-flex min-h-10 items-center rounded-full bg-paper px-4 text-sm font-semibold text-body transition-colors peer-checked:bg-ink peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-action peer-focus-visible:ring-offset-2 hover:bg-surface peer-checked:hover:bg-ink">
-                    {item}
+                  {/* The same sticker chips as the filters. */}
+                  <span className="inline-flex min-h-11 items-center gap-2 rounded-full bg-canvas py-1 pr-4 pl-1 text-sm font-bold text-ink transition-[rotate,background-color] duration-200 peer-checked:-rotate-2 peer-checked:bg-sun peer-focus-visible:ring-2 peer-focus-visible:ring-action peer-focus-visible:ring-offset-2 hover:bg-surface peer-checked:hover:bg-sun">
+                    <Sticker kind={kinds[item].key} className="size-9" />
+                    {kinds[item].name}
                   </span>
                 </label>
               ))}
@@ -265,7 +271,7 @@ export function SubmissionForm({
       {mode === "claim" && (
         <Section title="Tu rol">
           <Field
-            label="Enlace que muestre tu rol en la startup"
+            label="Enlace que muestre tu rol en la organización"
             hint="Tu perfil de LinkedIn o la página del equipo donde apareces."
           >
             <input
@@ -324,7 +330,7 @@ export function SubmissionForm({
                 }
               >
                 <span className="font-semibold text-ink">
-                  Represento a {startupName || "esta startup"}
+                  Represento a {startupName || "esta organización"}
                 </span>
                 <span className="mt-0.5 block text-[13px] leading-5 text-muted">
                   Al aprobarlo, te damos su panel para publicar oportunidades,
@@ -333,7 +339,7 @@ export function SubmissionForm({
               </Check>
               {represents && (
                 <Field
-                  label="Enlace que muestre tu rol en la startup"
+                  label="Enlace que muestre tu rol en la organización"
                   hint="Tu perfil de LinkedIn o la página del equipo donde apareces."
                 >
                   <input
@@ -414,7 +420,7 @@ function ChosenStartup({
           {choice.name}
         </span>
         <span className="block text-[13px] text-muted">
-          {choice.kind === "new" ? "Startup nueva" : "Ya está en LinkUp"}
+          {choice.kind === "new" ? "Organización nueva" : "Ya está en LinkUp"}
         </span>
       </span>
       <button

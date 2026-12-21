@@ -2,18 +2,15 @@ import { z } from "zod";
 import { apiOperator } from "@/lib/api-operator";
 import { importCatalogRows, templateCsv } from "@/lib/catalog-import";
 
-/** Downloads a template: ?plantilla=startups or ?plantilla=vacantes. */
 export async function GET(request: Request) {
   const access = await apiOperator();
   if (access.error) return access.error;
-  const kind =
-    new URL(request.url).searchParams.get("plantilla") === "vacantes"
-      ? "opportunity"
-      : "startup";
+  const template = new URL(request.url).searchParams.get("plantilla");
+  const kind = template === "oportunidades" ? "opportunity" : "startup";
   return new Response(templateCsv(kind), {
     headers: {
       "content-type": "text/csv; charset=utf-8",
-      "content-disposition": `attachment; filename=linkup-${kind === "startup" ? "startups" : "vacantes"}.csv`,
+      "content-disposition": `attachment; filename=linkup-${kind === "startup" ? "organizaciones" : "oportunidades"}.csv`,
       "cache-control": "private, no-store",
     },
   });

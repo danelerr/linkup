@@ -1,9 +1,24 @@
-import { formatShortDate } from "@/lib/catalog-types";
-
 const DAY = 86_400_000;
+const boliviaDate = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "America/La_Paz",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
 
 export function todayIso(now = new Date()) {
-  return now.toISOString().slice(0, 10);
+  return boliviaDate.format(now);
+}
+
+export function formatShortDate(date: string) {
+  const parsed = new Date(`${date.slice(0, 10)}T12:00:00Z`);
+  if (!Number.isFinite(parsed.getTime())) return "Sin fecha";
+  return new Intl.DateTimeFormat("es", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(parsed);
 }
 
 function dayNumber(date: string) {

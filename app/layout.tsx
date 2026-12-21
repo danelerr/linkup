@@ -1,19 +1,41 @@
 import type { Metadata, Viewport } from "next";
-import { Lato, Raleway } from "next/font/google";
+import {
+  Bricolage_Grotesque,
+  Lato,
+  Raleway,
+  Shantell_Sans,
+} from "next/font/google";
 import { headers } from "next/headers";
 import { siteOrigin } from "@/lib/site";
 import "./globals.css";
 
-// Brand typefaces: Lato for text and data, Raleway for headings and the brand.
+// Typefaces (docs/marca.md): Lato for text and data, Bricolage Grotesque for
+// headings and the home sentence, Raleway only for the wordmark and Shantell
+// Sans for the short handwritten notes.
 const lato = Lato({
   variable: "--font-lato",
   subsets: ["latin"],
   weight: ["400", "700", "900"],
 });
 
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
+  subsets: ["latin"],
+  axes: ["opsz", "wdth"],
+});
+
 const raleway = Raleway({
   variable: "--font-raleway",
   subsets: ["latin"],
+  weight: ["800"],
+});
+
+const shantell = Shantell_Sans({
+  variable: "--font-shantell",
+  subsets: ["latin"],
+  axes: ["BNCE", "INFM"],
+  // Notes are decoration: never hold the page for them.
+  preload: false,
 });
 
 function requestOrigin(requestHeaders: Headers) {
@@ -41,7 +63,7 @@ function requestOrigin(requestHeaders: Headers) {
 export async function generateMetadata(): Promise<Metadata> {
   const origin = siteOrigin(requestOrigin(await headers()));
   const description =
-    "Directorio de startups con sus empleos, pasantías y proyectos abiertos.";
+    "Becas, cursos, intercambios, voluntariados, concursos y pasantías para jóvenes en Bolivia.";
   return {
     metadataBase: new URL(origin),
     title: {
@@ -95,7 +117,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className={`${lato.variable} ${raleway.variable}`}>
+    <html
+      lang="es"
+      className={`${lato.variable} ${bricolage.variable} ${raleway.variable} ${shantell.variable}`}
+    >
       <body>
         <a
           className="fixed top-3 left-3 z-50 -translate-y-20 rounded-control bg-ink px-4 py-2.5 text-sm font-semibold text-white transition-transform focus:translate-y-0"

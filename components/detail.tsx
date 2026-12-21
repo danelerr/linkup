@@ -35,8 +35,8 @@ export function DetailSection({
   className?: string;
 }) {
   return (
-    <section className={cx("border-t border-line pt-7", className)}>
-      <h2 className="text-lg font-semibold tracking-[-0.02em]">{title}</h2>
+    <section className={className}>
+      <h2 className="text-2xl font-bold tracking-[-0.02em]">{title}</h2>
       <div className="mt-3 text-base leading-7 text-body">{children}</div>
     </section>
   );
@@ -62,7 +62,7 @@ export function BulletList({ items }: { items: string[] }) {
     <ul className="grid gap-2.5">
       {items.map((item) => (
         <li
-          className="relative pl-5 before:absolute before:top-[0.8em] before:left-0 before:h-0.5 before:w-2.5 before:rounded-full before:bg-teal"
+          className="relative pl-6 before:absolute before:top-[0.55em] before:left-0 before:size-3 before:rounded-full before:bg-sun before:shadow-[0_0_0_2px_var(--color-navy)]"
           key={item}
         >
           {item}

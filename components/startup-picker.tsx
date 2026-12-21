@@ -21,7 +21,7 @@ export function StartupPicker({
   organizations,
   allowNew,
   onChange,
-  placeholder = "Escribe el nombre de la startup",
+  placeholder = "Escribe el nombre de la organización",
 }: {
   organizations: StartupOption[];
   allowNew: boolean;

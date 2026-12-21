@@ -23,6 +23,7 @@ import {
   type Opportunity,
 } from "@/lib/catalog-types";
 import type { SubmissionPayload } from "@/lib/submission-input";
+import { todayIso } from "@/lib/dates";
 import { httpUrlSchema } from "@/lib/validation";
 
 const short = z.string().trim().max(160);
@@ -72,6 +73,8 @@ export const organizationSchema = z
           "Una startup publicada necesita sitio web y fuente verificable.",
       });
   });
+/** 0 means no limit on that side of the age range. */
+const age = z.number().int().min(0).max(99).default(0);
 const lines = z
   .array(z.string().trim().max(500))
   .max(30)
@@ -93,6 +96,8 @@ export const opportunitySchema = z
     compensation: short.min(2),
     compensationType: z.enum(["Pagada", "Beca", "Por definir", "No pagada"]),
     closesAt: date,
+    ageMin: age,
+    ageMax: age,
     applicationMode: z.enum(["external", "native"]),
     applicationUrl: url,
     responsibilities: lines,
@@ -100,6 +105,11 @@ export const opportunitySchema = z
     desirable: lines,
   })
   .superRefine((data, ctx) => {
+    if (data.ageMin && data.ageMax && data.ageMin > data.ageMax)
+      ctx.addIssue({
+        code: "custom",
+        message: "La edad mínima es mayor que la máxima.",
+      });
     if (!data.isDemo && data.status === "published") {
       if (!data.sourceUrl)
         ctx.addIssue({ code: "custom", message: "Falta la fuente oficial." });
@@ -108,10 +118,7 @@ export const opportunitySchema = z
           code: "custom",
           message: "Falta el enlace de postulación.",
         });
-      if (
-        data.closesAt &&
-        data.closesAt < new Date().toISOString().slice(0, 10)
-      )
+      if (data.closesAt && data.closesAt < todayIso())
         ctx.addIssue({
           code: "custom",
           message:
@@ -161,6 +168,8 @@ export const fieldLabels: Record<string, string> = {
   compensation: "Compensación",
   compensationType: "Tipo de compensación",
   closesAt: "Fecha de cierre",
+  ageMin: "Edad mínima",
+  ageMax: "Edad máxima",
   applicationMode: "Postulación",
   applicationUrl: "Enlace para postular",
   responsibilities: "Responsabilidades",

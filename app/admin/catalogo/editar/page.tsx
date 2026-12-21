@@ -12,6 +12,7 @@ import {
 } from "@/lib/catalog";
 import { slugify } from "@/lib/catalog-import-columns";
 import { opportunityTypes, type OpportunityType } from "@/lib/catalog-types";
+import { todayIso } from "@/lib/dates";
 import type { SubmissionPayload } from "@/lib/submission-input";
 import { getSubmissionById } from "@/lib/user-data";
 import { isSafeHttpUrl } from "@/lib/validation";
@@ -45,7 +46,7 @@ export default async function EditorPage({
   const proposedType = opportunityTypes.find(
     (type) => type === payload.opportunityType,
   );
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayIso();
   const organizations = await getOrganizations(true);
   const proposedSlug = !submission
     ? ""
@@ -94,7 +95,7 @@ export default async function EditorPage({
                 "",
               summary: "",
               description: "",
-              type: (proposedType ?? "Empleo") as OpportunityType,
+              type: (proposedType ?? "Beca") as OpportunityType,
               area: "",
               level: "",
               modality: "Remoto",
@@ -104,6 +105,8 @@ export default async function EditorPage({
               compensation: "Por confirmar",
               compensationType: "Por definir",
               closesAt: "",
+              ageMin: 0,
+              ageMax: 0,
               applicationMode: "external",
               applicationUrl: submission?.sourceUrl || "",
               responsibilities: [],

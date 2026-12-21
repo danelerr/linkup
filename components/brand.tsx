@@ -25,7 +25,7 @@ export function Brand({ tone = "light" }: { tone?: "light" | "dark" }) {
       />
       <span
         className={cx(
-          "font-display text-[1.375rem] leading-none font-extrabold tracking-[-0.02em]",
+          "font-wordmark text-[1.375rem] leading-none font-extrabold tracking-[-0.02em]",
           dark ? "text-white" : "text-navy",
         )}
       >

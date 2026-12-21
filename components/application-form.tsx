@@ -74,7 +74,7 @@ export function ApplicationForm({
     ["Ubicación", `${profile.city}, ${profile.country}`],
     ["Modalidad", profile.modality],
     ["Disponibilidad", profile.availability],
-    ["Habilidades", profile.skills.join(" · ")],
+    ["Habilidades", profile.skills.join(", ")],
     ["Sobre ti", profile.bio],
     ["Evidencia", profile.portfolioUrl],
   ].filter(([, value]) => value);

@@ -15,10 +15,10 @@ export default function NotFound() {
         </p>
         <div className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
           <Link className={buttonClass()} href="/">
-            Volver a explorar
-          </Link>
-          <Link className={textLinkClass} href="/?abiertas=1">
             Ver oportunidades abiertas
+          </Link>
+          <Link className={textLinkClass} href="/organizaciones">
+            Ver startups
           </Link>
         </div>
       </div>

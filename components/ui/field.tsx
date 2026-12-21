@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import { cx } from "@/lib/cx";
 
+// Same frame as the Select trigger (components/ui/select.tsx).
 export const controlClass =
-  "w-full min-h-11 rounded-control border border-line-strong bg-paper px-3 text-base text-ink transition-colors placeholder:text-muted/80 focus:border-action focus:outline-none focus:ring-1 focus:ring-action aria-invalid:border-danger disabled:bg-disabled disabled:text-muted";
+  "w-full min-h-12 rounded-control border-2 border-line bg-paper px-4 text-base text-ink transition-colors placeholder:text-muted/80 hover:border-line-strong focus:border-action focus:outline-none aria-invalid:border-danger disabled:bg-disabled disabled:text-muted";
 
 export const textareaClass = cx(controlClass, "min-h-28 resize-y py-2.5");
 
@@ -28,7 +29,7 @@ export function Field({
 }) {
   return (
     <label className={cx("grid content-start gap-1.5", className)}>
-      <span className="text-sm font-semibold text-body">
+      <span className="text-sm font-bold text-ink">
         {label}
         {optional && (
           <span className="ml-1.5 font-normal text-muted">(opcional)</span>

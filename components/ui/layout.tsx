@@ -26,11 +26,11 @@ export function PageHeader({
     >
       <div className="max-w-2xl min-w-0">
         {eyebrow && <p className={eyebrowClass}>{eyebrow}</p>}
-        <h1 className="text-[1.75rem] leading-tight font-semibold tracking-[-0.035em] text-balance sm:text-[2.125rem]">
+        <h1 className="text-[2.25rem] leading-[1.05] font-bold tracking-[-0.03em] text-balance sm:text-[3rem]">
           {title}
         </h1>
         {description && (
-          <p className="mt-2.5 text-[15px] leading-6 text-body sm:text-base">
+          <p className="mt-3 text-base leading-7 text-body sm:text-lg">
             {description}
           </p>
         )}
@@ -44,9 +44,9 @@ export const eyebrowClass =
   "mb-1.5 text-sm font-medium text-muted";
 
 export const sectionTitleClass =
-  "text-lg font-semibold tracking-[-0.02em] text-ink";
+  "text-xl font-bold tracking-[-0.02em] text-ink";
 
-/** Empty or finished state inside a page section. */
+/** Empty or finished state: a dashed space waiting to be filled. */
 export function EmptyState({
   title,
   children,
@@ -61,11 +61,13 @@ export function EmptyState({
   return (
     <div
       className={cx(
-        "rounded-panel bg-paper px-5 py-10 text-center sm:px-10",
+        "rounded-panel border-2 border-dashed border-line-strong px-5 py-10 text-center sm:px-10",
         className,
       )}
     >
-      <p className="text-base font-semibold text-ink">{title}</p>
+      <p className="font-display text-xl font-bold tracking-[-0.02em] text-ink">
+        {title}
+      </p>
       {children && (
         <div className="mx-auto mt-1.5 max-w-md text-[15px] leading-6 text-body">
           {children}

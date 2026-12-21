@@ -96,7 +96,7 @@ export function ashbyOpportunity(job: AshbyJob, review: JobReview, date: string)
     Contract: "Contrato", Intern: "Pasantía; horario no especificado",
   };
   return {
-    startup: review.organization,
+    organizacion: review.organization,
     titulo: job.title.trim(),
     resumen: review.summary,
     descripcion: `${review.summary}\n\n${review.responsibilities.join(". ")}.\n\nConsulta las condiciones completas y postula en el anuncio oficial. La ficha es una síntesis editorial, no una oferta gestionada por LinkUp.`,

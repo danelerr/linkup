@@ -4,21 +4,21 @@ Reúne lo vigente de la definición de producto, los requisitos del MVP y el mod
 
 ## Qué es
 
-LinkUp reúne startups y sus oportunidades en una sola búsqueda y ayuda a quien tiene poca experiencia formal a conseguir la primera y demostrarla.
+LinkUp es la puerta a lo que está abierto para jóvenes en Bolivia (becas, cursos, intercambios, voluntariados, liderazgo, concursos, pasantías y empleos) y el lugar donde siguen su camino hasta el resultado (D-035).
 
 Son dos partes que deben funcionar juntas:
 
-1. **Directorio:** startups y oportunidades vigentes, con fuente y fecha de revisión visibles.
-2. **Trayectoria:** perfil, postulación, respuesta y resultado verificado que sirve para la siguiente oportunidad.
+1. **Agenda:** oportunidades vigentes de organizaciones de cualquier tipo, revisadas, con fuente y fecha de cierre visibles.
+2. **Trayectoria:** guardar, postular, seguir cada proceso y registrar el resultado, para que lo logrado sirva para la siguiente oportunidad.
 
-El directorio trae visitas. Lo que diferencia a LinkUp es capturar el resultado; sin eso es un agregador de enlaces más.
+La agenda trae visitas y hábito. Lo que diferencia a LinkUp es la trayectoria; sin ella es un agregador de enlaces más.
 
-`/` abre el directorio. No hay landing.
+Navegación, una sección por propósito: **Oportunidades** (`/`, la búsqueda escrita como frase y tarjetas ordenadas por fecha de cierre, D-033), **Organizaciones** (`/organizaciones`, quién publica), **Acerca de LinkUp** (`/acerca`) y **Para ti** (la trayectoria). No hay landing: la portada explica qué es LinkUp en la respuesta de la búsqueda y en "Cómo funciona".
 
 ## Para quién
 
 - **Talento:** personas de 18 a 28 años que buscan su primera o segunda experiencia relevante, con proyectos, estudios o voluntariados para mostrar en lugar de años de experiencia. 28 no es un límite para navegar; 18 sí lo es para el flujo laboral.
-- **Startups:** equipos sin área de recruiting que pueden definir un rol, pasantía o proyecto con responsable y condiciones, y que se comprometen a responder.
+- **Organizaciones:** fundaciones, universidades, empresas, startups, colectivos e instituciones con algo para jóvenes. Las startups siguen siendo un segmento clave para primeras experiencias: equipos sin área de recruiting que pueden definir un rol, pasantía o proyecto con responsable y condiciones, y que se comprometen a responder.
 - **Aliados:** universidades, aceleradoras, comunidades y programas que quieren llevar a sus participantes a oportunidades y conocer el resultado.
 
 La operación empieza en Bolivia, con oportunidades locales y remotas abiertas a Latinoamérica. La marca y la interfaz no llevan etiqueta geográfica.
@@ -27,7 +27,7 @@ La operación empieza en Bolivia, con oportunidades locales y remotas abiertas a
 
 **Startup:** organización activa con producto o modelo repetible, identidad pública comprobable y una señal de operación reciente (producto accesible, sitio actualizado, equipo identificable, clientes o contratación). No necesita inversión ni aceleradora. Agencias, consultoras, ONG o universidades pueden publicar oportunidades, pero no se listan como startups.
 
-**Oportunidad:** empleo de entrada, pasantía, trainee, proyecto pagado y acotado, fellowship o programa que produzca evidencia profesional. Los eventos y el voluntariado no entran en el MVP.
+**Oportunidad:** beca, curso, intercambio, voluntariado, programa de liderazgo, concurso, pasantía o empleo de entrada (D-034, D-035), con edad mínima y máxima cuando corresponde. Los eventos llegan en una fase posterior del plan de mejora (O-016).
 
 Cada oportunidad muestra fuente, fecha de revisión, modalidad, dedicación y compensación. Si no hay monto, se dice (`monto no informado`); nunca se deja el espacio vacío.
 
@@ -63,7 +63,7 @@ Falta para probar la tesis:
 
 **Operado a mano durante el piloto:** reclamación y verificación de startups, shortlists, diseño de proyectos pagados, confirmación de resultados y soporte.
 
-**Fuera:** feed, likes y conexiones; mensajería; videoentrevistas; cursos; CV o cartas con IA; app móvil; ranking público de personas; ATS completo; eventos; pagos o contratos dentro de LinkUp; menores en el flujo laboral.
+**Fuera:** feed, likes y conexiones; mensajería; videoentrevistas; dictar cursos propios; CV o cartas con IA; app móvil; ranking público de personas; ATS completo; pagos o contratos dentro de LinkUp; menores en el flujo laboral (sí pueden ver becas, cursos y voluntariados para su edad).
 
 ## Reglas que no se negocian
 

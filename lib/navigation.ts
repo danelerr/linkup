@@ -1,3 +1,8 @@
+export function isPublicSectionActive(pathname: string, href: string) {
+  const section = href === "/" ? "/oportunidades" : href;
+  return pathname === href || pathname === section || pathname.startsWith(`${section}/`);
+}
+
 export function safeRelativeReturnPath(value = "/") {
   if (!value.startsWith("/") || value.startsWith("//")) return "/";
   try {

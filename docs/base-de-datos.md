@@ -47,7 +47,7 @@ No hace falta instalar un gestor de base de datos; DBeaver, TablePlus o `psql` s
 | `applications.status` | `enviada`, `vista`, `contactada`, `entrevista`, `oferta`, `seleccionada`, `no_continua`, `retirada`, `sin_respuesta` | No |
 | `saved_searches.frequency` | `diaria`, `semanal` | No |
 | `talent_profiles.privacy` | `private`, `applications` | No |
-| `catalog_opportunities.type` | `Empleo`, `Pasantía`, `Trainee`, `Proyecto`, `Programa`, `Beca` | No (lo valida el editor) |
+| `catalog_opportunities.type` | `Beca`, `Curso`, `Intercambio`, `Voluntariado`, `Liderazgo`, `Concurso`, `Pasantía`, `Empleo` (D-034) | No (lo valida el editor) |
 
 Qué puede hacer cada rol de `users.role`: `talent` guarda, postula y crea alertas; `curator` además revisa propuestas y edita el catálogo; `admin` además gestiona personas en `/admin/personas`.
 

@@ -1,14 +1,9 @@
 import type { Metadata } from "next";
-import {
-  ArrowRight,
-  Bell,
-  Bookmark,
-  BriefcaseBusiness,
-  CircleCheck,
-  UserRound,
-} from "lucide-react";
+import { ArrowRight, CircleCheck, UserRound } from "lucide-react";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { ApplicationProgress } from "@/components/application-progress";
+import { Sticker, type ExtraSticker } from "@/components/stickers";
 import { Badge } from "@/components/ui/badge";
 import { buttonClass, textLinkClass } from "@/components/ui/button";
 import {
@@ -45,26 +40,50 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const sections = [
+function tape(x: string, r: string, color: string) {
+  return {
+    "--tape-x": x,
+    "--tape-r": r,
+    "--tape-color": color,
+  } as CSSProperties;
+}
+
+// Each section is a cutout taped to the page, with its own sticker
+// (docs/marca.md).
+const sections: {
+  sticker: ExtraSticker;
+  title: string;
+  text: string;
+  tone: string;
+  tape: CSSProperties;
+}[] = [
   {
-    icon: Bookmark,
+    sticker: "saved",
     title: "Guardados",
     text: "Las oportunidades que quieres revisar después. Las que cierran pronto aparecen marcadas.",
+    tone: "bg-beca-tint -rotate-1",
+    tape: tape("26%", "-4deg", "rgb(17 144 157 / 0.4)"),
   },
   {
-    icon: BriefcaseBusiness,
+    sticker: "sent",
     title: "Postulaciones",
     text: "Las que enviaste y en qué estado está cada una.",
+    tone: "bg-inter-tint rotate-[0.8deg]",
+    tape: tape("48%", "2.5deg", "rgb(255 210 63 / 0.8)"),
   },
   {
-    icon: Bell,
+    sticker: "bell",
     title: "Alertas",
     text: "Búsquedas guardadas que te muestran las oportunidades nuevas que coinciden.",
+    tone: "bg-volun-tint rotate-[0.6deg]",
+    tape: tape("36%", "3deg", "rgb(255 255 255 / 0.74)"),
   },
   {
-    icon: UserRound,
+    sticker: "id",
     title: "Perfil",
-    text: "Lo que ve una startup cuando postulas. Nadie más lo ve.",
+    text: "Lo que ve una organización cuando postulas. Nadie más lo ve.",
+    tone: "bg-curso-tint -rotate-[0.8deg]",
+    tape: tape("54%", "-2deg", "rgb(255 210 63 / 0.8)"),
   },
 ];
 
@@ -73,19 +92,23 @@ function SignedOut() {
     <div className="mx-auto max-w-[720px] pt-9 pb-24 sm:pt-16">
       <PageHeader
         title="Para ti"
-        description="Ingresa para usar estas secciones."
+        description="Tu camino en LinkUp: lo que guardas, a lo que postulas y cómo te va. Ingresa para usarlo."
       />
-      <ul className="mt-8 grid gap-px overflow-hidden rounded-panel bg-line sm:grid-cols-2">
-        {sections.map(({ icon: Icon, title, text }) => (
-          <li className="flex gap-3.5 bg-paper p-5" key={title}>
-            <Icon
-              className="mt-0.5 size-5 shrink-0 text-action"
-              aria-hidden="true"
+      <ul className="mt-12 grid gap-x-6 gap-y-10 sm:grid-cols-2">
+        {sections.map(({ sticker, title, text, tone, tape }) => (
+          <li
+            className={cx("taped rounded-panel p-6 pt-8 shadow-paper", tone)}
+            style={tape}
+            key={title}
+          >
+            <Sticker
+              kind={sticker}
+              className="absolute -top-6 -right-3 z-2 size-[72px] rotate-[9deg] drop-shadow-[0_3px_0_rgb(15_49_81/0.16)]"
             />
-            <div>
-              <h2 className="font-semibold">{title}</h2>
-              <p className="mt-1 text-sm leading-6 text-body">{text}</p>
-            </div>
+            <h2 className="pr-14 text-2xl font-bold tracking-[-0.02em] text-ink">
+              {title}
+            </h2>
+            <p className="mt-2 text-[15px] leading-6 text-body">{text}</p>
           </li>
         ))}
       </ul>
@@ -136,21 +159,24 @@ export default async function ForYouPage() {
   const summary = [
     {
       href: "/para-ti/guardados",
-      icon: Bookmark,
+      sticker: "saved" as const,
       count: savedSlugs.length,
       label: savedSlugs.length === 1 ? "guardada" : "guardadas",
+      tone: "bg-beca-tint -rotate-1",
     },
     {
       href: "/para-ti/postulaciones",
-      icon: BriefcaseBusiness,
+      sticker: "sent" as const,
       count: applicationRows.length,
       label: applicationRows.length === 1 ? "postulación" : "postulaciones",
+      tone: "bg-inter-tint rotate-[0.8deg]",
     },
     {
       href: "/para-ti/alertas",
-      icon: Bell,
+      sticker: "bell" as const,
       count: alerts.length,
       label: alerts.length === 1 ? "alerta" : "alertas",
+      tone: "bg-volun-tint -rotate-[0.6deg]",
     },
   ];
 
@@ -230,24 +256,29 @@ export default async function ForYouPage() {
       </section>
 
       <section
-        className="grid grid-cols-3 divide-x divide-line rounded-panel bg-paper"
+        className="grid grid-cols-3 gap-3 sm:gap-5"
         aria-label="Resumen de actividad"
       >
-        {summary.map(({ href, icon: Icon, count, label }) => (
+        {summary.map(({ href, sticker, count, label, tone }) => (
           <Link
             key={href}
             href={href}
-            className="group flex flex-col gap-2 p-4 transition-colors first:rounded-l-panel last:rounded-r-panel hover:bg-surface sm:p-5"
+            className={cx(
+              "flex flex-col gap-3 rounded-panel p-4 shadow-paper transition-[rotate,translate] duration-300 hover:-translate-y-1 hover:rotate-0 sm:p-5",
+              tone,
+            )}
           >
-            <Icon
-              className="size-[18px] text-muted group-hover:text-action"
-              aria-hidden="true"
+            <Sticker
+              kind={sticker}
+              className="size-12 -rotate-6 drop-shadow-[0_2px_0_rgb(15_49_81/0.16)]"
             />
             <span>
-              <strong className="block font-meta text-2xl leading-none font-bold tabular-nums">
+              <strong className="block font-display text-3xl leading-none font-bold text-ink tabular-nums">
                 {count}
               </strong>
-              <span className="mt-1 block text-[13px] text-body">{label}</span>
+              <span className="mt-1 block text-[13px] font-bold text-body">
+                {label}
+              </span>
             </span>
           </Link>
         ))}
@@ -305,10 +336,10 @@ export default async function ForYouPage() {
       {(memberships.length > 0 || role === "admin" || role === "curator") && (
         <section>
           <h2 className={sectionTitleClass}>Tus espacios</h2>
-          <div className="mt-4 divide-y divide-line rounded-panel bg-paper">
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {memberships.map((membership) => (
               <Link
-                className="group flex items-center justify-between gap-4 p-4 transition-colors first:rounded-t-panel last:rounded-b-panel hover:bg-surface sm:px-5"
+                className="group flex items-center justify-between gap-4 rounded-panel bg-paper p-5 shadow-paper transition-transform duration-200 hover:-translate-y-0.5"
                 href={`/organizacion/${membership.organizationSlug}/panel`}
                 key={membership.organizationSlug}
               >
@@ -327,7 +358,7 @@ export default async function ForYouPage() {
             ))}
             {(role === "admin" || role === "curator") && (
               <Link
-                className="group flex items-center justify-between gap-4 p-4 transition-colors first:rounded-t-panel last:rounded-b-panel hover:bg-surface sm:px-5"
+                className="group flex items-center justify-between gap-4 rounded-panel bg-paper p-5 shadow-paper transition-transform duration-200 hover:-translate-y-0.5"
                 href="/admin"
               >
                 <span>

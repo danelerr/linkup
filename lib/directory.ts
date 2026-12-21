@@ -27,7 +27,7 @@ export type DirectoryPage = {
   hasDemo: boolean;
   /** Whole published catalog, independent of the current search. */
   catalog: { startups: number; openings: number; newThisWeek: number };
-  /** UTC date the page was computed for, so client labels match the server. */
+  /** Date in Bolivia, so client labels match the server. */
   today: string;
 };
 

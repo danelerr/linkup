@@ -13,7 +13,8 @@ const today = "2026-09-25";
 test("spreadsheet headers match without accents, case or spaces", () => {
   assert.equal(normalizeHeader(" Descripción corta "), "descripcion_corta");
   assert.equal(detectKind(["Nombre", "Industria"]), "startup");
-  assert.equal(detectKind(["Startup", "Título", "Resumen"]), "opportunity");
+  assert.equal(detectKind(["Organización", "Título"]), "opportunity");
+  assert.equal(detectKind(["Startup", "Título", "Resumen"]), null);
   assert.equal(detectKind(["columna"]), null);
   assert.ok(
     templateCsv("startup").startsWith("\uFEFFnombre,descripcion_corta"),
@@ -67,11 +68,11 @@ test("row errors name the spreadsheet column in Spanish", () => {
   );
 });
 
-test("an opportunity row resolves its startup and tolerates loose values", () => {
+test("an opportunity row resolves its organization and tolerates loose values", () => {
   const find = (value: string) =>
     value === "Ruta Viva" ? "ruta-viva" : undefined;
   const row = {
-    startup: "Ruta Viva",
+    organizacion: "Ruta Viva",
     titulo: "Pasantía de datos",
     resumen: "Aprende a construir tableros con datos reales.",
     descripcion:
@@ -101,19 +102,28 @@ test("an opportunity row resolves its startup and tolerates loose values", () =>
     "Un proyecto propio",
   ]);
 
-  const unknown = mapOpportunityRow({ ...row, startup: "Otra" }, today, find);
+  const unknown = mapOpportunityRow({ ...row, organizacion: "Otra" }, today, find);
   assert.deepEqual(unknown.ok ? [] : unknown.errors, [
-    'startup: no encontramos "Otra"; impórtala o créala primero',
+    'organizacion: no encontramos "Otra"; impórtala o créala primero',
   ]);
+  // Column titles are read with or without accents and capitals.
+  const { organizacion, ...rest } = row;
+  const accented = mapOpportunityRow(
+    { ...rest, Organización: organizacion, tipo: "PASANTÍA" },
+    today,
+    find,
+  );
+  assert.ok(accented.ok);
+  assert.equal(accented.data.type, "Pasantía");
   const badType = mapOpportunityRow(
-    { ...row, tipo: "Voluntariado" },
+    { ...row, tipo: "Otro tipo" },
     today,
     find,
   );
   assert.ok(
     !badType.ok &&
       badType.errors.some((error) =>
-        error.startsWith("tipo: usa uno de estos valores: Empleo, Pasantía"),
+        error.startsWith("tipo: usa uno de estos valores: Beca, Curso"),
       ),
   );
 });

@@ -112,7 +112,7 @@ export function RecordExternalApplication({
           href="/para-ti/postulaciones"
         >
           <CheckCircle2 className="size-4" aria-hidden="true" />
-          Postulación registrada · Ver seguimiento
+          Postulación registrada. Ver seguimiento
         </Link>
       </p>
     );

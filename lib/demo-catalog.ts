@@ -1,4 +1,6 @@
 // Seed data only. Public pages read the persisted catalog, never this module.
+import type { OpportunityType } from "@/lib/catalog-types";
+
 export type ApplicationMode = "external" | "native";
 
 export type Organization = {
@@ -27,7 +29,7 @@ export type Opportunity = {
   title: string;
   summary: string;
   description: string;
-  type: "Empleo" | "Pasantía" | "Trainee" | "Proyecto" | "Programa" | "Beca";
+  type: OpportunityType;
   area: string;
   level: string;
   modality: "Remoto" | "Híbrido" | "Presencial";
@@ -296,7 +298,7 @@ export const opportunities: Opportunity[] = [
       "Limpia y documenta un conjunto de datos para alertas agrícolas tempranas.",
     description:
       "Proyecto acotado de seis semanas para explorar calidad de datos meteorológicos, documentar anomalías y entregar un notebook reproducible. Incluye responsable técnico y criterios de finalización explícitos.",
-    type: "Proyecto",
+    type: "Voluntariado",
     area: "Datos",
     level: "Junior",
     modality: "Remoto",
@@ -404,7 +406,7 @@ export const opportunities: Opportunity[] = [
       "Prueba canales de adquisición y aprende a leer resultados sin perseguir métricas vacías.",
     description:
       "Programa de cuatro meses para diseñar pruebas pequeñas de adquisición, conversar con clientes y reportar aprendizajes. Cada ciclo tiene una hipótesis y una revisión con el equipo fundador.",
-    type: "Trainee",
+    type: "Pasantía",
     area: "Growth",
     level: "Primera experiencia",
     modality: "Remoto",
@@ -440,7 +442,7 @@ export const opportunities: Opportunity[] = [
       "Convierte procesos internos de respaldo en guías comprobables para clientes.",
     description:
       "Proyecto corto para probar procedimientos, identificar supuestos y escribir guías que un cliente pueda seguir sin acompañamiento. Tendrás un entorno de prueba y revisión técnica semanal.",
-    type: "Proyecto",
+    type: "Voluntariado",
     area: "Contenido técnico",
     level: "Junior",
     modality: "Remoto",

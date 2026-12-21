@@ -1,8 +1,9 @@
 import { cx } from "@/lib/cx";
 
 const variants = {
+  // Navy pill, like "Ingresar" and "Publicar una oportunidad" (D-033).
   primary:
-    "border-action bg-action text-white hover:border-action-hover hover:bg-action-hover active:border-action-active active:bg-action-active",
+    "border-navy bg-navy text-white hover:border-ink-hover hover:bg-ink-hover active:border-ink-active active:bg-ink-active",
   secondary:
     "border-transparent bg-surface text-ink hover:bg-line",
   quiet: "border-transparent text-body hover:bg-surface hover:text-ink",
@@ -13,8 +14,8 @@ const variants = {
 };
 
 const sizes = {
-  md: "min-h-11 px-[18px] text-[15px]",
-  sm: "min-h-9 px-3.5 text-sm",
+  md: "min-h-11 px-5 text-[15px]",
+  sm: "min-h-9 px-4 text-sm",
   icon: "size-11 shrink-0",
 };
 
@@ -31,7 +32,7 @@ export function buttonClass({
   className?: string;
 } = {}) {
   return cx(
-    "inline-flex items-center justify-center gap-2 rounded-control border font-semibold whitespace-nowrap transition-colors duration-150",
+    "inline-flex items-center justify-center gap-2 rounded-full border font-bold whitespace-nowrap transition-colors duration-150",
     "disabled:cursor-not-allowed disabled:border-disabled disabled:bg-disabled disabled:text-muted",
     variants[variant],
     sizes[size],

@@ -12,6 +12,7 @@ import { getOrganizations } from "@/lib/catalog";
 import { getCurrentUser, signInPath } from "@/lib/session";
 
 const modes: Record<string, SubmissionMode> = {
+  organizacion: "startup",
   startup: "startup",
   reclamo: "claim",
   correccion: "correction",
@@ -22,15 +23,15 @@ const headers: Record<SubmissionMode, { title: string; description: string }> =
     opportunity: {
       title: "Publicar una oportunidad",
       description:
-        "Empleos, pasantías, proyectos, programas o becas en startups. Revisamos cada una antes de publicarla.",
+        "Becas, cursos, intercambios, voluntariados, concursos, pasantías o empleos. Revisamos cada una antes de publicarla.",
     },
     startup: {
-      title: "Agregar una startup",
+      title: "Agregar una organización",
       description:
-        "Para startups que todavía no están en LinkUp, aunque no tengan oportunidades abiertas.",
+        "Para organizaciones que todavía no están en LinkUp, aunque no tengan oportunidades abiertas.",
     },
     claim: {
-      title: "Gestionar tu startup",
+      title: "Gestionar tu organización",
       description:
         "Pide acceso a su panel para publicar oportunidades, sumar a tu equipo y ver postulaciones.",
     },
@@ -69,47 +70,57 @@ export default async function AddPage({
   )}`;
   const { title, description } = headers[mode];
   return (
-    <SiteShell>
-      <div className="mx-auto max-w-[720px] pt-4 pb-24 sm:pt-8">
-        <BackLink href="/">Volver a explorar</BackLink>
-        <PageHeader className="mt-4" title={title} description={description} />
-        {mode === "opportunity" && (
-          <p className="mt-3 text-sm text-muted">
-            ¿La startup no tiene oportunidades abiertas?{" "}
-            <Link className={textLinkClass} href="/agregar?tipo=startup">
-              Agrégala sola
-            </Link>
-          </p>
-        )}
-        {mode === "startup" && (
-          <p className="mt-3 text-sm text-muted">
-            ¿Tiene una oportunidad abierta?{" "}
-            <Link className={textLinkClass} href="/agregar">
-              Publícala y la startup entra con ella
-            </Link>
-          </p>
-        )}
-        {user ? (
-          <SubmissionForm
-            key={mode}
-            accountEmail={user.email}
-            mode={mode}
-            organizations={organizations}
-            initialSlug={params.startup}
+    <SiteShell tone="mint" bleed className="bg-mint">
+      <div className="pb-20">
+        <div className="mx-auto max-w-[780px] px-4 pt-4 sm:px-6 sm:pt-8">
+          <BackLink href="/">Volver</BackLink>
+          <PageHeader
+            className="mt-4"
+            title={title}
+            description={description}
           />
-        ) : (
-          <EmptyState
-            className="mt-10"
-            title="Ingresa para enviarla"
-            actions={
-              <Link className={buttonClass()} href={signInPath(returnTo, true)}>
-                Ingresar
+          {mode === "opportunity" && (
+            <p className="mt-3 text-sm text-muted">
+              ¿La organización no tiene oportunidades abiertas?{" "}
+              <Link className={textLinkClass} href="/agregar?tipo=organizacion">
+                Agrégala sola
               </Link>
-            }
-          >
-            Así podemos escribirte si necesitamos confirmar algo.
-          </EmptyState>
-        )}
+            </p>
+          )}
+          {mode === "startup" && (
+            <p className="mt-3 text-sm text-muted">
+              ¿Tiene una oportunidad abierta?{" "}
+              <Link className={textLinkClass} href="/agregar">
+                Publícala y la organización entra con ella
+              </Link>
+            </p>
+          )}
+          <div className="taped mt-10 rounded-panel bg-paper p-6 pt-8 shadow-paper [--tape-r:2.5deg] [--tape-x:72%] sm:p-9 sm:pt-10">
+            {user ? (
+              <SubmissionForm
+                key={mode}
+                accountEmail={user.email}
+                mode={mode}
+                organizations={organizations}
+                initialSlug={params.startup}
+              />
+            ) : (
+              <EmptyState
+                title="Ingresa para enviarla"
+                actions={
+                  <Link
+                    className={buttonClass()}
+                    href={signInPath(returnTo, true)}
+                  >
+                    Ingresar
+                  </Link>
+                }
+              >
+                Así podemos escribirte si necesitamos confirmar algo.
+              </EmptyState>
+            )}
+          </div>
+        </div>
       </div>
     </SiteShell>
   );

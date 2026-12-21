@@ -37,7 +37,7 @@ export default async function ProfilePage({
     <div className="grid gap-10">
       <PageHeader
         title="Perfil"
-        description="Es privado. Solo lo ve una startup cuando postulas a ella dentro de LinkUp."
+        description="Es privado. Solo lo ve una organización cuando postulas a ella dentro de LinkUp."
       />
       <ProfileForm initialProfile={profile} returnTo={returnTo} />
       <ChangePasswordForm

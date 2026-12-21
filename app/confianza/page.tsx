@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Eye } from "lucide-react";
 import { BackLink } from "@/components/detail";
 import { SiteShell } from "@/components/site-shell";
 import { textLinkClass } from "@/components/ui/button";
@@ -9,7 +8,7 @@ import { PageHeader } from "@/components/ui/layout";
 export const metadata: Metadata = {
   title: "Cómo verificamos",
   description:
-    "Cómo LinkUp revisa fuentes, vigencia y procedencia de startups y oportunidades.",
+    "Cómo LinkUp revisa fuentes, vigencia y procedencia de organizaciones y oportunidades.",
   alternates: { canonical: "/confianza" },
 };
 
@@ -36,41 +35,47 @@ export default function TrustPage() {
   return (
     <SiteShell>
       <article className="mx-auto max-w-[760px] pt-4 pb-24 sm:pt-8">
-        <BackLink href="/">Volver a explorar</BackLink>
+        <BackLink href="/">Volver</BackLink>
         <PageHeader
           className="mt-4"
           title="Cómo verificamos"
-          description="Mostramos de dónde viene cada dato y cuándo lo revisamos. No afirmamos que una startup sea segura, rentable o un buen lugar para trabajar."
+          description="Mostramos de dónde viene cada dato y cuándo lo revisamos. No afirmamos que una organización sea segura, rentable o un buen lugar para trabajar."
         />
-        <ol className="link-tree mt-12 grid gap-8 [--li-x:0px] [--trunk-bottom:0px] [--trunk-top:6px] [--trunk-x:11px]">
-          {checks.map(({ title, text }, index) => (
-            <li
-              key={title}
-              className={
-                index === checks.length - 1 ? "link-tree-end pl-12" : "pl-12"
-              }
-            >
-              <h2 className="text-lg font-semibold tracking-[-0.02em]">
-                {title}
-              </h2>
-              <p className="mt-1.5 text-[15px] leading-6 text-body">{text}</p>
+        {/* What we check, ticked by hand on a sheet of the notebook. */}
+        <ol className="taped mt-12 grid gap-7 rounded-panel bg-paper p-7 pt-9 shadow-paper [--tape-r:-3deg] [--tape-x:24%] sm:p-9 sm:pt-10">
+          {checks.map(({ title, text }) => (
+            <li key={title} className="grid grid-cols-[36px_1fr] gap-x-4">
+              <svg
+                viewBox="0 0 36 36"
+                className="mt-0.5 size-9 text-teal"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="3.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M6 19c4 3 6 6 8 10 4-9 10-17 17-23" />
+              </svg>
+              <div>
+                <h2 className="text-xl font-bold tracking-[-0.02em]">
+                  {title}
+                </h2>
+                <p className="mt-1.5 text-base leading-7 text-body">{text}</p>
+              </div>
             </li>
           ))}
         </ol>
-        <section className="mt-12 flex gap-4 rounded-panel bg-surface p-5 sm:p-6">
-          <Eye
-            className="mt-0.5 size-5 shrink-0 text-action"
-            aria-hidden="true"
-          />
-          <div>
-            <h2 className="text-base font-semibold">Fichas de ejemplo</h2>
-            <p className="mt-1.5 text-[15px] leading-6 text-body">
-              Las fichas marcadas como de ejemplo no son oportunidades reales.
-              Todo lo demás pasa por revisión humana y muestra su fuente y fecha
-              de comprobación. Aun así, una oportunidad puede cerrar después de
-              revisarla.
-            </p>
-          </div>
+        <section className="mt-10 max-w-[560px] -rotate-[0.8deg] rounded-panel bg-sun p-6 shadow-paper sm:p-7">
+          <h2 className="text-xl font-bold tracking-[-0.02em]">
+            Fichas de ejemplo
+          </h2>
+          <p className="mt-2 text-[15px] leading-6 text-ink">
+            Las fichas marcadas como de ejemplo no son oportunidades reales.
+            Todo lo demás pasa por revisión humana y muestra su fuente y fecha
+            de comprobación. Aun así, una oportunidad puede cerrar después de
+            revisarla.
+          </p>
         </section>
         <p className="mt-8 text-[15px] text-body">
           ¿Viste un dato incorrecto?{" "}
