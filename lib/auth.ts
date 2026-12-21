@@ -14,6 +14,7 @@ import {
 } from "@/db/schema";
 import { MIN_PASSWORD_LENGTH } from "@/lib/auth-policy";
 import { codeEmail, emailEnabled, sendEmail } from "@/lib/email";
+import { localTwins } from "@/lib/site";
 
 function localSecret() {
   if (process.env.BETTER_AUTH_SECRET) return process.env.BETTER_AUTH_SECRET;
@@ -45,13 +46,13 @@ function options(): BetterAuthOptions {
   const vercelOrigins = [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL]
     .filter(Boolean)
     .map((host) => `https://${host}`);
+  const baseURL =
+    process.env.BETTER_AUTH_URL || vercelOrigins[0] || "http://localhost:3000";
   return {
     appName: "LinkUp",
-    baseURL:
-      process.env.BETTER_AUTH_URL ||
-      vercelOrigins[0] ||
-      "http://localhost:3000",
-    trustedOrigins: vercelOrigins,
+    baseURL,
+    // Locally, also the other loopback name of the same address.
+    trustedOrigins: [...vercelOrigins, ...localTwins(baseURL)],
     secret: localSecret(),
     // The tables are part of db/schema.ts and its migrations.
     database: drizzleAdapter(getDb(), {
