@@ -3,7 +3,7 @@ import { getDb } from "@/db";
 import { ensureCatalog } from "@/lib/catalog";
 import { normalizeText, type Opportunity } from "@/lib/catalog-types";
 import { todayIso } from "@/lib/dates";
-import type { Sentence, SentenceItem } from "@/lib/sentence";
+import { sentenceCities, type Sentence, type SentenceItem } from "@/lib/sentence";
 
 export type WallOrganization = {
   slug: string;
@@ -49,9 +49,12 @@ export async function getHomeData(
     const city = normalizeText(sentence.ciudad);
     const marks = "[\u0300-\u036f]";
     // Marks come off before lower(): without a locale it only knows ASCII.
-    conditions.push(sql`(p.modality = 'Remoto' OR strpos(
-      lower(regexp_replace(normalize(coalesce(p.data->>'location', ''), NFD), ${marks}, '', 'g')),
-      ${city}) > 0)`);
+    const place = sql`lower(regexp_replace(normalize(coalesce(p.data->>'location', ''), NFD), ${marks}, '', 'g'))`;
+    // Only what happens in another Bolivian city is left out. A scholarship
+    // abroad, or a call for the whole country, is for whoever lives here too.
+    const cities = sentenceCities.map(normalizeText).join("|");
+    conditions.push(sql`(p.modality = 'Remoto' OR strpos(${place}, ${city}) > 0
+      OR ${place} !~ ${cities})`);
   }
   const source = sql`
       FROM catalog_opportunities p

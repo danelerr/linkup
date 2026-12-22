@@ -70,6 +70,16 @@ test("the home filters the complete catalog before paginating", async () => {
       assert.equal((await getHomeData(parseSentence({ tipo: "Beca", ...filters }), 1)).total, 0);
     }
     assert.equal((await getHomeData(parseSentence({ tipo: "Empleo", ciudad: "La Paz" }), 1)).total, 300);
+    // Abroad or in the whole country: open to someone from any city.
+    for (const [slug, location] of [["home-francia", "París, Francia"], ["home-pais", "Bolivia"]])
+      await saveCatalogEntry("test-operator", {
+        kind: "opportunity",
+        data: { ...opportunity(slug, "home-audit"), type: "Beca", location, modality: "Presencial" },
+        reason: "Prueba de filtros",
+      });
+    const fromLaPaz = await getHomeData(parseSentence({ tipo: "Beca", ciudad: "La Paz" }), 1);
+    assert.deepEqual(fromLaPaz.items.map((item) => item.slug).sort(), ["home-francia", "home-pais"]);
+    assert.equal((await getHomeData(parseSentence({ tipo: "Beca", ciudad: "Potosí" }), 1)).total, 3);
   } finally {
     await pool.query("DELETE FROM catalog_opportunities WHERE organization_slug = 'home-audit'");
     await pool.query("DELETE FROM catalog_organizations WHERE slug = 'home-audit'");
