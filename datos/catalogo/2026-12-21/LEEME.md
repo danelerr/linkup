@@ -3,7 +3,7 @@
 Este corte reúne **12 fichas de 10 organizaciones**: diez con fecha de cierre entre el 10 de enero y el 12 de marzo de 2027 y dos de acceso continuo. Reemplaza al del 18 de noviembre: se quitaron las 10 convocatorias que ya cerraron, siguen 6 y se suman 6 nuevas. El corte anterior está en el historial de git.
 
 - **2 convocatorias para Bolivia.** Asistentes de español en Francia, la primera ficha de intercambio, y la beca France Excellence.
-- **3 concursos para secundaria.** Blue Ocean, Technovation Girls y Beamline for Schools. Son gratuitos y se participa en línea.
+- **3 concursos para estudiantes de colegio.** Blue Ocean, Technovation Challenge y Beamline for Schools. Son gratuitos y se participa en línea.
 - **7 opciones internacionales o en línea** abiertas a personas de Bolivia.
 
 ## Convocatorias para revisar primero
@@ -11,15 +11,15 @@ Este corte reúne **12 fichas de 10 organizaciones**: diez con fecha de cierre e
 | Cierre | Convocatoria | Qué debe verificar curaduría |
 | --- | --- | --- |
 | 10 ene | [Asistentes de español en Francia](https://www.bolivie.campusfrance.org/convocatoria-programa-de-asistentes-linguisticos) | Exige francés B1 certificado. La preinscripción se hace en ADELE y además en el formulario de Campus France. |
-| 10 ene | [Aspire](https://www.aspireleaders.org/program/aspire-leaders-program/) | La página bloquea las consultas automáticas; la fecha se confirmó por buscador. Abrirla antes de publicar. |
+| 10 ene | [Aspire](https://www.aspireleaders.org/program/aspire-leaders-program/) | La página, leída en el navegador, confirma el 10 de enero y el rango de 18 a 29 años. |
 | 15 ene | [Stipendium Hungaricum](https://stipendiumhungaricum.hu/news/apply-for-the-2027-2028-stipendium-hungaricum-scholarship-programme/) | Bolivia figura en las [bases 2027–2028](https://stipendiumhungaricum.hu/wp-content/uploads/2026/12/BA_MA_OTM_Call_for_Applications_2027_28.pdf) dentro de la Secretaría General Iberoamericana, que debe nominar a cada postulante. Falta confirmar si fija un plazo anterior. |
 | 17 ene | [France Excellence Bolivia](https://www.bolivie.campusfrance.org/convocatoria-becas-france-excellence-bolivia) | La página escribe «17 de enero del 2026» por error; la convocatoria en PDF confirma el 17/01/2027. |
 | 21 ene | [CERN openlab](https://careers.cern/jobs/cern-openlab-summer-student-programme-2027/) | La dirección del aviso cambió; la ficha ya usa la nueva. |
 | 31 ene | [Global Youth Climate Summit](https://gylc.org/summit2027/) y [GLODEP](https://glodep.eu/admission/criteria-and-requirements/) | La ficha de la cumbre es para la modalidad virtual gratuita. GLODEP no garantiza financiamiento. |
 | 21 feb | [Blue Ocean](https://blueoceancompetition.org/faqs/) | Exige estar en secundaria al inscribirse; no fija una edad, salvo para quienes estudian en casa. |
-| 11 mar | [Technovation Girls](https://technovationchallenge.org/competition/) | Es el cierre de inscripciones; el proyecto se entrega hasta el 5 de mayo. La página bloquea las consultas automáticas. |
+| 11 mar | [Technovation Challenge](https://technovationchallenge.org/competition/) | Es el cierre de inscripciones; el proyecto se entrega hasta el 5 de mayo. Desde 2027 hay una categoría mixta, además de la de niñas. |
 | 12 mar | [Beamline for Schools](https://beamlineforschools.cern/faqs/) | De 16 a 19 años. Hacen falta al menos cinco integrantes para poder ganar. |
-| Continuo | [IBM SkillsBuild](https://www.skillsbuild.org/es/digital-credentials) y [Voluntariado ONU en línea](https://www.unv.org/become-online-volunteer) | Las dos páginas responden, pero no se releyó su contenido completo: conservan el 18 de noviembre como fecha de revisión. |
+| Continuo | [IBM SkillsBuild](https://www.skillsbuild.org/es/digital-credentials) y [Voluntariado ONU en línea](https://www.unv.org/become-online-volunteer) | El voluntariado se revisó de nuevo. De IBM solo se comprobó que la página responde: conserva el 18 de noviembre como fecha de revisión. |
 
 ## Seguimiento editorial
 
