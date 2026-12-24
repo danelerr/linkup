@@ -19,7 +19,7 @@ export function normalizedAlertQuery(query: Record<string, string>) {
 
 /**
  * Turns saved searches that are due into in-app notices for openings
- * published after the search was saved. Nothing is emailed.
+ * published after the search was saved. lib/notices.ts emails them.
  */
 export async function generateNotifications(userId?: string) {
   await ensureCatalog();

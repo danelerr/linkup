@@ -5,6 +5,7 @@ import { ImageResponse } from "next/og";
 import { stickerArt } from "@/components/stickers";
 import { opportunityBySlug, organizationForOpportunity } from "@/lib/catalog";
 import { dateParts, todayIso } from "@/lib/dates";
+import { kindColors } from "@/lib/kind-colors";
 import { kindOf } from "@/lib/kinds";
 import { shareFonts } from "@/lib/share-fonts";
 
@@ -15,18 +16,6 @@ export const contentType = "image/png";
 
 const navy = "#0f3151";
 const body = "#3d5468";
-// Same values as `--color-*` and `--color-*-tint` in app/globals.css, which
-// the image renderer cannot read.
-const colors = {
-  beca: { ink: "#7d5100", tint: "#ffe68f", strip: "#ffd23f", onStrip: navy },
-  curso: { ink: "#4f30b5", tint: "#ddd4ff", strip: "#4f30b5", onStrip: "#fff" },
-  inter: { ink: "#1a50a6", tint: "#cddfff", strip: "#1a50a6", onStrip: "#fff" },
-  volun: { ink: "#17663a", tint: "#c6eed4", strip: "#17663a", onStrip: "#fff" },
-  lider: { ink: "#9c4012", tint: "#ffd6be", strip: "#9c4012", onStrip: "#fff" },
-  conc: { ink: "#a02456", tint: "#ffcfe1", strip: "#a02456", onStrip: "#fff" },
-  pas: { ink: "#0a6068", tint: "#bde8e4", strip: "#0a6068", onStrip: "#fff" },
-  emp: { ink: "#0f3151", tint: "#d5dfea", strip: "#0f3151", onStrip: "#fff" },
-};
 
 const symbol = readFile(join(process.cwd(), "public/marca/simbolo.svg"), "base64");
 
@@ -42,7 +31,7 @@ export default async function Image({
     opportunity && (await organizationForOpportunity(opportunity));
   if (!opportunity || !organization) notFound();
   const kind = kindOf(opportunity.type);
-  const color = colors[kind.key];
+  const color = kindColors[kind.key];
   const { closesAt, title } = opportunity;
   const date = closesAt ? dateParts(closesAt) : null;
   const closed = Boolean(closesAt && closesAt < todayIso());

@@ -2,7 +2,7 @@
 
 PostgreSQL 18 en Neon (`linkup-db`, São Paulo), creada desde el Marketplace de Vercel (D-028). El esquema completo vive en `db/schema.ts` y las migraciones en `drizzle/`.
 
-`.env.local` apunta a **la misma base que producción**: lo que se cambie desde tu computadora o desde el editor SQL cambia la app en vivo.
+`npm run dev` no la usa: trabaja con una base propia en `.data/postgres` (D-042). `.env.local` sí apunta a **la base de producción**: lo que se cambie con `npm run dev:real`, con los scripts o desde el editor SQL cambia la app en vivo.
 
 ## Cómo entrar
 
@@ -24,11 +24,12 @@ No hace falta instalar un gestor de base de datos; DBeaver, TablePlus o `psql` s
 |---|---|---|
 | Ingreso (Better Auth) | `auth_user` | Una fila por cuenta: nombre, correo y si está verificado. Se crea al registrarse. |
 | | `auth_session`, `auth_account`, `auth_verification`, `auth_rate_limit` | Sesiones abiertas, métodos de ingreso (contraseña), códigos de 6 dígitos y límites de intentos. |
-| Personas | `users` | Los datos de LinkUp de cada cuenta, incluido el **rol**. Comparte el `id` con `auth_user` y se crea la primera vez que la persona abre una página con sesión. |
+| Personas | `users` | Los datos de LinkUp de cada cuenta, incluido el **rol**. `email_notices` dice si acepta avisos por correo. Comparte el `id` con `auth_user` y se crea la primera vez que la persona abre una página con sesión. |
 | | `talent_profiles` | El perfil privado que se comparte al postular. |
 | Catálogo | `catalog_organizations` | Startups. `data` guarda el registro completo; las demás columnas repiten lo que usan la búsqueda y los filtros. |
 | | `catalog_opportunities` | Oportunidades. Cada una pertenece a una startup (`organization_slug` → `catalog_organizations.slug`). |
-| Actividad | `saved_opportunities`, `saved_searches`, `alert_notifications` | Guardados, alertas y sus avisos. |
+| Actividad | `saved_opportunities`, `saved_searches`, `alert_notifications` | Guardados, alertas y sus avisos (`emailed_at`: cuándo salió por correo). |
+| | `closing_reminders` | Qué fecha de cierre ya se avisó por correo a cada persona. |
 | | `applications`, `application_events` | Postulaciones y cada cambio de estado. |
 | Startups | `organization_members` | Quién gestiona cada startup y con qué rol. |
 | Moderación | `submissions` | Lo que la gente propone desde `/agregar`. `payload` guarda lo que no tiene columna propia: la startup elegida (`organizationSlug`), qué hace una startup nueva, el tipo de oportunidad y si la persona dice representar a la startup (`represents`, `roleUrl`). |
@@ -78,7 +79,7 @@ ORDER BY m.organization_slug;
 
 ## Scripts
 
-Se corren con `npm run` y usan la base de `.env.local`.
+Se corren con `npm run` y usan la base de `.env.local`, que es la real; lo avisan al empezar. Con `npm run local -- <script>` usan la base local, mientras `npm run dev` está abierto.
 
 | Script | Para qué |
 |---|---|

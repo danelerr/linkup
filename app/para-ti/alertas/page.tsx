@@ -15,6 +15,7 @@ import {
 import { requireSyncedUser } from "@/lib/current-user";
 import { listSavedSearches } from "@/lib/user-data";
 import { listNotifications } from "@/lib/alerts";
+import { getEmailNotices, remindersEnabled } from "@/lib/notices";
 import { parseFilters, filterParams } from "@/lib/directory-filters";
 
 export const metadata: Metadata = {
@@ -33,12 +34,17 @@ export default async function AlertsPage({
   const user = await requireSyncedUser(`/para-ti/alertas?${filters}`);
   const alerts = await listSavedSearches(user.userId);
   const notifications = await listNotifications(user.userId);
+  const emailed = remindersEnabled() && (await getEmailNotices(user.userId));
   const unread = notifications.filter((item) => !item.read_at).length;
   return (
     <div className="grid gap-10">
       <PageHeader
         title="Alertas"
-        description="Guarda una búsqueda y aquí verás las oportunidades nuevas que coincidan. Por ahora no enviamos correos."
+        description={
+          emailed
+            ? "Guarda una búsqueda y te avisamos por correo y aquí cuando haya oportunidades nuevas que coincidan."
+            : "Guarda una búsqueda y aquí verás las oportunidades nuevas que coincidan. No te enviamos correos."
+        }
       />
       <AlertForm initialFilters={Object.fromEntries(filters.entries())} />
 

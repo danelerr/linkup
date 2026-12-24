@@ -16,7 +16,8 @@ import { MIN_PASSWORD_LENGTH } from "@/lib/auth-policy";
 import { codeEmail, emailEnabled, sendEmail } from "@/lib/email";
 import { localTwins } from "@/lib/site";
 
-function localSecret() {
+/** Signs sessions, and the links that turn email notices off. */
+export function authSecret() {
   if (process.env.BETTER_AUTH_SECRET) return process.env.BETTER_AUTH_SECRET;
   if (process.env.VERCEL)
     throw new Error("Falta BETTER_AUTH_SECRET en las variables de Vercel.");
@@ -53,7 +54,7 @@ function options(): BetterAuthOptions {
     baseURL,
     // Locally, also the other loopback name of the same address.
     trustedOrigins: [...vercelOrigins, ...localTwins(baseURL)],
-    secret: localSecret(),
+    secret: authSecret(),
     // The tables are part of db/schema.ts and its migrations.
     database: drizzleAdapter(getDb(), {
       provider: "pg",

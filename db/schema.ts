@@ -115,6 +115,8 @@ export const users = pgTable(
     email: text("email").notNull(),
     displayName: text("display_name").notNull(),
     role: text("role").notNull().default("talent"),
+    // Emails about closing dates, alerts and applications (D-041).
+    emailNotices: boolean("email_notices").notNull().default(true),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
     lastSeenAt: timestamp("last_seen_at", { withTimezone: true })
@@ -150,6 +152,23 @@ export const savedOpportunities = pgTable(
     createdAt: createdAt(),
   },
   (table) => [primaryKey({ columns: [table.userId, table.opportunitySlug] })],
+);
+
+// One row per closing date a person was emailed about: if the organization
+// extends the call, the new date gets its own reminder.
+export const closingReminders = pgTable(
+  "closing_reminders",
+  {
+    userId: text("user_id").notNull(),
+    opportunitySlug: text("opportunity_slug").notNull(),
+    closesAt: date("closes_at", { mode: "string" }).notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    primaryKey({
+      columns: [table.userId, table.opportunitySlug, table.closesAt],
+    }),
+  ],
 );
 
 export const savedSearches = pgTable(
@@ -374,6 +393,7 @@ export const alertNotifications = pgTable(
     opportunitySlug: text("opportunity_slug").notNull(),
     createdAt: createdAt(),
     readAt: timestamp("read_at", { withTimezone: true }),
+    emailedAt: timestamp("emailed_at", { withTimezone: true }),
   },
   (table) => [
     uniqueIndex("alert_notification_unique").on(

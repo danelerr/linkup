@@ -25,6 +25,7 @@ Reclamar una startup exige cuenta y aprobación explícita de una persona admini
 - Una startup solo ve postulaciones nativas a sus propias oportunidades. Ver candidatos y cambiar estados queda auditado.
 - Roles separados: administración, curaduría y, por startup, responsable, selección de personas y solo lectura. Nadie cambia su propio rol y cada startup conserva al menos una persona responsable.
 - Exportación de datos y eliminación de cuenta. Al eliminar, se borran perfil, guardados, alertas y postulaciones, y el historial de auditoría queda seudonimizado.
+- Avisos por correo solo a direcciones confirmadas y con un tope de un resumen al día. Cada uno se apaga con un enlace firmado que no pide iniciar sesión y solo sirve para esa cuenta. El correo de un cambio de estado no incluye las notas internas de la organización.
 - Mutaciones con cookie solo desde el mismo origen; límite de 2 MB por envío; límite de intentos de acceso.
 - Códigos de 6 dígitos que vencen en 10 minutos, admiten 3 intentos y se guardan como hash, nunca en claro. Pedir un código no revela si el correo tiene cuenta. Con correo configurado no se registran cuentas con contraseña, así que nadie puede ocupar el correo de otra persona.
 

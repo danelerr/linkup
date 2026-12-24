@@ -52,8 +52,8 @@ Falta para probar la tesis:
 
 - **Evidencia:** el perfil solo admite un enlace (`portfolioUrl`). No hay experiencias ni piezas de evidencia.
 - **Resultado verificado:** no está modelado. En postulaciones externas el estado lo declara la persona sin confirmación, así que la métrica norte todavía no se puede calcular.
-- **Infraestructura:** PostgreSQL en Neon y Vercel, en São Paulo (D-028). Desarrollo y producción comparten base por ahora.
-- **Correo:** el ingreso con código funciona para cualquier correo, con Resend y el dominio `camba.tech` (D-027, D-032). Faltan avisos por correo de cambios de estado y alertas.
+- **Infraestructura:** PostgreSQL en Neon y Vercel, en São Paulo (D-028). Desarrollo usa su propia base (D-042).
+- **Correo:** el ingreso con código funciona para cualquier correo, con Resend y el dominio `camba.tech` (D-027, D-032). Los avisos de cierres, alertas y cambios de estado también salen por correo (D-041).
 - **Embudo:** no se registran eventos de búsqueda, apertura ni postulación.
 - **Oferta:** el catálogo curado tiene 14 startups y 2 vacantes, ninguna de entrada.
 

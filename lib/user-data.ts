@@ -16,6 +16,7 @@ import {
   applications,
   auditEvents,
   authUser,
+  closingReminders,
   moderationDecisions,
   organizationMembers,
   savedOpportunities,
@@ -760,6 +761,7 @@ export async function exportUserData(userId: string) {
     [account],
     [profile],
     saves,
+    reminders,
     alerts,
     notifications,
     applicationRows,
@@ -773,6 +775,10 @@ export async function exportUserData(userId: string) {
       .select()
       .from(savedOpportunities)
       .where(eq(savedOpportunities.userId, userId)),
+    db
+      .select()
+      .from(closingReminders)
+      .where(eq(closingReminders.userId, userId)),
     db.select().from(savedSearches).where(eq(savedSearches.userId, userId)),
     db
       .select({
@@ -781,6 +787,7 @@ export async function exportUserData(userId: string) {
         opportunitySlug: alertNotifications.opportunitySlug,
         createdAt: alertNotifications.createdAt,
         readAt: alertNotifications.readAt,
+        emailedAt: alertNotifications.emailedAt,
       })
       .from(alertNotifications)
       .where(eq(alertNotifications.userId, userId)),
@@ -804,6 +811,7 @@ export async function exportUserData(userId: string) {
     account: account ?? null,
     profile: profile ?? null,
     savedOpportunities: saves,
+    closingReminders: reminders,
     alerts,
     notifications,
     applications: applicationRows,
@@ -875,6 +883,9 @@ export async function deleteUserData(userId: string) {
     await tx
       .delete(savedOpportunities)
       .where(eq(savedOpportunities.userId, userId));
+    await tx
+      .delete(closingReminders)
+      .where(eq(closingReminders.userId, userId));
     await tx.delete(savedSearches).where(eq(savedSearches.userId, userId));
     await tx
       .delete(alertNotifications)

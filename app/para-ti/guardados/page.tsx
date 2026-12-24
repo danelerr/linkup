@@ -15,6 +15,7 @@ import { ViewToggle } from "@/components/view-toggle";
 import { isOpportunityOpen, opportunitiesWithOrganizations } from "@/lib/catalog";
 import { requireSyncedUser } from "@/lib/current-user";
 import { todayIso } from "@/lib/dates";
+import { getEmailNotices, REMINDER_DAYS, remindersEnabled } from "@/lib/notices";
 import { parseView } from "@/lib/sentence";
 import { listSavedOpportunitySlugs } from "@/lib/user-data";
 
@@ -36,6 +37,7 @@ export default async function SavedPage({
     await listSavedOpportunitySlugs(user.userId),
   );
   const today = todayIso();
+  const reminders = remindersEnabled() && (await getEmailNotices(user.userId));
   // What closes first goes first; what has no date waits after it.
   const open = saved
     .filter(({ opportunity }) => isOpportunityOpen(opportunity))
@@ -62,7 +64,22 @@ export default async function SavedPage({
     <div className="grid gap-8">
       <PageHeader
         title="Guardados"
-        description={saved.length ? "Primero, lo que cierra antes." : undefined}
+        description={
+          saved.length > 0 && (
+            <>
+              Primero, lo que cierra antes.
+              {reminders && (
+                <>
+                  {" "}
+                  Te escribimos {REMINDER_DAYS} días antes de cada cierre.{" "}
+                  <Link className={textLinkClass} href="/para-ti/perfil#correos">
+                    Cambiar
+                  </Link>
+                </>
+              )}
+            </>
+          )
+        }
         actions={
           dated.length > 0 && (
             <ViewToggle

@@ -3,13 +3,23 @@ import { spawn } from "node:child_process";
 import { createServer as createHttpServer } from "node:http";
 import { createServer } from "node:net";
 import { Pool } from "pg";
+import { opportunity, startup } from "./fixtures";
 import { startTestDatabase } from "./postgres";
 
 // A local stand-in for Resend's POST /emails. It keeps every message and,
 // like Resend before a domain is verified, rejects some recipients.
-type SentEmail = { from: string; to: string[]; subject: string; text: string };
+type SentEmail = {
+  from: string;
+  to: string[];
+  subject: string;
+  text: string;
+  html?: string;
+  headers?: Record<string, string>;
+};
 const outbox: SentEmail[] = [];
 const authorizations: string[] = [];
+// When set, the stand-in answers every message with this status.
+let refuseWith = 0;
 const resend = createHttpServer((request, response) => {
   let body = "";
   request.on("data", (chunk) => (body += chunk));
@@ -20,6 +30,10 @@ const resend = createHttpServer((request, response) => {
     }
     const email = JSON.parse(body) as SentEmail;
     authorizations.push(request.headers.authorization ?? "");
+    if (refuseWith) {
+      response.writeHead(refuseWith).end("{}");
+      return;
+    }
     if (email.to.some((to) => to.endsWith("@rechazado.test"))) {
       response.writeHead(403, { "content-type": "application/json" }).end(
         JSON.stringify({
@@ -38,7 +52,13 @@ await new Promise<void>((resolve) => resend.listen(0, "127.0.0.1", resolve));
 const resendAddress = resend.address();
 assert(resendAddress && typeof resendAddress === "object");
 
+const cronSecret = crypto.randomUUID();
 const database = await startTestDatabase();
+process.env.DATABASE_URL = database.url;
+process.env.LINKUP_SEED_DEMO = "false";
+const { closeDb } = await import("../db");
+const { saveCatalogEntry } = await import("../lib/catalog-editor");
+const { daysBetween, todayIso } = await import("../lib/dates");
 const db = new Pool({ connectionString: database.url });
 const portProbe = createServer();
 await new Promise<void>((resolve) => portProbe.listen(0, "127.0.0.1", resolve));
@@ -65,6 +85,7 @@ const server = spawn(
       LINKUP_SEED_DEMO: "false",
       BETTER_AUTH_URL: origin,
       BETTER_AUTH_SECRET: crypto.randomUUID() + crypto.randomUUID(),
+      CRON_SECRET: cronSecret,
       RESEND_API_KEY: "re_test_key",
       RESEND_BASE_URL: `http://127.0.0.1:${resendAddress.port}`,
       LINKUP_EMAIL_FROM: "LinkUp <pruebas@example.test>",
@@ -271,6 +292,173 @@ try {
   );
   check("a message Resend refuses is logged with Resend's reason");
 
+  const { rows: anaRows } = await db.query<{ id: string }>(
+    "SELECT id FROM users WHERE email = $1",
+    [ana],
+  );
+  const anaId = anaRows[0].id;
+  const anaCookie = sessionCookie(newPassword.response);
+  const inDays = (days: number) =>
+    todayIso(new Date(Date.now() + days * 86_400_000));
+  await saveCatalogEntry("test", {
+    kind: "startup",
+    data: startup("fundacion-abierta"),
+    reason: "Prueba de avisos",
+  });
+  for (const [slug, days] of [
+    ["cierra-pronto", 2],
+    ["ya-postulada", 2],
+    ["con-tiempo", 20],
+  ] as const) {
+    await saveCatalogEntry("test", {
+      kind: "opportunity",
+      data: {
+        ...opportunity(slug, "fundacion-abierta"),
+        closesAt: inDays(days),
+      },
+      reason: "Prueba de avisos",
+    });
+    const saved = await api(
+      "/api/saved-opportunities",
+      "POST",
+      { opportunitySlug: slug, save: true },
+      anaCookie,
+    );
+    assert.equal(saved.response.status, 200, JSON.stringify(saved.data));
+  }
+  await db.query(
+    `INSERT INTO applications (id, user_id, opportunity_slug, mode, status, answers, profile_snapshot)
+     VALUES (gen_random_uuid()::text, $1, 'ya-postulada', 'native', 'enviada', '[]', '{}')`,
+    [anaId],
+  );
+  const runNotices = async (secret = cronSecret) => {
+    const before = outbox.length;
+    const response = await fetch(`${origin}/api/cron/avisos`, {
+      headers: { authorization: `Bearer ${secret}` },
+    });
+    return {
+      status: response.status,
+      data: await response.json(),
+      emails: outbox.slice(before),
+    };
+  };
+  const stranger = await runNotices("otra-clave");
+  assert.equal(stranger.status, 401);
+  assert.equal(stranger.emails.length, 0);
+  assert.equal((await fetch(`${origin}/api/cron/avisos`)).status, 401);
+  check("only the scheduler, with its secret, can start the daily notices");
+
+  refuseWith = 500;
+  const failedRun = await runNotices();
+  refuseWith = 0;
+  assert.deepEqual(failedRun.data, { people: 1, sent: 0, failed: 1 });
+  const firstRun = await runNotices();
+  assert.deepEqual(firstRun.data, { people: 1, sent: 1, failed: 0 });
+  const [reminder] = firstRun.emails;
+  assert.deepEqual(reminder.to, [ana]);
+  assert.match(reminder.subject, /^Cierra el .+: /);
+  assert.match(reminder.text, /^Hola, Ana:/);
+  assert.match(reminder.text, /oportunidades\/cierra-pronto/);
+  assert.doesNotMatch(reminder.text, /ya-postulada|con-tiempo/);
+  assert.match(reminder.html ?? "", /oportunidades\/cierra-pronto/);
+  assert.equal(
+    reminder.headers?.["List-Unsubscribe-Post"],
+    "List-Unsubscribe=One-Click",
+  );
+  assert.equal((await runNotices()).emails.length, 0);
+  check(
+    "a saved opportunity about to close is announced once, unless it was applied to",
+  );
+
+  await db.query(
+    `UPDATE catalog_opportunities SET closes_at = $1 WHERE slug = 'cierra-pronto'`,
+    [inDays(3)],
+  );
+  assert.equal(daysBetween(todayIso(), inDays(3)), 3);
+  assert.equal((await runNotices()).emails.length, 1);
+  check("an extended closing date gets its own reminder");
+
+  await db.query(
+    `INSERT INTO saved_searches (id, user_id, label, query, frequency, created_at, updated_at)
+     VALUES ('alerta', $1, 'Todo', '{"abiertas":"1"}', 'diaria', now() - interval '3 days', now() - interval '3 days')`,
+    [anaId],
+  );
+  const matchRun = await runNotices();
+  assert.equal(matchRun.emails.length, 1, JSON.stringify(matchRun.data));
+  assert.match(matchRun.emails[0].text, /Nuevo para tus alertas/);
+  assert.match(matchRun.emails[0].text, /oportunidades\/con-tiempo/);
+  assert.equal((await runNotices()).emails.length, 0);
+  check("new matches for an alert arrive in the daily email, once");
+
+  // The scenarios above already used up this minute's sign-in codes.
+  await db.query("DELETE FROM auth_rate_limit");
+  await api("/api/auth/email-otp/send-verification-otp", "POST", {
+    email: "berta@example.test",
+    type: "sign-in",
+  });
+  const berta = await api("/api/auth/sign-in/email-otp", "POST", {
+    email: "berta@example.test",
+    otp: latestCode("berta@example.test"),
+  });
+  const bertaCookie = sessionCookie(berta.response);
+  await api("/api/profile", "GET", undefined, bertaCookie);
+  await db.query(
+    `INSERT INTO organization_members (organization_slug, user_id, member_role, approved_by)
+     SELECT 'fundacion-abierta', id, 'owner', 'test'
+     FROM users WHERE email = 'berta@example.test'`,
+  );
+  const { rows: applicationRows } = await db.query<{ id: string }>(
+    "SELECT id FROM applications WHERE user_id = $1",
+    [anaId],
+  );
+  const moveTo = async (status: string) => {
+    const before = outbox.length;
+    const moved = await api(
+      "/api/organization/applications",
+      "PATCH",
+      {
+        applicationId: applicationRows[0].id,
+        organizationSlug: "fundacion-abierta",
+        status,
+      },
+      bertaCookie,
+    );
+    assert.equal(moved.response.status, 200, JSON.stringify(moved.data));
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    return outbox.slice(before);
+  };
+  assert.equal((await moveTo("vista")).length, 0);
+  const [interview] = await moveTo("entrevista");
+  assert.deepEqual(interview.to, [ana]);
+  assert.match(interview.subject, /^Pasaste a entrevista: /);
+  check("the person hears by email when the organization moves their application");
+
+  const offUrl = new URL(
+    reminder.headers?.["List-Unsubscribe"].slice(1, -1) ?? "",
+  );
+  const forged = new URL(offUrl);
+  forged.searchParams.set("t", "x".repeat(43));
+  assert.equal((await fetch(forged, { method: "POST" })).status, 400);
+  const pageUrl = reminder.text.match(/https?:\S+avisos\/baja\S+/)?.[0] ?? "";
+  assert.match(await (await fetch(pageUrl)).text(), /Dejar de recibirlos/);
+  const byForm = await fetch(offUrl, {
+    method: "POST",
+    body: new URLSearchParams({ volver: "1" }),
+    redirect: "manual",
+  });
+  assert.equal(byForm.status, 303);
+  assert.equal((await moveTo("oferta")).length, 0);
+  await api("/api/avisos", "PATCH", { enabled: true }, anaCookie);
+  assert.equal((await moveTo("contactada")).length, 1);
+  const oneClick = await fetch(offUrl, {
+    method: "POST",
+    body: new URLSearchParams({ "List-Unsubscribe": "One-Click" }),
+  });
+  assert.equal(oneClick.status, 200);
+  await db.query("DELETE FROM closing_reminders");
+  assert.equal((await runNotices()).emails.length, 0);
+  check("the link in every notice turns them off without signing in");
+
   console.log(
     `${checks} email scenarios passed against the production server.`,
   );
@@ -285,5 +473,6 @@ try {
   });
   await new Promise<void>((resolve) => resend.close(() => resolve()));
   await db.end();
+  await closeDb();
   await database.stop();
 }

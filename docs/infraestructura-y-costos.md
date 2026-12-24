@@ -60,15 +60,11 @@ Orden recomendado: verificación de cuenta → recuperación de contraseña → 
 
 **Volumen de alertas:** con 1.000 personas y un resumen diario serían 1.000 correos por día, por encima de cualquier plan gratuito. Un resumen **semanal** para 1.000 personas son unos 4.300 al mes: sigue superando los 3.000 de Resend. Las alertas por correo a esa escala tienen costo; la alerta dentro de la app (actual) sigue siendo gratuita.
 
-## 6. Programar las alertas
+## 6. Programar los avisos
 
-Hoy las coincidencias se generan al entrar a Alertas o con `npm run alerts`. Para ejecutarlo solo, un programador llama a una ruta protegida con un secreto (`CRON_SECRET`), por ejemplo cada día a las 12:00 UTC (`0 12 * * *`):
+[Vercel Schedules](https://vercel.com/docs/schedules) llama cada día a las 9:00 de Bolivia a `/api/cron/avisos` (`schedules` en `vercel.json`; en el plan Hobby puede salir hasta 15 minutos después). La ruta exige `CRON_SECRET`, que Vercel envía en la cabecera `Authorization`. Si la variable no existe, responde 401 y no se envía nada.
 
-- **Cron del hosting** (Vercel Cron o el `cron` del servidor en la opción A).
-- **GitHub Actions** con un flujo programado; consume minutos del plan de GitHub.
-- **Servicios de ping programado** externos; verificar sus límites antes de usarlos.
-
-La ruta `/api/cron/alerts` todavía no existe.
+Una función privada (`function`) no necesitaría clave, pero la documentación de Vercel solo la describe para proyectos sin Next.js. Si la documentan para Next.js, conviene cambiar.
 
 ## 7. CV y archivos
 

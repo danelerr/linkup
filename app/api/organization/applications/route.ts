@@ -1,5 +1,6 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { z } from "zod";
+import { sendStatusNotice } from "@/lib/notices";
 import { getCurrentUser } from "@/lib/session";
 import {
   opportunitiesForOrganization,
@@ -59,5 +60,11 @@ export async function PATCH(request: Request) {
       { error: "No se puede actualizar esta postulación." },
       { status: 409 },
     );
+  // The change is already saved: a failed email is logged, not shown here.
+  after(() =>
+    sendStatusNotice(parsed.data.applicationId).catch((error: Error) =>
+      console.error(error.message),
+    ),
+  );
   return NextResponse.json({ ok: true });
 }

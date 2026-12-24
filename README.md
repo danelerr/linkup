@@ -11,7 +11,7 @@ Hecho con Next.js, React, TypeScript, Tailwind CSS, Better Auth y PostgreSQL (Ne
 - [Producto](docs/producto.md): qué es, para quién, alcance del MVP, métrica norte, negocio y piloto.
 - [Marca e interfaz](docs/marca.md): logotipo, paleta, tipografía, layout, voz y contraste.
 - [Confianza y privacidad](docs/confianza-y-privacidad.md): qué significa cada etiqueta, qué protege la alfa y qué falta antes del piloto.
-- [Decisiones y asuntos abiertos](docs/decisiones.md): registro D-001 a D-040 y O-001 a O-016. Prevalece si otro documento lo contradice.
+- [Decisiones y asuntos abiertos](docs/decisiones.md): registro D-001 a D-042 y O-001 a O-016. Prevalece si otro documento lo contradice.
 - [Infraestructura y costos](docs/infraestructura-y-costos.md): opciones de alojamiento, base de datos y correo.
 - [Base de datos](docs/base-de-datos.md): cómo entrar, tablas, roles y valores válidos, consultas frecuentes y scripts.
 
@@ -21,10 +21,14 @@ Requisitos: Node.js 22.13 o posterior.
 
 ```bash
 npm ci
-vercel env pull .env.local   # DATABASE_URL y las demás variables del proyecto
-npm run db:migrate           # crea o actualiza las tablas
 npm run dev
 ```
+
+`npm run dev` levanta su propia base en tu computadora (`.data/postgres`, el mismo PostgreSQL de Neon), con las tablas al día y el catálogo de `datos/catalogo` ya publicado. Nada de lo que hagas ahí llega a la página publicada (D-042). No envía correos: se ingresa con contraseña. Para otro puerto: `npm run dev -- --port 3100`. Para empezar de cero, cierra la app y borra `.data/postgres`.
+
+Los demás scripts usan esa base si les antepones `npm run local --`, con `npm run dev` abierto: `npm run local -- admin --email tu@correo.com`.
+
+Para trabajar con los datos reales hacen falta las variables del proyecto: `vercel env pull .env.local` y después `npm run dev:real`.
 
 `vercel env pull` reemplaza `.env.local`: guarda antes cualquier variable que solo tengas ahí, o agrégala también en Vercel.
 
@@ -42,7 +46,7 @@ npm run test:integration
 
 Abre `http://localhost:3000`. Las variables están explicadas en `.env.example`. Si cambias el puerto o el dominio, ajusta `BETTER_AUTH_URL` al origen exacto. Los scripts de `npm run` (admin, password, importar, alerts, recopilar, db:migrate, db:studio) también leen `.env.local`; una variable ya definida en la terminal tiene prioridad.
 
-**Hoy desarrollo y producción usan la misma base de Neon.** Lo que hagas en local aparece en la app publicada. Mientras no haya usuarios no importa; antes del piloto conviene una rama de Neon para desarrollo.
+**`.env.local` apunta a la base real de Neon.** `npm run dev:real` y los scripts sin `npm run local --` trabajan sobre ella y lo avisan al empezar.
 
 El esquema vive en `db/schema.ts`, incluidas las tablas de Better Auth. Tras cambiarlo: `npm run db:generate` escribe la migración en `drizzle/` y `npm run db:migrate` la aplica. `npm run db:studio` abre las tablas en el navegador (https://local.drizzle.studio) para verlas y editarlas; con el `.env.local` actual es la base de producción. En Vercel, cada build aplica las migraciones antes de `next build` (`vercel.json`), con la conexión directa que recomienda Neon. Las contraseñas se procesan con Better Auth; no se guardan en texto plano. En local, sin `BETTER_AUTH_SECRET`, se genera `.data/auth-secret`; en Vercel es obligatorio definirlo. No subas `.data` ni secretos a git.
 
@@ -78,10 +82,11 @@ La lista de propuestas admite hasta 100 filas / 1 MB. Columnas: `kind` (startup 
 - Directorio único con búsqueda en títulos, descripciones, requisitos y responsabilidades; filtros en URL y paginación SQL de 12 startups. Se envía al navegador solo la página actual y hasta 3 oportunidades por startup, primero las que cierran antes.
 - Las oportunidades similares requieren la misma área y nivel de experiencia, y priorizan tipo y modalidad coincidentes. No se recomiendan roles de otra área solo por ser empleos; si no hay afinidad suficiente, la ficha muestra otras del mismo tipo, y el título lo dice ("Más en becas").
 - Guardados, perfil, postulaciones nativas con consentimiento y copia del perfil, seguimiento externo, roles de organización, revisión de candidatos, exportación y eliminación de cuenta/sesiones.
-- Alertas con todos los filtros, máximo 20 por cuenta, sin duplicados. Las coincidencias nuevas se generan al entrar en Alertas según la frecuencia. `npm run alerts` permite ejecutarlo en un programador local, en lotes de hasta 200 búsquedas vencidas por ejecución. No se ha programado ni conectado ningún servicio.
+- Alertas con todos los filtros, máximo 20 por cuenta, sin duplicados. Las coincidencias nuevas se generan al entrar en Alertas según la frecuencia. `npm run alerts` las genera a mano, en lotes de hasta 200 búsquedas vencidas por ejecución, sin enviar correos.
 - **Correo con Resend** (D-027, D-029): con `RESEND_API_KEY` en `.env.local`, se ingresa escribiendo el correo y un código de 6 dígitos que llega por correo. La primera vez, ese código crea la cuenta y LinkUp pide el nombre; no se crean cuentas con contraseña. La contraseña es opcional: se crea en Para ti → Perfil con otro código y desde entonces sirve como atajo. Restablecer la contraseña con un código cierra todas las sesiones abiertas. Sin la clave no se envía nada y solo hay contraseña.
 - **Correo desde `camba.tech`** (D-032): los códigos salen de `LinkUp <linkup@camba.tech>`, un dominio verificado en Resend, así que llegan a cualquier correo. El remitente se define con `LINKUP_EMAIL_FROM` (en Vercel y en `.env.local`); sin esa variable se usa `onboarding@resend.dev`, que solo entrega al dueño de la cuenta de Resend. Si Resend rechaza un correo, la terminal del servidor muestra el motivo.
-- Todavía no se envían por correo los cambios de estado de una postulación ni las alertas; siguen dentro de la app. Las reclamaciones de startups siguen requiriendo comprobación humana.
+- **Avisos por correo** (D-041): cada día a las 9:00 de Bolivia, Vercel llama a `/api/cron/avisos` y cada persona recibe, como mucho, un resumen con lo que guardó y cierra en tres días o menos, y lo nuevo para sus alertas. No se repite una fecha ya avisada ni se recuerda algo a lo que ya se postuló. Cuando una organización cambia una postulación, la persona recibe un correo en el momento. Se apagan en Para ti → Perfil o con el enlace de cada correo, sin iniciar sesión. **El resumen diario necesita `CRON_SECRET` en Vercel** (texto al azar de 16 caracteres o más); sin esa variable no se envía y la interfaz no lo promete. Salen 60 avisos al día como máximo, para no gastar el límite gratuito de Resend (100) que usan los códigos de ingreso.
+- Las reclamaciones de startups siguen requiriendo comprobación humana.
 - La base es PostgreSQL en Neon (São Paulo) y las funciones de Vercel corren en la misma región (`gru1`). Los límites de intentos de Better Auth se guardan en la base, así valen entre todas las instancias de Vercel.
 - La búsqueda usa campos normalizados y filtros indexados, no IA ni ranking semántico. A gran volumen, evaluar la búsqueda de texto completo de PostgreSQL y medir latencia. El catálogo y los campos públicos no se recopilan ni verifican solos.
 - El override de `esbuild` actualiza una dependencia transitiva antigua de la herramienta de migraciones. Se comprueba con `npm run db:generate`, además del build y tests.
