@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CountStep } from "@/components/count-step";
 import { OpportunityResults } from "@/components/home/opportunity-results";
 import { OrganizationWall } from "@/components/home/organization-wall";
 import { PublishBand } from "@/components/home/publish-band";
@@ -6,7 +7,8 @@ import { SentenceHome } from "@/components/home/sentence-home";
 import { HowItWorks, HowItWorksLink } from "@/components/how-it-works";
 import { SiteShell } from "@/components/site-shell";
 import { getHomeData } from "@/lib/home";
-import { parseSentence, parseView } from "@/lib/sentence";
+import { kindOf } from "@/lib/kinds";
+import { parseSentence, parseView, sentenceHref } from "@/lib/sentence";
 
 export const metadata: Metadata = {
   title: { absolute: "LinkUp | Oportunidades para jóvenes en Bolivia" },
@@ -20,6 +22,7 @@ export default async function Home({
 }) {
   const params = await searchParams;
   const sentence = parseSentence(params);
+  const searched = Boolean(sentence.edad || sentence.ciudad || sentence.tipo);
   const page = typeof params.pagina === "string" ? Number(params.pagina) : 1;
   const view = parseView(params.vista);
   const data = await getHomeData(
@@ -30,6 +33,13 @@ export default async function Home({
 
   return (
     <SiteShell field="var(--color-mint)" edge="var(--color-mint)" bleed>
+      {searched && (
+        <CountStep
+          step="busqueda"
+          id={sentenceHref(sentence)}
+          kind={sentence.tipo ? kindOf(sentence.tipo).key : ""}
+        />
+      )}
       <SentenceHome
         initial={sentence}
         view={view}

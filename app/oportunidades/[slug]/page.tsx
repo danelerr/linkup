@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { CalendarLeaf } from "@/components/calendar-leaf";
+import { CountStep } from "@/components/count-step";
 import {
   BackLink,
   BulletList,
@@ -223,6 +224,7 @@ export default async function OpportunityDetailPage({
 
   return (
     <SiteShell actionBar field={field} closing="other" bleed>
+      <CountStep step="ficha" id={opportunity.slug} kind={kind.key} />
       <article>
         <header
           className="grain relative pt-3 pb-24 sm:pt-6 lg:pb-40"
@@ -297,6 +299,7 @@ export default async function OpportunityDetailPage({
                 <div className="mb-7 hidden lg:block">{deadline}</div>
                 <OpportunityActions
                   opportunitySlug={opportunity.slug}
+                  kind={kind.key}
                   mode={opportunity.applicationMode}
                   applicationUrl={opportunity.applicationUrl}
                   open={open}

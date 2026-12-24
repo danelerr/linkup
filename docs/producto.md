@@ -51,10 +51,10 @@ Funciona en la alfa: directorio con búsqueda y filtros, fichas, cuentas, guarda
 Falta para probar la tesis:
 
 - **Evidencia:** el perfil solo admite un enlace (`portfolioUrl`). No hay experiencias ni piezas de evidencia.
-- **Resultado verificado:** no está modelado. En postulaciones externas el estado lo declara la persona sin confirmación, así que la métrica norte todavía no se puede calcular.
+- **Resultado verificado:** no está modelado. `/admin/resultados` calcula la métrica norte del mes solo con lo que confirmó la organización (postulaciones dentro de LinkUp) y muestra aparte lo que anotó la persona (D-043). Falta cómo confirmar un resultado de una postulación externa (O-015).
 - **Infraestructura:** PostgreSQL en Neon y Vercel, en São Paulo (D-028). Desarrollo usa su propia base (D-042).
 - **Correo:** el ingreso con código funciona para cualquier correo, con Resend y el dominio `camba.tech` (D-027, D-032). Los avisos de cierres, alertas y cambios de estado también salen por correo (D-041).
-- **Embudo:** no se registran eventos de búsqueda, apertura ni postulación.
+- **Embudo:** se cuentan búsquedas, fichas abiertas y salidas al sitio oficial como totales por día, sin saber de quién son (D-043). No permite seguir a una persona de un paso al otro.
 - **Oferta:** el catálogo curado tiene 14 startups y 2 vacantes, ninguna de entrada.
 
 ## Alcance del MVP

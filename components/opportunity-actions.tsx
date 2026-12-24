@@ -6,6 +6,8 @@ import { RecordExternalApplication } from "@/components/record-external-applicat
 import { SavedOpportunityButton } from "@/components/saved-opportunity-button";
 import { buttonClass } from "@/components/ui/button";
 import { cx } from "@/lib/cx";
+import type { KindKey } from "@/lib/kinds";
+import { countStep } from "@/lib/steps";
 
 /**
  * Apply and save. In the desktop aside they sit in the flow; on phones they
@@ -14,6 +16,7 @@ import { cx } from "@/lib/cx";
  */
 export function OpportunityActions({
   opportunitySlug,
+  kind,
   mode,
   applicationUrl,
   open,
@@ -26,6 +29,7 @@ export function OpportunityActions({
   from,
 }: {
   opportunitySlug: string;
+  kind: KindKey;
   mode: "native" | "external";
   applicationUrl: string;
   open: boolean;
@@ -61,7 +65,10 @@ export function OpportunityActions({
             href={applicationUrl}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={() => setVisitedOfficialSite(true)}
+            onClick={() => {
+              countStep("sitio_oficial", opportunitySlug, kind);
+              setVisitedOfficialSite(true);
+            }}
           >
             Postular en el sitio oficial
             <ArrowUpRight className="size-4" aria-hidden="true" />

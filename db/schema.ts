@@ -403,3 +403,17 @@ export const alertNotifications = pgTable(
     index("alert_notification_user_idx").on(table.userId, table.createdAt),
   ],
 );
+
+// How many times each step of the path happened, per day and kind of
+// opportunity. Only totals: nothing says who, from where or on what device.
+export const stepCounts = pgTable(
+  "step_counts",
+  {
+    day: date("day", { mode: "string" }).notNull(),
+    step: text("step").notNull(),
+    /** A kind key (lib/kinds.ts), or empty when it was not chosen. */
+    kind: text("kind").notNull().default(""),
+    total: integer("total").notNull().default(0),
+  },
+  (table) => [primaryKey({ columns: [table.day, table.step, table.kind] })],
+);

@@ -11,7 +11,7 @@ Hecho con Next.js, React, TypeScript, Tailwind CSS, Better Auth y PostgreSQL (Ne
 - [Producto](docs/producto.md): qué es, para quién, alcance del MVP, métrica norte, negocio y piloto.
 - [Marca e interfaz](docs/marca.md): logotipo, paleta, tipografía, layout, voz y contraste.
 - [Confianza y privacidad](docs/confianza-y-privacidad.md): qué significa cada etiqueta, qué protege la alfa y qué falta antes del piloto.
-- [Decisiones y asuntos abiertos](docs/decisiones.md): registro D-001 a D-042 y O-001 a O-016. Prevalece si otro documento lo contradice.
+- [Decisiones y asuntos abiertos](docs/decisiones.md): registro D-001 a D-043 y O-001 a O-016. Prevalece si otro documento lo contradice.
 - [Infraestructura y costos](docs/infraestructura-y-costos.md): opciones de alojamiento, base de datos y correo.
 - [Base de datos](docs/base-de-datos.md): cómo entrar, tablas, roles y valores válidos, consultas frecuentes y scripts.
 
@@ -77,6 +77,7 @@ La lista de propuestas admite hasta 100 filas / 1 MB. Columnas: `kind` (startup 
 
 ### Alcance que funciona y límites
 
+- **Resultados** (`/admin/resultados`, D-043): la métrica norte del mes, el camino desde la búsqueda hasta la postulación y el detalle por tipo. Los conteos son totales anónimos y aproximados: cuentan veces, no personas, y no distinguen al equipo de LinkUp.
 - La portada filtra las oportunidades en la base por tipo, edad y ciudad antes de paginar. La fecha de cierre se interpreta según el calendario de Bolivia. `?vista=calendario` muestra los mismos resultados en un calendario, hasta 300.
 - Cada oportunidad con fecha tiene su archivo de calendario en `/oportunidades/<slug>/cierre.ics` y una imagen para compartir. La imagen pide las tipografías a Google Fonts una vez por instancia del servidor; si no responde, usa la que trae Next.js. Los requisitos marcados quedan en el navegador (`localStorage`) y no se envían.
 - Directorio único con búsqueda en títulos, descripciones, requisitos y responsabilidades; filtros en URL y paginación SQL de 12 startups. Se envía al navegador solo la página actual y hasta 3 oportunidades por startup, primero las que cierran antes.

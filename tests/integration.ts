@@ -938,6 +938,55 @@ try {
   check(
     "organizations keep reviewing candidates after closing and cannot reopen withdrawn processes",
   );
+  const step = (body: unknown) => api("/api/recorrido", "POST", body);
+  assert.equal((await step({ step: "ficha", kind: "beca" })).response.status, 204);
+  assert.equal((await step({ step: "ficha", kind: "beca" })).response.status, 204);
+  assert.equal((await step({ step: "busqueda", kind: "" })).response.status, 204);
+  assert.equal((await step({ step: "ficha", kind: "otra" })).response.status, 400);
+  assert.equal((await step({ step: "correo", kind: "" })).response.status, 400);
+  assert.deepEqual(
+    (await db.query("SELECT step, kind, total FROM step_counts ORDER BY step")).rows,
+    [
+      { step: "busqueda", kind: "", total: 1 },
+      { step: "ficha", kind: "beca", total: 2 },
+    ],
+  );
+  // One application moved by its organization, another only by the person.
+  await db.query(
+    `INSERT INTO applications (id, user_id, opportunity_slug, mode)
+     SELECT 'resultado-' || n, 'persona-' || n, p.slug, 'external'
+     FROM generate_series(1, 2) n,
+       (SELECT slug FROM catalog_opportunities ORDER BY slug LIMIT 1) p`,
+  );
+  await db.query(
+    `INSERT INTO application_events (id, application_id, status, actor)
+     VALUES ('e1', 'resultado-1', 'entrevista', 'organizacion'),
+       ('e2', 'resultado-1', 'oferta', 'organizacion'),
+       ('e3', 'resultado-1', 'seleccionada', 'persona-1'),
+       ('e4', 'resultado-2', 'entrevista', 'persona-2')`,
+  );
+  process.env.DATABASE_URL = database.url;
+  const { getMonthResults } = await import("../lib/results");
+  const { closeDb } = await import("../db");
+  const { todayIso } = await import("../lib/dates");
+  const month = await getMonthResults(todayIso().slice(0, 7));
+  await closeDb();
+  assert.equal(month.totals.ficha, 2);
+  assert.equal(month.confirmed.seleccionada, 0);
+  assert(month.confirmed.oferta >= 1);
+  assert.equal(month.declared.entrevista, 1);
+  await db.query("DELETE FROM application_events WHERE application_id LIKE 'resultado-%'");
+  await db.query("DELETE FROM applications WHERE id LIKE 'resultado-%'");
+  const resultsPage = (session: string) =>
+    fetch(`${origin}/admin/resultados`, {
+      headers: { cookie: session },
+      redirect: "manual",
+    });
+  assert.match(await (await resultsPage(adminCookie)).text(), /Resultados confirmados/);
+  assert.doesNotMatch(await (await resultsPage(cookie)).text(), /Resultados confirmados/);
+  check(
+    "steps are counted without identifying anyone, and results separate what the organization confirmed",
+  );
   // Run tsx through Node: node_modules/.bin/tsx is a .cmd shim on Windows.
   const resetOutput = execFileSync(
     process.execPath,
