@@ -18,6 +18,11 @@ export function databaseUrl(direct = false) {
 
 function connect() {
   const pool = new Pool({ connectionString: databaseUrl() });
+  // The server may close an idle connection (Neon suspends, a local database
+  // stops). The pool opens another one; without a listener, Node would exit.
+  pool.on("error", (error) =>
+    console.warn(`PostgreSQL cerró una conexión libre: ${error.message}`),
+  );
   // On Vercel, keeps the function alive until idle clients are released.
   attachDatabasePool(pool);
   return { pool, db: drizzle(pool, { schema }) };
