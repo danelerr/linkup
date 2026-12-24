@@ -1,27 +1,36 @@
 import type { Metadata } from "next";
 import { ArrowRight, CircleCheck, UserRound } from "lucide-react";
 import Link from "next/link";
-import type { CSSProperties } from "react";
 import { ApplicationProgress } from "@/components/application-progress";
+import {
+  OpportunityCard,
+  OpportunityCards,
+} from "@/components/opportunity-card";
 import { Sticker, type ExtraSticker } from "@/components/stickers";
+import { Torn } from "@/components/torn";
 import { Badge } from "@/components/ui/badge";
 import { buttonClass, textLinkClass } from "@/components/ui/button";
 import {
+  containerClass,
   EmptyState,
   PageHeader,
   sectionTitleClass,
 } from "@/components/ui/layout";
 import {
+  isStage,
   memberRoleLabels,
   statusInfo,
   userRoleLabels,
 } from "@/lib/application-status";
 import {
+  isOpportunityOpen,
+  opportunitiesWithOrganizations,
   opportunityBySlug,
   organizationForOpportunity,
   organizationNames,
 } from "@/lib/catalog";
 import { cx } from "@/lib/cx";
+import { todayIso } from "@/lib/dates";
 import { directoryHref } from "@/lib/directory-filters";
 import { getCurrentUser, signInPath } from "@/lib/session";
 import {
@@ -40,87 +49,120 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-function tape(x: string, r: string, color: string) {
-  return {
-    "--tape-x": x,
-    "--tape-r": r,
-    "--tape-color": color,
-  } as CSSProperties;
-}
-
-// Each section is a cutout taped to the page, with its own sticker
-// (docs/marca.md).
+// Each section is a cutout with its own sticker (docs/marca.md).
 const sections: {
   sticker: ExtraSticker;
   title: string;
   text: string;
   tone: string;
-  tape: CSSProperties;
 }[] = [
   {
     sticker: "saved",
     title: "Guardados",
     text: "Las oportunidades que quieres revisar después. Las que cierran pronto aparecen marcadas.",
     tone: "bg-beca-tint -rotate-1",
-    tape: tape("26%", "-4deg", "rgb(17 144 157 / 0.4)"),
   },
   {
     sticker: "sent",
     title: "Postulaciones",
     text: "Las que enviaste y en qué estado está cada una.",
     tone: "bg-inter-tint rotate-[0.8deg]",
-    tape: tape("48%", "2.5deg", "rgb(255 210 63 / 0.8)"),
   },
   {
     sticker: "bell",
     title: "Alertas",
     text: "Búsquedas guardadas que te muestran las oportunidades nuevas que coinciden.",
     tone: "bg-volun-tint rotate-[0.6deg]",
-    tape: tape("36%", "3deg", "rgb(255 255 255 / 0.74)"),
   },
   {
     sticker: "id",
     title: "Perfil",
     text: "Lo que ve una organización cuando postulas. Nadie más lo ve.",
     tone: "bg-curso-tint -rotate-[0.8deg]",
-    tape: tape("54%", "-2deg", "rgb(255 210 63 / 0.8)"),
   },
 ];
 
+/** What the section is for, shown with a sample before asking to sign in. */
 function SignedOut() {
   return (
-    <div className="mx-auto max-w-[720px] pt-9 pb-24 sm:pt-16">
-      <PageHeader
-        title="Para ti"
-        description="Tu camino en LinkUp: lo que guardas, a lo que postulas y cómo te va. Ingresa para usarlo."
-      />
-      <ul className="mt-12 grid gap-x-6 gap-y-10 sm:grid-cols-2">
-        {sections.map(({ sticker, title, text, tone, tape }) => (
-          <li
-            className={cx("taped rounded-panel p-6 pt-8 shadow-paper", tone)}
-            style={tape}
-            key={title}
-          >
-            <Sticker
-              kind={sticker}
-              className="absolute -top-6 -right-3 z-2 size-[72px] rotate-[9deg] drop-shadow-[0_3px_0_rgb(15_49_81/0.16)]"
+    <>
+      <section className="grain bg-mint pt-9 pb-20 sm:pt-16 sm:pb-28">
+        <div
+          className={cx(
+            containerClass,
+            "grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:gap-16",
+          )}
+        >
+          <div>
+            <h1 className="max-w-[12ch] text-[2.75rem] leading-[1] font-bold tracking-[-0.035em] text-balance sm:text-[4rem]">
+              Sigue tu camino en LinkUp
+            </h1>
+            <p className="mt-5 max-w-[44ch] text-lg leading-8 text-body sm:text-xl sm:leading-9">
+              En Para ti guardas lo que te interesa, ves en un calendario qué
+              cierra primero y anotas cómo avanza cada postulación hasta el
+              resultado.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
+              <Link
+                className={buttonClass({ size: "lg" })}
+                href={signInPath("/para-ti")}
+              >
+                Ingresar
+              </Link>
+              <p className="text-base text-body">
+                Es gratis. Si es tu primera vez, la cuenta se crea con tu correo.
+              </p>
+            </div>
+          </div>
+          <div className="rotate-1 rounded-panel bg-paper p-6 shadow-paper sm:p-8">
+            <div className="flex items-start gap-4">
+              <Sticker
+                kind="inter"
+                className="size-16 shrink-0 -rotate-6 drop-shadow-[0_3px_0_rgb(15_49_81/0.16)]"
+              />
+              <p className="pt-1">
+                <b className="block font-display text-2xl leading-tight font-bold tracking-[-0.02em] text-ink">
+                  Tu intercambio
+                </b>
+                <span className="text-base text-body">
+                  Un ejemplo: ya llegaste a la entrevista
+                </span>
+              </p>
+            </div>
+            <ApplicationProgress
+              className="mt-4"
+              status="entrevista"
+              mode="external"
             />
-            <h2 className="pr-14 text-2xl font-bold tracking-[-0.02em] text-ink">
-              {title}
-            </h2>
-            <p className="mt-2 text-[15px] leading-6 text-body">{text}</p>
-          </li>
-        ))}
-      </ul>
-      <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
-        <Link className={buttonClass()} href={signInPath("/para-ti")}>
-          Ingresar
-        </Link>
-        <p className="text-sm text-muted">
-          Si es tu primera vez, la cuenta se crea con tu correo.
-        </p>
-      </div>
-    </div>
+          </div>
+        </div>
+      </section>
+      <section className="relative pt-24 pb-28 sm:pt-32 sm:pb-36" aria-label="Qué hay en Para ti">
+        <Torn color="var(--color-mint)" shift={-120} />
+        <ul
+          className={cx(
+            containerClass,
+            "grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4",
+          )}
+        >
+          {sections.map(({ sticker, title, text, tone }) => (
+            <li
+              className={cx("relative rounded-panel p-6 pt-14 shadow-paper", tone)}
+              key={title}
+            >
+              <Sticker
+                kind={sticker}
+                className="absolute -top-9 left-4 size-20 rotate-[-7deg] drop-shadow-[0_3px_0_rgb(15_49_81/0.16)]"
+              />
+              <h2 className="text-2xl font-bold tracking-[-0.02em] text-ink">
+                {title}
+              </h2>
+              <p className="mt-2 text-base leading-6.5 text-body">{text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </>
   );
 }
 
@@ -146,6 +188,20 @@ export default async function ForYouPage() {
   const recentOrganization = recentOpportunity
     ? await organizationForOpportunity(recentOpportunity)
     : null;
+  const today = todayIso();
+  const applied = new Set(applicationRows.map((row) => row.opportunitySlug));
+  // What can still be sent, soonest first: the reason to come back today.
+  const closing = (await opportunitiesWithOrganizations(savedSlugs))
+    .filter(
+      ({ opportunity }) =>
+        opportunity.closesAt &&
+        isOpportunityOpen(opportunity) &&
+        !applied.has(opportunity.slug),
+    )
+    .sort((a, b) =>
+      a.opportunity.closesAt!.localeCompare(b.opportunity.closesAt!),
+    )
+    .slice(0, 2);
   const workspaceNames = await organizationNames(
     memberships.map((membership) => membership.organizationSlug),
   );
@@ -181,10 +237,115 @@ export default async function ForYouPage() {
   ];
 
   return (
-    <div className="grid gap-10">
-      <PageHeader
-        title={`Hola, ${firstName}.`}
-      />
+    <div className="grid gap-12">
+      <PageHeader title={`Hola, ${firstName}`} />
+
+      <section
+        className="grid grid-cols-3 gap-3 sm:gap-5"
+        aria-label="Resumen de actividad"
+      >
+        {summary.map(({ href, sticker, count, label, tone }) => (
+          <Link
+            key={href}
+            href={href}
+            className={cx(
+              "flex min-w-0 flex-col gap-3 rounded-panel p-3 shadow-paper transition-[rotate,translate] duration-300 hover:-translate-y-1 hover:rotate-0 sm:p-5",
+              tone,
+            )}
+          >
+            <Sticker
+              kind={sticker}
+              className="size-12 -rotate-6 drop-shadow-[0_2px_0_rgb(15_49_81/0.16)]"
+            />
+            <span>
+              <strong className="block font-display text-4xl leading-none font-bold text-ink tabular-nums">
+                {count}
+              </strong>
+              <span className="mt-1 block text-[13px] font-bold text-body sm:text-[15px]">
+                {label}
+              </span>
+            </span>
+          </Link>
+        ))}
+      </section>
+
+      {closing.length > 0 && (
+        <section>
+          <div className="flex items-baseline justify-between gap-4">
+            <h2 className={sectionTitleClass}>Lo próximo que cierra</h2>
+            <Link
+              className={cx(textLinkClass, "text-base")}
+              href="/para-ti/guardados?vista=calendario"
+            >
+              Ver el calendario
+            </Link>
+          </div>
+          <OpportunityCards className="mt-3">
+            {closing.map(({ opportunity, organization }, index) => (
+              <OpportunityCard
+                key={opportunity.id}
+                opportunity={opportunity}
+                organization={organization.name}
+                href={`/oportunidades/${opportunity.slug}`}
+                today={today}
+                index={index}
+              />
+            ))}
+          </OpportunityCards>
+        </section>
+      )}
+
+      <section>
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 className={sectionTitleClass}>Tu última postulación</h2>
+          {recentApplication && (
+            <Link
+              className={cx(textLinkClass, "text-base")}
+              href="/para-ti/postulaciones"
+            >
+              Ver todas
+            </Link>
+          )}
+        </div>
+        {recentApplication && recentOpportunity ? (
+          <Link
+            className="group mt-4 block rounded-panel bg-paper p-6 shadow-paper transition-transform duration-200 hover:-translate-y-0.5"
+            href="/para-ti/postulaciones"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="min-w-0">
+                <span className="block font-display text-xl leading-tight font-bold tracking-[-0.02em] group-hover:text-action">
+                  {recentOpportunity.title}
+                </span>
+                <span className="mt-1 block text-base text-body">
+                  {recentOrganization?.name}
+                </span>
+              </p>
+              {/* The path names every stage; the badge, what is not one. */}
+              {!isStage(recentApplication) && (
+                <Badge tone={statusInfo(recentApplication.status).tone}>
+                  {statusInfo(recentApplication.status).label}
+                </Badge>
+              )}
+            </div>
+            <ApplicationProgress
+              className="mt-5 sm:mt-2"
+              status={recentApplication.status}
+              mode={recentApplication.mode}
+            />
+          </Link>
+        ) : (
+          <EmptyState
+            className="mt-4"
+            title="Todavía no registraste postulaciones."
+            actions={
+              <Link className={textLinkClass} href={exploreHref}>
+                Buscar oportunidades
+              </Link>
+            }
+          />
+        )}
+      </section>
 
       <section
         className={cx(
@@ -253,84 +414,6 @@ export default async function ForYouPage() {
             : "Completar perfil"}
           <ArrowRight className="size-4" aria-hidden="true" />
         </Link>
-      </section>
-
-      <section
-        className="grid grid-cols-3 gap-3 sm:gap-5"
-        aria-label="Resumen de actividad"
-      >
-        {summary.map(({ href, sticker, count, label, tone }) => (
-          <Link
-            key={href}
-            href={href}
-            className={cx(
-              "flex flex-col gap-3 rounded-panel p-4 shadow-paper transition-[rotate,translate] duration-300 hover:-translate-y-1 hover:rotate-0 sm:p-5",
-              tone,
-            )}
-          >
-            <Sticker
-              kind={sticker}
-              className="size-12 -rotate-6 drop-shadow-[0_2px_0_rgb(15_49_81/0.16)]"
-            />
-            <span>
-              <strong className="block font-display text-3xl leading-none font-bold text-ink tabular-nums">
-                {count}
-              </strong>
-              <span className="mt-1 block text-[13px] font-bold text-body">
-                {label}
-              </span>
-            </span>
-          </Link>
-        ))}
-      </section>
-
-      <section>
-        <div className="flex items-baseline justify-between gap-4">
-          <h2 className={sectionTitleClass}>Actividad reciente</h2>
-          {recentApplication && (
-            <Link
-              className={cx(textLinkClass, "text-sm")}
-              href="/para-ti/postulaciones"
-            >
-              Ver todas
-            </Link>
-          )}
-        </div>
-        {recentApplication && recentOpportunity ? (
-          <Link
-            className="group mt-4 block rounded-panel bg-paper p-5"
-            href="/para-ti/postulaciones"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="min-w-0">
-                <span className="block font-semibold group-hover:text-action">
-                  {recentOpportunity.title}
-                </span>
-                <span className="font-meta text-[13px] text-muted">
-                  {recentOrganization?.name}
-                </span>
-              </p>
-              <Badge tone={statusInfo(recentApplication.status).tone}>
-                {statusInfo(recentApplication.status).label}
-              </Badge>
-            </div>
-            <ApplicationProgress
-              className="mt-5"
-              status={recentApplication.status}
-              mode={recentApplication.mode}
-            />
-          </Link>
-        ) : (
-          <EmptyState
-            className="mt-4"
-            title="Todavía no registraste postulaciones."
-            actions={
-              <Link className={textLinkClass} href={exploreHref}>
-                Buscar oportunidades
-              </Link>
-            }
-          />
-        )}
       </section>
 
       {(memberships.length > 0 || role === "admin" || role === "curator") && (

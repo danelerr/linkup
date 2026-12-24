@@ -19,7 +19,6 @@ export function WorkspaceShell({
     <div className="grid-paper flex min-h-dvh flex-col bg-canvas">
       {/* Cards and lists here use the same stickers as the public pages. */}
       <StickerDefs />
-      <div className="grain" aria-hidden="true" />
       <SiteHeader />
       <main
         id="main-content"

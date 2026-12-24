@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
+import { Torn } from "@/components/torn";
 import { containerClass } from "@/components/ui/layout";
 import { cx } from "@/lib/cx";
 import type { WallOrganization } from "@/lib/home";
@@ -9,8 +10,8 @@ import styles from "./home.module.css";
 // keeps the same sticker on every visit.
 const looks = [
   { bg: "#1b7342", fg: "#ffffff" },
-  { bg: "#c23b22", fg: "#ffffff" },
-  { bg: "#0f3151", fg: "#cdeee9" },
+  { bg: "#ad2860", fg: "#ffffff" },
+  { bg: "#0f3151", fg: "#bfebe4" },
   { bg: "#11909d", fg: "#ffffff" },
   { bg: "#1d58b5", fg: "#ffffff" },
   { bg: "#5636c0", fg: "#ffd23f" },
@@ -43,7 +44,8 @@ export function OrganizationWall({
 }) {
   if (!organizations.length) return null;
   return (
-    <section className={styles.who} aria-labelledby="quienes">
+    <section className={cx("grain", styles.who)} aria-labelledby="quienes">
+      <Torn color="var(--color-navy)" shift={-60} />
       <div className={containerClass}>
         <h2 id="quienes" className={styles.bigTitle}>
           Quiénes publican aquí

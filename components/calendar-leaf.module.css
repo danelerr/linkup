@@ -1,0 +1,83 @@
+/* Una hoja de calendario de escritorio: tira de color con el mes, el día en
+   grande y, debajo, el canto de las hojas que quedan. */
+.leaf {
+  --w: 66px;
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  flex: none;
+  width: var(--w);
+  border-radius: calc(var(--w) * 0.09);
+  background: var(--color-white);
+  color: var(--color-navy);
+  text-align: center;
+  rotate: var(--leaf-r, -3deg);
+  box-shadow:
+    0 2px 0 var(--color-white),
+    0 3px 0 rgb(15 49 81 / 0.22),
+    0 5px 0 var(--color-white),
+    0 6px 0 rgb(15 49 81 / 0.22),
+    0 12px 14px -6px rgb(15 49 81 / 0.4);
+}
+
+.strip {
+  position: relative;
+  padding: calc(var(--w) * 0.11) 2px calc(var(--w) * 0.05);
+  border-radius: calc(var(--w) * 0.09) calc(var(--w) * 0.09) 0 0;
+  background: var(--strip);
+  color: var(--strip-ink);
+  font: 700 calc(var(--w) * 0.185) / 1.15 var(--font-lato), sans-serif;
+  white-space: nowrap;
+}
+
+/* Los dos agujeros de las argollas. */
+.strip::before,
+.strip::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--w) * -0.045);
+  width: calc(var(--w) * 0.075);
+  height: calc(var(--w) * 0.15);
+  border-radius: 99px;
+  background: var(--color-navy);
+  box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.75);
+}
+
+.strip::before {
+  left: 24%;
+}
+
+.strip::after {
+  right: 24%;
+}
+
+.day {
+  display: grid;
+  place-items: center;
+  height: calc(var(--w) * 0.7);
+  font: 800 calc(var(--w) * 0.62) / 1 var(--font-bricolage), sans-serif;
+  letter-spacing: -0.045em;
+  font-variation-settings: "wdth" 88, "opsz" 72;
+  font-variant-numeric: lining-nums;
+}
+
+.always {
+  width: calc(var(--w) * 0.6);
+  stroke: currentColor;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.crossed {
+  position: absolute;
+  inset: 22% 6% 0;
+  width: 88%;
+  stroke: var(--color-hot);
+  stroke-width: 4;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+
+.lg {
+  --w: 118px;
+}

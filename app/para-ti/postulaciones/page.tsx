@@ -8,7 +8,7 @@ import { FormSuccess } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
 import { textLinkClass } from "@/components/ui/button";
 import { EmptyState, PageHeader } from "@/components/ui/layout";
-import { statusInfo } from "@/lib/application-status";
+import { isStage, statusInfo } from "@/lib/application-status";
 import {
   formatShortDate,
   opportunitiesWithOrganizations,
@@ -49,7 +49,7 @@ export default async function ApplicationsPage({
         </FormSuccess>
       )}
       {rows.length ? (
-        <div className="grid gap-4">
+        <div className="grid gap-6">
           {rows.map((row) => {
             const item = listed.get(row.opportunitySlug);
             if (!item) return null;
@@ -61,13 +61,13 @@ export default async function ApplicationsPage({
                 key={row.id}
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="flex min-w-0 items-start gap-3">
+                  <div className="flex min-w-0 items-start gap-4">
                     <Sticker
                       kind={kindOf(opportunity.type).key}
-                      className="size-12 shrink-0 drop-shadow-[0_2px_0_rgb(15_49_81/0.16)]"
+                      className="size-16 shrink-0 -rotate-6 drop-shadow-[0_2px_0_rgb(15_49_81/0.16)]"
                     />
                     <div className="min-w-0">
-                      <h2 className="text-xl font-bold tracking-[-0.02em]">
+                      <h2 className="text-2xl leading-tight font-bold tracking-[-0.02em]">
                         <Link
                           className="hover:text-action"
                           href={`/oportunidades/${opportunity.slug}`}
@@ -75,7 +75,7 @@ export default async function ApplicationsPage({
                           {opportunity.title}
                         </Link>
                       </h2>
-                      <p className="mt-0.5 text-[13px] text-muted">
+                      <p className="mt-1 text-[15px] text-body">
                         {organization.name},{" "}
                         {row.mode === "native"
                           ? "postulación en LinkUp"
@@ -85,14 +85,14 @@ export default async function ApplicationsPage({
                       </p>
                     </div>
                   </div>
-                  <Badge tone={info.tone}>{info.label}</Badge>
+                  {!isStage(row) && <Badge tone={info.tone}>{info.label}</Badge>}
                 </div>
                 <ApplicationProgress
-                  className="mt-6"
+                  className="mt-8 sm:mt-3"
                   status={row.status}
                   mode={row.mode}
                 />
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t-2 border-dashed border-line pt-5">
                   <ApplicationStatusControl
                     applicationId={row.id}
                     mode={row.mode}
@@ -119,8 +119,8 @@ export default async function ApplicationsPage({
             </Link>
           }
         >
-          Si postulas en el sitio oficial de una startup, puedes registrarlo
-          aquí para no perderle el rastro.
+          Si postulas en el sitio oficial de una organización, regístralo aquí
+          para no perderle el rastro.
         </EmptyState>
       )}
     </div>

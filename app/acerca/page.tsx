@@ -3,7 +3,8 @@ import Link from "next/link";
 import { BrandDeck } from "@/components/brand-deck";
 import { HowItWorks, HowItWorksLink } from "@/components/how-it-works";
 import { SiteShell } from "@/components/site-shell";
-import { buttonClass, textLinkClass } from "@/components/ui/button";
+import { Torn } from "@/components/torn";
+import { buttonClass, fieldLinkClass, textLinkClass } from "@/components/ui/button";
 import { containerClass } from "@/components/ui/layout";
 
 export const metadata: Metadata = {
@@ -16,8 +17,8 @@ export const metadata: Metadata = {
 /** What LinkUp is (D-035), in the words a first-time visitor needs. */
 export default function AboutPage() {
   return (
-    <SiteShell tone="mint" bleed>
-      <section className="bg-mint pb-16 sm:pb-24">
+    <SiteShell field="var(--color-mint)" closing="tip" bleed>
+      <section className="grain bg-mint pb-16 sm:pb-24">
         <div
           className={`${containerClass} grid items-center gap-12 pt-10 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_320px]`}
         >
@@ -40,11 +41,11 @@ export default function AboutPage() {
               <Link className={buttonClass()} href="/">
                 Ver oportunidades
               </Link>
-              <Link className={textLinkClass} href="/para-ti">
+              <Link className={fieldLinkClass} href="/para-ti">
                 Qué hay en Para ti
               </Link>
               <a
-                className={textLinkClass}
+                className={fieldLinkClass}
                 href="https://www.instagram.com/linkup.bo/"
                 target="_blank"
                 rel="noreferrer"
@@ -59,12 +60,14 @@ export default function AboutPage() {
       </section>
 
       <HowItWorks
+        edge="var(--color-mint)"
         action={
           <HowItWorksLink href="/">Buscar mi próxima oportunidad</HowItWorksLink>
         }
       />
 
-      <section className="pt-16 pb-20 sm:pt-24">
+      <section className="relative pt-20 pb-24 sm:pt-28 sm:pb-32">
+        <Torn color="var(--color-navy)" shift={-60} />
         <div className={`${containerClass} grid gap-x-7 gap-y-10 md:grid-cols-2`}>
           <article className="taped -rotate-[0.6deg] rounded-panel bg-paper p-7 pt-9 shadow-paper [--tape-r:-3deg] [--tape-x:26%] sm:p-9 sm:pt-10">
             <h2 className="text-2xl font-bold tracking-[-0.02em]">

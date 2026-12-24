@@ -6,7 +6,7 @@ import {
   SubmissionForm,
   type SubmissionMode,
 } from "@/components/submission-form";
-import { buttonClass, textLinkClass } from "@/components/ui/button";
+import { buttonClass, fieldLinkClass } from "@/components/ui/button";
 import { EmptyState, PageHeader } from "@/components/ui/layout";
 import { getOrganizations } from "@/lib/catalog";
 import { getCurrentUser, signInPath } from "@/lib/session";
@@ -70,27 +70,33 @@ export default async function AddPage({
   )}`;
   const { title, description } = headers[mode];
   return (
-    <SiteShell tone="mint" bleed className="bg-mint">
+    <SiteShell
+      field="var(--color-mint)"
+      edge="var(--color-mint)"
+      closing="search"
+      bleed
+      className="grain bg-mint"
+    >
       <div className="pb-20">
         <div className="mx-auto max-w-[780px] px-4 pt-4 sm:px-6 sm:pt-8">
-          <BackLink href="/">Volver</BackLink>
+          <BackLink href="/" className="text-body">Volver</BackLink>
           <PageHeader
             className="mt-4"
             title={title}
             description={description}
           />
           {mode === "opportunity" && (
-            <p className="mt-3 text-sm text-muted">
+            <p className="mt-3 text-base text-body">
               ¿La organización no tiene oportunidades abiertas?{" "}
-              <Link className={textLinkClass} href="/agregar?tipo=organizacion">
+              <Link className={fieldLinkClass} href="/agregar?tipo=organizacion">
                 Agrégala sola
               </Link>
             </p>
           )}
           {mode === "startup" && (
-            <p className="mt-3 text-sm text-muted">
+            <p className="mt-3 text-base text-body">
               ¿Tiene una oportunidad abierta?{" "}
-              <Link className={textLinkClass} href="/agregar">
+              <Link className={fieldLinkClass} href="/agregar">
                 Publícala y la organización entra con ella
               </Link>
             </p>

@@ -100,7 +100,7 @@ try {
   const forYou = await fetch(`${origin}/para-ti`);
   assert.equal(forYou.status, 200);
   const forYouHtml = await forYou.text();
-  assert.match(forYouHtml, /Ingresa para usarlo/);
+  assert.match(forYouHtml, /Sigue tu camino en LinkUp/);
   assert.match(forYouHtml, /ingresar\?return_to=%2Fpara-ti"/);
   assert.doesNotMatch(forYouHtml, /Cerrar sesión/);
   // A redirect after streaming starts arrives as a refresh, not a 307.
@@ -302,6 +302,32 @@ try {
   assert(
     (await detail.text()).includes("https://jobs.example.com/desarrollo/apply"),
   );
+  const closingFile = () =>
+    fetch(origin + "/oportunidades/desarrollo/cierre.ics");
+  const setClosing = (date: string) =>
+    db.query(
+      "UPDATE catalog_opportunities SET data = jsonb_set(data, '{closesAt}', to_jsonb($1::text)) WHERE slug = 'desarrollo'",
+      [date],
+    );
+  assert.equal((await closingFile()).status, 404);
+  await setClosing("2099-01-10");
+  const closing = await closingFile();
+  assert.equal(closing.status, 200);
+  assert.match(closing.headers.get("content-type") ?? "", /^text\/calendar/);
+  assert.match(await closing.text(), /DTSTART;VALUE=DATE:20990110/);
+  await setClosing("");
+  const shareImage = await fetch(
+    origin + "/oportunidades/desarrollo/opengraph-image",
+  );
+  assert.equal(shareImage.status, 200);
+  assert.equal(shareImage.headers.get("content-type"), "image/png");
+  assert((await shareImage.arrayBuffer()).byteLength > 5000);
+  for (const file of ["cierre.ics", "opengraph-image"])
+    assert.equal(
+      (await fetch(`${origin}/oportunidades/no-existe/${file}`)).status,
+      404,
+    );
+  check("an opportunity has a calendar file, when it closes, and a share image");
   check(
     "a proposal with a new startup creates it first and publishing the opportunity approves it",
   );

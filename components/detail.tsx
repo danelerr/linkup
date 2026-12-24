@@ -7,13 +7,19 @@ import { cx } from "@/lib/cx";
 export function BackLink({
   href,
   children,
+  className = "text-muted",
 }: {
   href: string;
   children: ReactNode;
+  /** Text color, darker on a color field. */
+  className?: string;
 }) {
   return (
     <Link
-      className="group inline-flex min-h-11 items-center gap-2 text-sm font-medium text-muted transition-colors hover:text-action"
+      className={cx(
+        "group inline-flex min-h-11 items-center gap-2 text-[15px] font-bold transition-colors hover:text-ink",
+        className,
+      )}
       href={href}
     >
       <ArrowLeft
@@ -22,23 +28,6 @@ export function BackLink({
       />
       {children}
     </Link>
-  );
-}
-
-export function DetailSection({
-  title,
-  children,
-  className,
-}: {
-  title: ReactNode;
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <section className={className}>
-      <h2 className="text-2xl font-bold tracking-[-0.02em]">{title}</h2>
-      <div className="mt-3 text-base leading-7 text-body">{children}</div>
-    </section>
   );
 }
 
@@ -91,12 +80,12 @@ export function FactList({
     <dl className={cx("grid gap-x-4 gap-y-4", className)}>
       {facts.map((fact) => (
         <div className="min-w-0" key={fact.label}>
-          <dt className="text-[13px] font-medium text-muted">
+          <dt className="text-sm font-medium text-muted">
             {fact.label}
           </dt>
           <dd
             className={cx(
-              "mt-1 text-[15px] leading-snug font-semibold text-ink",
+              "mt-1 text-base leading-snug font-bold text-ink",
               fact.tone === "warning" && "text-warning",
             )}
           >
@@ -130,7 +119,7 @@ export function SourceStamp({
   className?: string;
 }) {
   return (
-    <div className={cx("flex items-start gap-2.5 text-[13px]", className)}>
+    <div className={cx("flex items-start gap-2.5 text-sm", className)}>
       <CheckCircle2
         className="mt-0.5 size-4 shrink-0 text-success"
         aria-hidden="true"

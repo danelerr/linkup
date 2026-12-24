@@ -25,6 +25,11 @@ export function progressSteps(mode: string) {
     : ["enviada", "contactada", "entrevista", "oferta", "seleccionada"];
 }
 
+/** Whether the status is a step of the path, and not a way out of it. */
+export function isStage({ status, mode }: { status: string; mode: string }) {
+  return progressSteps(mode).includes(status);
+}
+
 export const memberRoleLabels: Record<string, string> = {
   owner: "Responsable",
   recruiter: "Selección de personas",

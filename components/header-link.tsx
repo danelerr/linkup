@@ -24,7 +24,7 @@ export function HeaderLink({
       className={cx(
         "rounded-full px-3 py-2 transition-colors",
         // The pen underline marks where you are (docs/marca.md).
-        active ? "scribbled text-ink" : "text-muted hover:text-action",
+        active ? "scribbled text-ink" : "text-body hover:text-ink",
         className,
       )}
     >

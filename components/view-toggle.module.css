@@ -1,0 +1,31 @@
+/* Tarjetas o calendario (D-039): una píldora con lo elegido en amarillo. */
+.views {
+  display: flex;
+  width: fit-content;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--color-white);
+  box-shadow: 0 2px 0 rgb(15 49 81 / 0.12);
+}
+
+.view {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-body);
+  transition: background-color 0.15s;
+}
+
+.view:hover {
+  color: var(--color-navy);
+}
+
+.view[aria-current] {
+  background: var(--color-sun);
+  color: var(--color-navy);
+}

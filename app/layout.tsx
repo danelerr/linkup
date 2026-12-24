@@ -91,7 +91,7 @@ export async function generateMetadata(): Promise<Metadata> {
           url: `${origin}/og.png`,
           width: 1200,
           height: 630,
-          alt: "LinkUp",
+          alt: "LinkUp: oportunidades para jóvenes en Bolivia",
         },
       ],
     },

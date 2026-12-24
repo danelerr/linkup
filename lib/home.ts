@@ -3,7 +3,12 @@ import { getDb } from "@/db";
 import { ensureCatalog } from "@/lib/catalog";
 import { normalizeText, type Opportunity } from "@/lib/catalog-types";
 import { todayIso } from "@/lib/dates";
-import { sentenceCities, type Sentence, type SentenceItem } from "@/lib/sentence";
+import {
+  sentenceCities,
+  type HomeView,
+  type Sentence,
+  type SentenceItem,
+} from "@/lib/sentence";
 
 export type WallOrganization = {
   slug: string;
@@ -28,10 +33,14 @@ export type HomeData = {
 
 const WALL_SIZE = 12;
 const PAGE_SIZE = 24;
+// The calendar shows every closing date at once, so it does not page. The
+// limit only protects the page from a catalog far larger than today's.
+const CALENDAR_SIZE = 300;
 
 export async function getHomeData(
   sentence: Sentence,
   requestedPage: number,
+  view: HomeView = "tarjetas",
 ): Promise<HomeData> {
   await ensureCatalog();
   const db = getDb();
@@ -77,13 +86,14 @@ export async function getHomeData(
     ),
   ]);
   const { total, nearest } = count.rows[0];
-  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const pageSize = view === "calendario" ? CALENDAR_SIZE : PAGE_SIZE;
+  const pages = Math.max(1, Math.ceil(total / pageSize));
   const page = Math.max(1, Math.min(pages, requestedPage));
   const opportunities = total
     ? (await db.execute<{ data: Opportunity; organization: string }>(sql`
       SELECT p.data, o.name AS organization ${source}
       ORDER BY p.closes_at ASC NULLS LAST, p.published_at DESC, p.slug
-      LIMIT ${PAGE_SIZE} OFFSET ${(page - 1) * PAGE_SIZE}`)).rows
+      LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}`)).rows
     : [];
   return {
     items: opportunities.map(({ data, organization }) => ({
@@ -95,6 +105,8 @@ export async function getHomeData(
       closesAt: data.closesAt || undefined,
       ageMin: data.ageMin || undefined,
       ageMax: data.ageMax || undefined,
+      summary: data.summary,
+      compensation: data.compensation,
       compensationType: data.compensationType,
       isDemo: data.isDemo,
       organization,

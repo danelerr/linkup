@@ -69,6 +69,66 @@ export function closingLabel(
   };
 }
 
+/** The pieces of a date as a calendar shows them: 10, "enero", "domingo". */
+export function dateParts(date: string) {
+  const parsed = new Date(`${date.slice(0, 10)}T12:00:00Z`);
+  const part = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat("es", { ...options, timeZone: "UTC" }).format(parsed);
+  return {
+    day: parsed.getUTCDate(),
+    month: part({ month: "long" }),
+    weekday: part({ weekday: "long" }),
+    year: parsed.getUTCFullYear(),
+  };
+}
+
+/** "domingo 10 de enero de 2027" */
+export function formatLongDate(date: string) {
+  const { day, month, weekday, year } = dateParts(date);
+  return `${weekday} ${day} de ${month} de ${year}`;
+}
+
+/** How long is left to apply: "Cierra hoy", "Queda 1 día", "Quedan 18 días". */
+export function timeLeftText(closesAt: string, today = todayIso()) {
+  const days = daysBetween(today, closesAt);
+  if (days < 0) return "Ya cerró";
+  if (days === 0) return "Cierra hoy";
+  return days === 1 ? "Queda 1 día" : `Quedan ${days} días`;
+}
+
+export type CalendarMonth = {
+  /** "2027-01" */
+  key: string;
+  name: string;
+  year: number;
+  /** Weeks from Monday to Sunday; null outside the month. */
+  weeks: (string | null)[][];
+};
+
+/** A month laid out in weeks, for `month` as "2027-01" or any date in it. */
+export function calendarMonth(month: string): CalendarMonth {
+  const [year, number] = month.split("-").map(Number);
+  const key = month.slice(0, 7);
+  const length = new Date(Date.UTC(year, number, 0)).getUTCDate();
+  const lead = (new Date(Date.UTC(year, number - 1, 1)).getUTCDay() + 6) % 7;
+  const cells: (string | null)[] = [
+    ...Array<null>(lead).fill(null),
+    ...Array.from(
+      { length },
+      (_, index) => `${key}-${String(index + 1).padStart(2, "0")}`,
+    ),
+  ];
+  while (cells.length % 7) cells.push(null);
+  return {
+    key,
+    name: dateParts(`${key}-01`).month,
+    year,
+    weeks: Array.from({ length: cells.length / 7 }, (_, week) =>
+      cells.slice(week * 7, week * 7 + 7),
+    ),
+  };
+}
+
 /** "hoy", "ayer", "hace 3 días", "hace 2 semanas" or "el 4 ago 2026". */
 export function relativePast(date: string, today = todayIso()) {
   const days = daysBetween(date, today);

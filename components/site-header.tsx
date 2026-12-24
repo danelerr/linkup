@@ -15,9 +15,10 @@ function initials(value: string) {
 }
 
 export async function SiteHeader({
-  tone = "canvas",
+  field,
 }: {
-  tone?: "canvas" | "mint";
+  /** CSS color of the field the page opens on; without it, the canvas. */
+  field?: string;
 }) {
   const user = await getCurrentUser();
 
@@ -25,10 +26,9 @@ export async function SiteHeader({
     <header
       className={cx(
         "sticky top-0 z-30",
-        tone === "mint"
-          ? "bg-mint"
-          : "border-b border-line/80 bg-canvas/90 backdrop-blur-md",
+        !field && "border-b border-line/80 bg-canvas/90 backdrop-blur-md",
       )}
+      style={field ? { backgroundColor: field } : undefined}
     >
       <div
         className={cx(

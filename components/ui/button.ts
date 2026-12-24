@@ -14,6 +14,7 @@ const variants = {
 };
 
 const sizes = {
+  lg: "min-h-14 px-6 text-[17px]",
   md: "min-h-11 px-5 text-[15px]",
   sm: "min-h-9 px-4 text-sm",
   icon: "size-11 shrink-0",
@@ -44,3 +45,7 @@ export function buttonClass({
 /** Inline text action: blue, underlined on hover and focus. */
 export const textLinkClass =
   "font-medium text-action underline-offset-4 hover:underline focus-visible:underline disabled:text-muted disabled:no-underline";
+
+/** A text link on a color field, where the action color is too pale to read. */
+export const fieldLinkClass =
+  "font-bold text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink focus-visible:decoration-ink";

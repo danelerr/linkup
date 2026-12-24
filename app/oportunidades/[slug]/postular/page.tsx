@@ -45,7 +45,7 @@ export default async function ApplyPage({
   );
 
   return (
-    <SiteShell>
+    <SiteShell closing={null}>
       <div className="mx-auto max-w-[720px] pt-4 pb-24 sm:pt-8">
         <BackLink href={`/oportunidades/${opportunity.slug}`}>
           Volver a la oportunidad

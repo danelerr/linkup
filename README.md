@@ -11,7 +11,7 @@ Hecho con Next.js, React, TypeScript, Tailwind CSS, Better Auth y PostgreSQL (Ne
 - [Producto](docs/producto.md): qué es, para quién, alcance del MVP, métrica norte, negocio y piloto.
 - [Marca e interfaz](docs/marca.md): logotipo, paleta, tipografía, layout, voz y contraste.
 - [Confianza y privacidad](docs/confianza-y-privacidad.md): qué significa cada etiqueta, qué protege la alfa y qué falta antes del piloto.
-- [Decisiones y asuntos abiertos](docs/decisiones.md): registro D-001 a D-036 y O-001 a O-016. Prevalece si otro documento lo contradice.
+- [Decisiones y asuntos abiertos](docs/decisiones.md): registro D-001 a D-040 y O-001 a O-016. Prevalece si otro documento lo contradice.
 - [Infraestructura y costos](docs/infraestructura-y-costos.md): opciones de alojamiento, base de datos y correo.
 - [Base de datos](docs/base-de-datos.md): cómo entrar, tablas, roles y valores válidos, consultas frecuentes y scripts.
 
@@ -73,9 +73,10 @@ La lista de propuestas admite hasta 100 filas / 1 MB. Columnas: `kind` (startup 
 
 ### Alcance que funciona y límites
 
-- La portada filtra las oportunidades en la base por tipo, edad y ciudad antes de paginar. La fecha de cierre se interpreta según el calendario de Bolivia.
-- Directorio único con búsqueda en títulos, descripciones, requisitos y responsabilidades; filtros en URL y paginación SQL de 12 startups. Se envía al navegador solo la página actual y hasta 3 oportunidades por startup.
-- Las oportunidades similares requieren la misma área y nivel de experiencia, y priorizan tipo y modalidad coincidentes. No se recomiendan roles de otra área solo por ser empleos; si no hay afinidad suficiente, no se muestra esa sección.
+- La portada filtra las oportunidades en la base por tipo, edad y ciudad antes de paginar. La fecha de cierre se interpreta según el calendario de Bolivia. `?vista=calendario` muestra los mismos resultados en un calendario, hasta 300.
+- Cada oportunidad con fecha tiene su archivo de calendario en `/oportunidades/<slug>/cierre.ics` y una imagen para compartir. La imagen pide las tipografías a Google Fonts una vez por instancia del servidor; si no responde, usa la que trae Next.js. Los requisitos marcados quedan en el navegador (`localStorage`) y no se envían.
+- Directorio único con búsqueda en títulos, descripciones, requisitos y responsabilidades; filtros en URL y paginación SQL de 12 startups. Se envía al navegador solo la página actual y hasta 3 oportunidades por startup, primero las que cierran antes.
+- Las oportunidades similares requieren la misma área y nivel de experiencia, y priorizan tipo y modalidad coincidentes. No se recomiendan roles de otra área solo por ser empleos; si no hay afinidad suficiente, la ficha muestra otras del mismo tipo, y el título lo dice ("Más en becas").
 - Guardados, perfil, postulaciones nativas con consentimiento y copia del perfil, seguimiento externo, roles de organización, revisión de candidatos, exportación y eliminación de cuenta/sesiones.
 - Alertas con todos los filtros, máximo 20 por cuenta, sin duplicados. Las coincidencias nuevas se generan al entrar en Alertas según la frecuencia. `npm run alerts` permite ejecutarlo en un programador local, en lotes de hasta 200 búsquedas vencidas por ejecución. No se ha programado ni conectado ningún servicio.
 - **Correo con Resend** (D-027, D-029): con `RESEND_API_KEY` en `.env.local`, se ingresa escribiendo el correo y un código de 6 dígitos que llega por correo. La primera vez, ese código crea la cuenta y LinkUp pide el nombre; no se crean cuentas con contraseña. La contraseña es opcional: se crea en Para ti → Perfil con otro código y desde entonces sirve como atajo. Restablecer la contraseña con un código cierra todas las sesiones abiertas. Sin la clave no se envía nada y solo hay contraseña.

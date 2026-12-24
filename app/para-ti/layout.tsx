@@ -11,7 +11,12 @@ export default async function ForYouLayout({
 }) {
   // Without a session, /para-ti explains what is here and the other
   // sections send to sign-in, so there is no section navigation to show.
-  if (!(await getCurrentUser())) return <SiteShell>{children}</SiteShell>;
+  if (!(await getCurrentUser()))
+    return (
+      <SiteShell field="var(--color-mint)" closing="tip" bleed>
+        {children}
+      </SiteShell>
+    );
   return (
     <WorkspaceShell nav={<AccountNav />}>
       {children}

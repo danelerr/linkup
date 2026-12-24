@@ -305,7 +305,7 @@ export function AuthForm({
     return (
       <>
         <Heading title="¿Cómo te llamas?">
-          Es el nombre que verán las startups cuando postules a sus vacantes.
+          Es el nombre que verán las organizaciones cuando postules.
         </Heading>
         <form ref={form} className="mt-8 grid gap-4" onSubmit={saveName}>
           <Field label="Nombre y apellido">

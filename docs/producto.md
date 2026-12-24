@@ -13,7 +13,7 @@ Son dos partes que deben funcionar juntas:
 
 La agenda trae visitas y hábito. Lo que diferencia a LinkUp es la trayectoria; sin ella es un agregador de enlaces más.
 
-Navegación, una sección por propósito: **Oportunidades** (`/`, la búsqueda escrita como frase y tarjetas ordenadas por fecha de cierre, D-033), **Organizaciones** (`/organizaciones`, quién publica), **Acerca de LinkUp** (`/acerca`) y **Para ti** (la trayectoria). No hay landing: la portada explica qué es LinkUp en la respuesta de la búsqueda y en "Cómo funciona".
+Navegación, una sección por propósito: **Oportunidades** (`/`, la búsqueda escrita como frase y los resultados en tarjetas ordenadas por fecha de cierre o en un calendario, D-033 y D-039), **Organizaciones** (`/organizaciones`, quién publica), **Acerca de LinkUp** (`/acerca`) y **Para ti** (la trayectoria). No hay landing: la portada explica qué es LinkUp en la respuesta de la búsqueda y en "Cómo funciona".
 
 ## Para quién
 
@@ -21,7 +21,7 @@ Navegación, una sección por propósito: **Oportunidades** (`/`, la búsqueda e
 - **Organizaciones:** fundaciones, universidades, empresas, startups, colectivos e instituciones con algo para jóvenes. Las startups siguen siendo un segmento clave para primeras experiencias: equipos sin área de recruiting que pueden definir un rol, pasantía o proyecto con responsable y condiciones, y que se comprometen a responder.
 - **Aliados:** universidades, aceleradoras, comunidades y programas que quieren llevar a sus participantes a oportunidades y conocer el resultado.
 
-La operación empieza en Bolivia, con oportunidades locales y remotas abiertas a Latinoamérica. La marca y la interfaz no llevan etiqueta geográfica.
+La operación empieza en Bolivia, con oportunidades locales y remotas abiertas a Latinoamérica. La interfaz dice para quién es: "jóvenes en Bolivia" (D-040). El nombre y el logo no llevan país.
 
 ## Qué se publica
 

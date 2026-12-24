@@ -216,7 +216,14 @@ export async function opportunitiesForOrganization(
         ne(catalogOpportunities.status, "draft"),
       ),
     )
-    .orderBy(desc(catalogOpportunities.publishedAt), catalogOpportunities.slug);
+    .orderBy(
+      // What people can still send goes by closing date, like the home page.
+      ...(includeClosed
+        ? []
+        : [sql`${catalogOpportunities.closesAt} ASC NULLS LAST`]),
+      desc(catalogOpportunities.publishedAt),
+      catalogOpportunities.slug,
+    );
   return rows
     .map((row) => row.data)
     .filter((item) => includeClosed || isOpportunityOpen(item));
@@ -278,6 +285,24 @@ export async function similarOpportunities(
     ORDER BY (p.type = ${opportunity.type}) DESC,
       (p.modality = ${opportunity.modality}) DESC,
       p.published_at DESC, p.slug
+    LIMIT ${limit}`);
+  return rows;
+}
+
+/** Other open calls of the same type, the ones that close first on top. */
+export async function openOfSameType(opportunity: Opportunity, limit = 3) {
+  await ensureCatalog();
+  const { rows } = await getDb().execute<{
+    opportunity: Opportunity;
+    organization: Organization;
+  }>(sql`
+    SELECT p.data AS opportunity, o.data AS organization
+    FROM catalog_opportunities p
+    JOIN catalog_organizations o ON o.slug = p.organization_slug
+    WHERE p.status = 'published' AND o.status = 'published'
+      AND (p.closes_at IS NULL OR p.closes_at >= ${todayIso()})
+      AND p.type = ${opportunity.type} AND p.slug <> ${opportunity.slug}
+    ORDER BY p.closes_at ASC NULLS LAST, p.published_at DESC, p.slug
     LIMIT ${limit}`);
   return rows;
 }

@@ -1,0 +1,314 @@
+/*
+ * Calendario de cierres (D-039): hojas de un calendario de pared con argollas,
+ * un sticker pegado en cada día que cierra algo, los días que ya pasaron
+ * tachados y hoy marcado a lapicero.
+ */
+.board {
+  container: calendar / inline-size;
+}
+
+.months {
+  display: grid;
+  gap: 48px 32px;
+}
+
+.month {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+  min-width: 0;
+}
+
+.sheet {
+  position: relative;
+  padding: 34px 14px 14px;
+  border-radius: 6px;
+  background: var(--color-white);
+  box-shadow:
+    0 3px 0 -1px var(--color-white),
+    0 4px 0 -1px rgb(15 49 81 / 0.16),
+    0 7px 0 -2px var(--color-white),
+    0 8px 0 -2px rgb(15 49 81 / 0.16),
+    0 24px 28px -20px rgb(15 49 81 / 0.45);
+}
+
+/* El espiral de alambre que sostiene las hojas. */
+.rings {
+  position: absolute;
+  inset: -9px 18px auto;
+  height: 26px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='26'%3E%3Ccircle cx='15' cy='20' r='4.5' fill='%23e9eef2'/%3E%3Cpath d='M12.5 21V8a3.5 3.5 0 0 1 7 0v13' fill='none' stroke='%230f3151' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E")
+    round 0 0 / 30px 26px;
+}
+
+.name {
+  margin: 0 0 10px 6px;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.name::first-letter {
+  text-transform: uppercase;
+}
+
+.name span {
+  font-weight: 400;
+  color: var(--color-muted);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.weekday {
+  padding: 4px 0 6px 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-muted);
+}
+
+.day {
+  position: relative;
+  aspect-ratio: 1 / 1.02;
+  border-top: 1.5px solid var(--color-surface);
+}
+
+.number {
+  position: absolute;
+  top: 5px;
+  left: 6px;
+  font: 600 15px/1 var(--font-bricolage), sans-serif;
+  color: var(--color-body);
+}
+
+.due .number {
+  font-weight: 800;
+  color: var(--color-navy);
+}
+
+/* Tachado a lapicero. */
+.past::after {
+  content: "";
+  position: absolute;
+  inset: 12% 14%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M6 33C15 23 25 14 35 6' fill='none' stroke='%239fb3c4' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+.circle {
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  width: 38px;
+  height: 32px;
+  overflow: visible;
+  stroke: var(--color-hot);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+}
+
+.stickers {
+  position: absolute;
+  inset: 26% 0 0 12%;
+  display: grid;
+  place-items: center;
+}
+
+/* Varios en el mismo día se pegan uno encima del otro, corridos. */
+.sticker {
+  grid-area: 1 / 1;
+  display: block;
+  width: calc(88% - (var(--n) - 1) * 14%);
+  rotate: -7deg;
+  filter: drop-shadow(0 2px 0 rgb(15 49 81 / 0.18))
+    drop-shadow(0 6px 7px rgb(15 49 81 / 0.16));
+  transition:
+    rotate 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.5),
+    scale 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.5);
+}
+
+.sticker:nth-child(1):not(:only-child) {
+  translate: -20% 8%;
+}
+
+.sticker:nth-child(2) {
+  translate: 20% -6%;
+  rotate: 8deg;
+}
+
+.sticker:nth-child(3) {
+  translate: 0 26%;
+  rotate: -2deg;
+}
+
+.sticker svg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  height: auto;
+}
+
+/* El nombre, al pasar el mouse. */
+.sticker::after {
+  content: attr(data-label);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  z-index: 5;
+  width: max-content;
+  max-width: 220px;
+  translate: -50% 0;
+  scale: 0;
+  transform-origin: 50% 100%;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--color-navy);
+  color: var(--color-white);
+  font: 700 14px/1.25 var(--font-lato), sans-serif;
+  text-align: center;
+  pointer-events: none;
+  transition: scale 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+}
+
+@media (hover: hover) {
+  .sticker:hover {
+    z-index: 6;
+    rotate: 0deg;
+    scale: 1.12;
+  }
+
+  .sticker:hover::after {
+    scale: 0.9;
+  }
+}
+
+.list {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.entry {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 62px;
+  padding: 9px 16px 9px 9px;
+  border-radius: 6px;
+  background: var(--tint);
+  color: var(--color-navy);
+  transition: translate 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+}
+
+.entry:hover {
+  translate: 5px 0;
+}
+
+.entryDay {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  padding: 6px 0 5px;
+  border-radius: 5px;
+  background: var(--color-white);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-body);
+}
+
+.entryDay b {
+  font: 800 23px/1 var(--font-bricolage), sans-serif;
+  letter-spacing: -0.03em;
+  color: var(--color-navy);
+}
+
+.entryText {
+  min-width: 0;
+}
+
+.entryTitle {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: pretty;
+}
+
+.entryWho {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--color-body);
+}
+
+.kind {
+  font-weight: 900;
+  color: var(--ink);
+}
+
+/* En el teléfono el día es más alto: el sticker va debajo del número. */
+@container calendar (max-width: 520px) {
+  .day {
+    aspect-ratio: 1 / 1.28;
+  }
+
+  .stickers {
+    inset: 32% 0 0;
+  }
+
+  .sticker {
+    width: calc(94% - (var(--n) - 1) * 13%);
+  }
+}
+
+/* Con lugar: el mes más próximo en grande, con su lista al lado, y los
+   demás de a dos. */
+@container calendar (min-width: 700px) {
+  .months {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .month:first-child {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .month:first-child .sheet {
+    padding: 44px 24px 22px;
+  }
+
+  .month:first-child .name {
+    font-size: 48px;
+  }
+
+  .month:first-child .day {
+    aspect-ratio: 1 / 0.88;
+  }
+
+  .month:first-child .number {
+    font-size: 18px;
+  }
+
+  .month:first-child .sticker {
+    width: calc(82% - (var(--n) - 1) * 12%);
+  }
+
+  .month:first-child .list {
+    gap: 10px;
+  }
+
+  /* El último, si queda solo en su fila, usa todo el ancho igual que el
+     primero: la hoja a un lado y su lista al otro. */
+  .month:last-child:nth-child(even) {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 32px;
+  }
+}

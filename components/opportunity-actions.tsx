@@ -38,7 +38,7 @@ export function OpportunityActions({
   from: string;
 }) {
   const [visitedOfficialSite, setVisitedOfficialSite] = useState(false);
-  const primary = "max-lg:flex-1 lg:w-full";
+  const primary = "max-lg:flex-1 lg:min-h-14 lg:w-full lg:text-[17px]";
   return (
     <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-paper/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:static lg:z-auto lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
       <div className="mx-auto flex max-w-xl items-stretch gap-2 lg:grid lg:max-w-none lg:gap-2.5">

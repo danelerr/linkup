@@ -1,111 +1,100 @@
 import Link from "next/link";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
+import { Sticker } from "@/components/stickers";
+import { Torn } from "@/components/torn";
 import { containerClass } from "@/components/ui/layout";
+import { statusInfo } from "@/lib/application-status";
 import { cx } from "@/lib/cx";
+import styles from "./how-it-works.module.css";
 
-// D-035: LinkUp is the door to what is open for young people, and the place
-// where what they achieve keeps counting for the next step.
-const steps = [
-  {
-    title: "Encuentra",
-    text: "Escribe tu edad, tu ciudad y lo que buscas. Te mostramos lo que está abierto, primero lo que cierra antes.",
-  },
-  {
-    title: "Postula",
-    text: "En el sitio oficial o dentro de LinkUp. Guarda lo que te interesa y crea alertas para no perderte nada.",
-  },
-  {
-    title: "Sigue tu camino",
-    text: "Registra cómo avanza cada postulación en Para ti, hasta el resultado. Así sabes qué te funcionó para el siguiente paso.",
-  },
-];
-
-// The holes of a ring binder, showing the navy desk through the page.
-const holes: CSSProperties = {
-  backgroundImage:
-    "radial-gradient(circle, var(--color-navy) 0 6px, transparent 6.5px)",
-  backgroundSize: "14px 34px",
-};
+// What "Sigue tu camino" keeps, with the words the app uses for it.
+const path = ["enviada", "entrevista", "seleccionada"];
 
 /**
- * The three steps of LinkUp, written on a notebook page lying on a navy
- * desk (docs/marca.md), not as three boxes.
+ * D-035: LinkUp is the door to what is open for young people, and the place
+ * where what they achieve keeps counting. The three steps go up the line of
+ * the logo, which ends in its arrow (docs/marca.md).
  */
 export function HowItWorks({
   title = "Cómo funciona",
   action,
+  edge = "var(--color-canvas)",
   className,
 }: {
   title?: string;
   action?: ReactNode;
+  /** CSS color of the section above, torn over this one. */
+  edge?: string;
   className?: string;
 }) {
   return (
     <section
-      className={cx("bg-navy py-16 text-white sm:py-24", className)}
+      className={cx("grain", styles.section, className)}
       aria-labelledby="como-funciona"
     >
-      <div
-        className={cx(
-          containerClass,
-          "grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,580px)] lg:gap-20",
-        )}
-      >
-        <div>
-          <h2
-            id="como-funciona"
-            className="text-[2.25rem] leading-[1.05] font-bold tracking-[-0.025em] sm:text-[3.25rem]"
-          >
-            {title}
-          </h2>
-          <p className="mt-5 max-w-[30ch] text-lg leading-8 text-white/80 sm:text-xl">
-            Desde que encuentras una oportunidad hasta que sabes cómo te fue.
-          </p>
-          {action && <div className="mt-8">{action}</div>}
-        </div>
-        <div
-          className="taped grid-paper relative rounded-panel bg-paper py-9 pr-6 pl-[62px] text-ink shadow-[0_22px_30px_-18px_rgb(0_0_0/0.55)] sm:rotate-[1.2deg] sm:pr-9 sm:pl-[78px]"
-          style={{ "--tape-x": "68%", "--tape-r": "3deg" } as CSSProperties}
-        >
-          <span
-            className="absolute inset-y-7 left-[16px] w-[14px] sm:left-[22px]"
-            style={holes}
-            aria-hidden="true"
-          />
-          {/* The red margin line of a school notebook. */}
-          <span
-            className="absolute inset-y-0 left-[44px] w-0.5 bg-hot/35 sm:left-[56px]"
-            aria-hidden="true"
-          />
-          <ol className="grid gap-7">
-            {steps.map((step, index) => (
-              <li key={step.title} className="grid grid-cols-[48px_1fr] gap-x-4">
-                <span
-                  className="hand relative grid size-12 place-items-center text-[26px]"
-                  aria-hidden="true"
-                >
-                  <svg
-                    viewBox="0 0 48 48"
-                    className="absolute inset-0 text-teal"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.6"
-                    strokeLinecap="round"
-                    style={{ rotate: `${index * 70}deg` }}
-                  >
-                    <path d="M25 5C14 4 5 12 5 24c0 12 9 20 20 19 11-1 19-9 18-21C42 11 33 3 21 6" />
-                  </svg>
-                  {index + 1}
-                </span>
-                <div>
-                  <h3 className="hand text-[27px] leading-tight">{step.title}</h3>
-                  <p className="mt-1.5 text-base leading-7 text-body">
-                    {step.text}
-                  </p>
-                </div>
-              </li>
-            ))}
+      <Torn color={edge} shift={-210} />
+      <div className={containerClass}>
+        <div className={styles.stairs}>
+          <svg className={styles.line} viewBox="0 0 1120 600" aria-hidden="true">
+            <path
+              className={styles.stroke}
+              pathLength={1}
+              d="M-700 440H275a60 60 0 0 0 60-60 60 60 0 0 1 60-60H650a60 60 0 0 0 60-60 60 60 0 0 1 60-60H1002a60 60 0 0 0 60-60V72"
+            />
+            <path className={styles.tip} d="M1062 0l46 76h-92z" />
+          </svg>
+          <header className={styles.intro}>
+            <h2 id="como-funciona" className={styles.title}>
+              {title}
+            </h2>
+            <p className={styles.lead}>
+              Desde que encuentras una oportunidad hasta que sabes cómo te fue.
+            </p>
+          </header>
+          <ol className={styles.steps}>
+            <li className={styles.step}>
+              <div className={styles.object} aria-hidden="true">
+                <Sticker kind="volun" className={styles.sticker} />
+                <Sticker kind="inter" className={styles.sticker} />
+                <Sticker kind="beca" className={styles.sticker} />
+              </div>
+              <h3>Encuentra</h3>
+              <p>
+                Escribe tu edad, tu ciudad y lo que buscas. Te mostramos lo que
+                está abierto, primero lo que cierra antes.
+              </p>
+            </li>
+            <li className={styles.step}>
+              <div className={styles.object} aria-hidden="true">
+                <Sticker kind="sent" className={styles.sticker} />
+              </div>
+              <h3>Postula</h3>
+              <p>
+                En el sitio oficial o dentro de LinkUp. Guarda lo que te
+                interesa y pon la fecha en tu calendario.
+              </p>
+            </li>
+            <li className={styles.step}>
+              <div className={styles.object} aria-hidden="true">
+                <ul className={styles.note}>
+                  {path.map((status) => (
+                    <li key={status}>
+                      <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M4 13c3 2 4 4 5 6 3-6 6-11 11-15" />
+                      </svg>
+                      {statusInfo(status).label}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <h3>Sigue tu camino</h3>
+              <p>
+                Anota en Para ti cómo avanza cada postulación, hasta el
+                resultado. Así sabes qué te funcionó para la siguiente.
+              </p>
+            </li>
           </ol>
+          {action && <div className={styles.action}>{action}</div>}
         </div>
       </div>
     </section>
@@ -123,7 +112,7 @@ export function HowItWorksLink({
   return (
     <Link
       href={href}
-      className="inline-flex min-h-12 items-center rounded-full bg-sun px-6 font-bold text-ink transition-transform hover:-rotate-2 motion-reduce:hover:rotate-0"
+      className="inline-flex min-h-13 items-center rounded-full bg-sun px-7 text-[17px] font-black text-ink transition-transform hover:-rotate-2 motion-reduce:hover:rotate-0"
     >
       {children}
     </Link>

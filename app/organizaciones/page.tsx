@@ -20,7 +20,7 @@ export default async function OrganizationsPage({
   const data = await getDirectory(filters);
 
   return (
-    <SiteShell tone="mint" bleed>
+    <SiteShell field="var(--color-sun)" bleed>
       <ExploreApp filters={filters} data={data} />
     </SiteShell>
   );

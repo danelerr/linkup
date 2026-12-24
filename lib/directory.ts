@@ -130,7 +130,7 @@ export async function getDirectory(
       ORDER BY ${condition.hasOpenings} DESC, ${order}
       LIMIT ${PAGE_SIZE} OFFSET ${(page - 1) * PAGE_SIZE}`)
   ).rows.map((row) => row.data);
-  // Up to three matching openings per startup on this page, and how many
+  // The three matching openings that close first per startup, and how many
   // there are in total, in one query.
   const slugs = organizations.map((organization) => organization.slug);
   const matches = slugs.length
@@ -142,7 +142,7 @@ export async function getDirectory(
         }>(sql`
           SELECT slug, data, count FROM (
             SELECT p.organization_slug AS slug, p.data,
-              row_number() OVER (PARTITION BY p.organization_slug ORDER BY p.published_at DESC, p.slug) AS position,
+              row_number() OVER (PARTITION BY p.organization_slug ORDER BY p.closes_at ASC NULLS LAST, p.published_at DESC, p.slug) AS position,
               count(*) OVER (PARTITION BY p.organization_slug)::int AS count
             FROM catalog_opportunities p
             JOIN catalog_organizations o ON o.slug = p.organization_slug

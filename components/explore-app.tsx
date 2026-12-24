@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { StateIcon } from "@/components/state-icon";
 import { Sticker } from "@/components/stickers";
+import { Torn } from "@/components/torn";
 import { buttonClass, textLinkClass } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { containerClass } from "@/components/ui/layout";
@@ -117,12 +118,12 @@ export function ExploreApp({
 
   return (
     <section aria-labelledby="explore-title">
-      <div className="bg-mint pb-10 sm:pb-14">
+      <div className="grain bg-sun pb-12 sm:pb-16">
         <div className={cx(containerClass, "pt-9 sm:pt-16")}>
           <header className="max-w-3xl">
             <h1
               id="explore-title"
-              className="text-[2.125rem] leading-[1.04] font-bold tracking-[-0.03em] text-balance sm:text-5xl lg:text-[3.5rem]"
+              className="text-[2.5rem] leading-[1] font-bold tracking-[-0.035em] text-balance sm:text-6xl lg:text-[4.25rem]"
             >
               Organizaciones que publican en LinkUp
             </h1>
@@ -137,7 +138,7 @@ export function ExploreApp({
               navigate({ q: search.value }, true);
             }}
           >
-            <div className="relative flex h-14 items-center gap-3 overflow-hidden rounded-full bg-paper px-5 text-muted shadow-[0_3px_0_rgb(15_49_81/0.12)] transition focus-within:ring-4 focus-within:ring-action/25 sm:h-16 sm:gap-3.5 sm:px-6">
+            <div className="relative flex h-14 items-center gap-3 overflow-hidden rounded-full bg-paper px-5 text-muted shadow-[0_3px_0_rgb(15_49_81/0.12)] transition focus-within:ring-4 focus-within:ring-navy/40 sm:h-16 sm:gap-3.5 sm:px-6">
               <Search
                 className="size-5 shrink-0"
                 strokeWidth={1.8}
@@ -160,7 +161,7 @@ export function ExploreApp({
                     300,
                   );
                 }}
-                placeholder="Busca una organización, área o rol"
+                placeholder="Busca una organización o un tema"
                 autoComplete="off"
                 enterKeyHint="search"
                 maxLength={120}
@@ -198,7 +199,7 @@ export function ExploreApp({
               {(
                 [
                   ["", "Todas"],
-                  ["1", "Con vacantes"],
+                  ["1", "Con algo abierto"],
                 ] as const
               ).map(([value, label]) => (
                 <button
@@ -209,10 +210,10 @@ export function ExploreApp({
                     filters.abiertas !== value && navigate({ abiertas: value })
                   }
                   className={cx(
-                    "min-h-9 rounded-full px-3.5 text-[13px] font-semibold transition-colors sm:px-4",
+                    "min-h-11 rounded-full px-4 text-[15px] font-bold transition-colors",
                     filters.abiertas === value
                       ? "bg-paper text-ink"
-                      : "text-muted hover:text-ink",
+                      : "text-body hover:text-ink",
                   )}
                 >
                   {label}
@@ -221,10 +222,10 @@ export function ExploreApp({
             </div>
             <button
               className={cx(
-                "inline-flex min-h-11 items-center gap-2 rounded-full border px-3.5 text-[13px] font-semibold transition-colors",
+                "inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[15px] font-bold transition-colors",
                 active.length
-                  ? "border-transparent bg-action/10 text-action"
-                  : "border-transparent text-body hover:bg-white/60 hover:text-ink",
+                  ? "bg-paper text-ink"
+                  : "text-ink hover:bg-white/50",
               )}
               type="button"
               aria-haspopup="dialog"
@@ -237,7 +238,7 @@ export function ExploreApp({
               <StateIcon state={open ? "close" : "filters"} />
               Filtros
               {active.length > 0 && (
-                <span className="grid size-5 place-items-center rounded-full bg-action font-meta text-xs text-white">
+                <span className="grid size-5 place-items-center rounded-full bg-navy font-meta text-xs text-white">
                   <span className="sr-only">activos: </span>
                   {active.length}
                 </span>
@@ -386,7 +387,7 @@ export function ExploreApp({
                 <button
                   key={key}
                   type="button"
-                  className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-sun pr-2 pl-3 text-[13px] font-bold text-ink transition-transform hover:-rotate-2"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-navy pr-3 pl-4 text-[15px] font-bold text-white transition-transform hover:-rotate-2"
                   onClick={() => navigate({ [key]: "" })}
                   aria-label={`Quitar filtro ${filters[key]}`}
                 >
@@ -399,7 +400,9 @@ export function ExploreApp({
         </div>
       </div>
 
-      <div className={cx(containerClass, "pt-8 pb-20")}>
+      <div className="relative">
+      <Torn color="var(--color-sun)" shift={-150} />
+      <div className={cx(containerClass, "pt-12 pb-28")}>
         <div className="flex min-h-11 items-center justify-between gap-3">
           <p
             className="font-meta text-[13px] font-semibold tracking-[0.02em] text-muted"
@@ -458,6 +461,9 @@ export function ExploreApp({
                       />
                     </li>
                   ))}
+                  {data.page === pages && idleTotal === 0 && (
+                    <AddTile after={hiringRows.length} />
+                  )}
                 </ol>
               )}
               {idleRows.length > 0 && (
@@ -471,7 +477,7 @@ export function ExploreApp({
                         hiringRows.length > 0 && "mt-14",
                       )}
                     >
-                      Sin vacantes abiertas ahora
+                      Sin nada abierto ahora
                     </h2>
                   )}
                   <ol className={gridClass}>
@@ -485,6 +491,7 @@ export function ExploreApp({
                         />
                       </li>
                     ))}
+                    {data.page === pages && <AddTile after={idleRows.length} />}
                   </ol>
                 </>
               )}
@@ -500,7 +507,7 @@ export function ExploreApp({
                 >
                   <span>
                     {idleTotal} {idleTotal === 1 ? "organización" : "organizaciones"} sin
-                    vacantes abiertas ahora
+                    nada abierto ahora
                   </span>
                   <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-action">
                     Mostrar
@@ -553,6 +560,7 @@ export function ExploreApp({
             Incluye organizaciones y oportunidades de ejemplo, que no son reales.
           </p>
         )}
+      </div>
       </div>
     </section>
   );
@@ -652,7 +660,7 @@ function StartupCard({
           >
             {openingCount
               ? `${openingCount} ${openingCount === 1 ? "abierta" : "abiertas"}`
-              : "sin vacantes ahora"}
+              : "nada abierto ahora"}
           </p>
         </div>
       </div>
@@ -680,7 +688,7 @@ function StartupCard({
                     className="size-10 shrink-0 drop-shadow-[0_2px_0_rgb(15_49_81/0.16)]"
                   />
                   <span className="min-w-0">
-                    <span className="block truncate text-[15px] font-bold text-ink">
+                    <span className="line-clamp-2 text-[15px] leading-5 font-bold text-ink">
                       {opportunity.title}
                     </span>
                     <span
@@ -708,6 +716,36 @@ function StartupCard({
         </Link>
       )}
     </article>
+  );
+}
+
+/** Fills what is left of the last row with the way to add one that is missing. */
+function AddTile({ after }: { after: number }) {
+  return (
+    <li
+      className={cx(
+        "flex",
+        after % 2 === 0 && "sm:max-lg:col-span-2",
+        after % 3 === 0 && "lg:col-span-3",
+        after % 3 === 1 && "lg:col-span-2",
+      )}
+    >
+      <Link
+        className="group flex w-full flex-col items-start justify-center rounded-panel border-2 border-dashed border-line-strong p-6 transition-colors hover:border-navy sm:p-8"
+        href="/agregar?tipo=organizacion"
+      >
+        <span className="font-display text-2xl leading-tight font-bold tracking-[-0.02em] text-ink">
+          ¿Falta una organización?
+        </span>
+        <span className="mt-1.5 text-base text-body">
+          Cuéntanos cuál. La revisamos y la publicamos.
+        </span>
+        <span className="mt-4 inline-flex items-center gap-1.5 font-bold text-action group-hover:underline">
+          Agregarla
+          <ArrowRight className="size-4" aria-hidden="true" />
+        </span>
+      </Link>
+    </li>
   );
 }
 

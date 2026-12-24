@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
+import { CalendarLeaf } from "@/components/calendar-leaf";
 import {
   BackLink,
   BulletList,
-  DetailSection,
   FactList,
   Notice,
   Paragraphs,
@@ -13,29 +14,37 @@ import {
   type Fact,
 } from "@/components/detail";
 import {
+  keepYears,
   OpportunityCard,
   OpportunityCards,
+  OpportunityFacts,
 } from "@/components/opportunity-card";
 import { OpportunityActions } from "@/components/opportunity-actions";
-import { Sticker } from "@/components/stickers";
+import { RequirementChecklist } from "@/components/requirement-checklist";
+import { ShareActions } from "@/components/share-actions";
 import { SiteShell } from "@/components/site-shell";
+import { Sticker } from "@/components/stickers";
+import { Torn } from "@/components/torn";
 import { Badge } from "@/components/ui/badge";
 import { textLinkClass } from "@/components/ui/button";
+import { containerClass } from "@/components/ui/layout";
 import { StartupLogo } from "@/components/ui/startup-logo";
 import { safeRelativeReturnPath } from "@/lib/navigation";
 import { getCurrentUser } from "@/lib/session";
 import {
   formatShortDate,
   isOpportunityOpen,
+  openOfSameType,
   opportunitiesForOrganization,
   opportunityBySlug,
   organizationForOpportunity,
   similarOpportunities,
 } from "@/lib/catalog";
-import { closingLabel, todayIso } from "@/lib/dates";
 import { cx } from "@/lib/cx";
+import { dateParts, formatLongDate, timeLeftText, todayIso } from "@/lib/dates";
 import { kindOf } from "@/lib/kinds";
-import { ageText, deadlineGroup, placeText } from "@/lib/sentence";
+import { ageText, costText, deadlineGroup } from "@/lib/sentence";
+import { siteOrigin } from "@/lib/site";
 import {
   isOpportunitySaved,
   listApplications,
@@ -43,6 +52,27 @@ import {
 } from "@/lib/user-data";
 
 export const dynamic = "force-dynamic";
+
+/** One part of the sheet: always in the same order, on every opportunity. */
+function Part({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="border-t-2 border-dashed border-line pt-8 first:border-0 first:pt-0">
+      <h2 className="text-[1.75rem] leading-tight font-bold tracking-[-0.025em]">
+        {title}
+      </h2>
+      <div className="mt-3 text-[17px] leading-7.5 text-body">{children}</div>
+    </section>
+  );
+}
+
+/** "campusfrance.org", to say where a link leads. */
+function hostOf(url: string) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+}
 
 export async function generateMetadata({
   params,
@@ -53,10 +83,15 @@ export async function generateMetadata({
   const opportunity = await opportunityBySlug(slug);
   if (!opportunity) return {};
   const organization = await organizationForOpportunity(opportunity);
+  const url = `/oportunidades/${opportunity.slug}`;
+  // The images come from opengraph-image.tsx and twitter-image.tsx.
+  const share = { title: opportunity.title, description: opportunity.summary };
   return {
     title: `${opportunity.title} en ${organization?.name ?? "una organización"}`,
     description: opportunity.summary,
-    alternates: { canonical: `/oportunidades/${opportunity.slug}` },
+    alternates: { canonical: url },
+    openGraph: { ...share, type: "article", locale: "es_419", siteName: "LinkUp", url },
+    twitter: { ...share, card: "summary_large_image" },
   };
 }
 
@@ -92,45 +127,83 @@ export default async function OpportunityDetailPage({
   const today = todayIso();
   const open =
     isOpportunityOpen(opportunity) && organization.status === "published";
-  const closing = closingLabel(opportunity.closesAt, today);
+  const { closesAt } = opportunity;
+  const closed = Boolean(closesAt && closesAt < today);
+  const soon = open && deadlineGroup(closesAt, today) === "week";
   const startupHref = `/organizaciones/${organization.slug}?from=${encodeURIComponent(from)}`;
   const siblings = (
     await opportunitiesForOrganization(organization.slug)
   ).filter((item) => item.slug !== opportunity.slug);
   const similar = await similarOpportunities(opportunity);
   const kind = kindOf(opportunity.type);
-  const place = placeText(opportunity);
-  const ages = ageText(opportunity);
-  const week = deadlineGroup(opportunity.closesAt, today) === "week";
+  // Without calls of the same area and level, others of the same kind, and
+  // the title says so. What the organization already shows is not repeated.
+  const sameType = similar.length ? [] : await openOfSameType(opportunity, 6);
+  const related = (similar.length ? similar : sameType)
+    .filter((item) => !siblings.some((other) => other.slug === item.opportunity.slug))
+    .slice(0, 3);
+  const field = `var(--color-${kind.key}-tint)`;
+  const native = opportunity.applicationMode === "native";
+  const host = hostOf(opportunity.applicationUrl);
+  const cost = costText(opportunity);
 
-  const facts: Fact[] = [
-    { label: "Compensación", value: opportunity.compensation },
+  const basics: Fact[] = [
     {
-      label: "Cierre",
-      value: closing?.text ?? "Sin fecha de cierre",
+      label: "Dónde",
+      value:
+        opportunity.modality === "Remoto"
+          ? "En línea"
+          : opportunity.location || opportunity.modality,
       detail:
-        opportunity.closesAt && !closing?.closed
-          ? formatShortDate(opportunity.closesAt)
-          : undefined,
-      tone: open && closing?.urgent ? "warning" : undefined,
-    },
-    {
-      label: "Modalidad",
-      value: opportunity.modality,
-      detail:
-        opportunity.location && opportunity.location !== opportunity.modality
-          ? opportunity.location
+        opportunity.modality !== "Remoto" &&
+        opportunity.location &&
+        opportunity.location !== opportunity.modality
+          ? opportunity.modality
           : undefined,
     },
-    { label: "Dedicación", value: opportunity.dedication },
-    ...(opportunity.level
-      ? [{ label: "Nivel", value: opportunity.level }]
+    { label: "Cuánto dura", value: opportunity.dedication },
+    ...(opportunity.area ? [{ label: "Tema", value: opportunity.area }] : []),
+  ];
+  const audience: Fact[] = [
+    ...(ageText(opportunity)
+      ? [{ label: "Edad", value: ageText(opportunity) }]
       : []),
-    ...(opportunity.area ? [{ label: "Área", value: opportunity.area }] : []),
     ...(opportunity.countriesAccepted
       ? [{ label: "Desde dónde", value: opportunity.countriesAccepted }]
       : []),
+    ...(opportunity.level
+      ? [{ label: "Nivel", value: opportunity.level }]
+      : []),
   ];
+  const deadline = (
+    <div className="flex items-center gap-5">
+      <CalendarLeaf closesAt={closesAt} today={today} kind={kind.key} size="lg" />
+      <p className="text-base leading-snug text-body">
+        {closesAt ? (
+          <>
+            <b
+              className={cx(
+                "block font-display text-[1.75rem] leading-[1.05] font-bold tracking-[-0.025em] whitespace-nowrap lg:text-2xl",
+                soon ? "text-hot" : "text-ink",
+              )}
+            >
+              {timeLeftText(closesAt, today)}
+            </b>
+            <span className="mt-1.5 block">
+              {closed ? "Cerró" : "Cierra"} el {formatLongDate(closesAt)}
+            </span>
+          </>
+        ) : (
+          <>
+            <b className="block font-display text-[1.75rem] leading-[1.05] font-bold tracking-[-0.025em] text-ink lg:text-2xl">
+              Sin fecha de cierre
+            </b>
+            <span className="mt-1.5 block">Postula cuando quieras</span>
+          </>
+        )}
+      </p>
+    </div>
+  );
   const source = (
     <>
       <SourceStamp
@@ -140,224 +213,291 @@ export default async function OpportunityDetailPage({
         today={today}
       />
       <Link
-        className={`${textLinkClass} mt-3 inline-block text-[13px]`}
+        className={`${textLinkClass} mt-3 inline-flex min-h-8 items-center text-sm`}
         href={`/agregar?tipo=correccion&startup=${organization.slug}`}
       >
-        ¿Algo está mal? Corrígelo
+        ¿Algo está mal? Avísanos
       </Link>
     </>
   );
 
   return (
-    <SiteShell actionBar>
-      <article className="pt-4 pb-20 sm:pt-8 lg:pb-24">
-        <BackLink href={from}>Volver</BackLink>
-
-        <div className="mt-4 grid gap-10 lg:mt-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-16">
-          <div className="max-w-[680px] min-w-0">
-            {/* The header is a card in its kind's color, with its sticker. */}
-            <header
-              className="taped rounded-panel p-6 pt-8 shadow-paper [--tape-r:-3deg] [--tape-x:24%] sm:p-8 sm:pt-9"
-              style={{ background: `var(--color-${kind.key}-tint)` }}
-            >
-              <Sticker
-                kind={kind.key}
-                className="absolute -top-7 -right-3 size-20 rotate-[10deg] drop-shadow-[0_3px_0_rgb(15_49_81/0.16)] sm:size-24"
-              />
+    <SiteShell actionBar field={field} closing="other" bleed>
+      <article>
+        <header
+          className="grain relative pt-3 pb-24 sm:pt-6 lg:pb-40"
+          style={{ backgroundColor: field }}
+        >
+          <div className={cx(containerClass, "relative")}>
+            <BackLink href={from} className="text-body">
+              Volver
+            </BackLink>
+            <div className="mt-4 max-w-[760px] lg:mt-8 lg:max-w-[800px]">
               <Link
-                className="group inline-flex items-center gap-2.5 pr-16"
+                className="group inline-flex items-center gap-3 pr-24"
                 href={startupHref}
               >
-                <StartupLogo
-                  monogram={organization.monogram}
-                  logoUrl={organization.logoUrl}
-                  size={32}
-                />
-                <span className="font-bold text-ink transition-colors group-hover:text-action">
-                  {organization.name}
+                <span className="shrink-0 rounded-[12px] bg-paper">
+                  <StartupLogo
+                    monogram={organization.monogram}
+                    logoUrl={organization.logoUrl}
+                    size={40}
+                  />
+                </span>
+                <span className="text-[17px] leading-snug">
+                  <b
+                    className="font-black"
+                    style={{ color: `var(--color-${kind.key})` }}
+                  >
+                    {kind.article[0].toUpperCase() + kind.article.slice(1)}
+                  </b>{" "}
+                  de{" "}
+                  <span className="font-bold underline-offset-4 group-hover:underline">
+                    {organization.name}
+                  </span>
                 </span>
               </Link>
-              <h1 className="mt-4 text-[2.25rem] leading-[1.04] font-bold tracking-[-0.03em] text-balance sm:text-[3rem]">
-                {opportunity.title}
+              <h1 className="mt-5 text-[2.625rem] leading-[1] font-bold tracking-[-0.035em] text-balance sm:text-[4rem]">
+                {keepYears(opportunity.title)}
               </h1>
-              <p className="mt-3 text-[17px] leading-7 text-body">
+              <p className="mt-5 max-w-[56ch] text-lg leading-8 text-body sm:text-[1.3125rem] sm:leading-9">
                 {opportunity.summary}
               </p>
-              {/* The same sentence as on its card. */}
-              <p className="mt-4 text-[17px] leading-7 text-body">
-                Es{" "}
-                <b
-                  className="font-black"
-                  style={{ color: `var(--color-${kind.key})` }}
-                >
-                  {kind.article}
-                </b>
-                {place && ` ${place}`}.{ages && ` ${ages}.`}
-                {opportunity.compensationType === "Pagada" && " Es pagada."}
-              </p>
-              <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
-                <span
-                  className={cx(
-                    "stamp",
-                    !open
-                      ? "text-muted"
-                      : week
-                        ? "text-hot"
-                        : "text-ink/80",
-                  )}
-                >
-                  {closing?.text ?? "Sin fecha de cierre"}
-                </span>
-                {opportunity.managedByLinkUp && (
-                  <Badge tone="info">Gestionada por LinkUp</Badge>
-                )}
-              </div>
-            </header>
-
-            {!open && (
-              <Notice tone="warning" className="mt-6">
-                {closing?.closed
-                  ? `Esta oportunidad cerró el ${formatShortDate(opportunity.closesAt!)}.`
-                  : "Esta oportunidad ya no recibe postulaciones."}{" "}
-                Puedes guardarla o revisar las similares más abajo.
-              </Notice>
-            )}
-            {opportunity.isDemo && (
-              <Notice title="Oportunidad de ejemplo" className="mt-6">
-                No es real. No envíes datos personales.
-              </Notice>
-            )}
-
-            <FactList
-              facts={facts}
-              className="mt-7 grid-cols-2 rounded-panel bg-paper p-4 sm:p-5 lg:hidden"
+              <OpportunityFacts
+                opportunity={opportunity}
+                className="!mx-0 !mt-6 !gap-x-6 !border-0 !p-0 !text-[17px]"
+              />
+              {opportunity.managedByLinkUp && (
+                <Badge tone="info" className="mt-5">
+                  Gestionada por LinkUp
+                </Badge>
+              )}
+              <div className="mt-9 lg:hidden">{deadline}</div>
+            </div>
+            <Sticker
+              kind={kind.key}
+              className="absolute top-2 right-4 size-24 rotate-[9deg] drop-shadow-[0_4px_0_rgb(15_49_81/0.16)] sm:right-6 sm:size-36 lg:top-6 lg:right-16 lg:size-52"
             />
+          </div>
+        </header>
 
-            <div className="mt-10 grid gap-10">
-              <DetailSection title="La oportunidad">
-                <Paragraphs text={opportunity.description} />
-              </DetailSection>
-              {opportunity.responsibilities.length > 0 && (
-                <DetailSection title="Qué harías">
-                  <BulletList items={opportunity.responsibilities} />
-                </DetailSection>
+        <div className="relative">
+          <Torn color={field} shift={-90} />
+          <div
+            className={cx(
+              containerClass,
+              "relative z-2 grid gap-6 lg:grid-cols-[minmax(0,1fr)_372px] lg:gap-10",
+            )}
+          >
+            <aside
+              className="-mt-10 lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1 lg:-mt-24 lg:self-start"
+              aria-label="Postular y guardar"
+            >
+              <div className="rounded-panel bg-paper p-4 shadow-paper sm:p-6 lg:p-7">
+                <div className="mb-7 hidden lg:block">{deadline}</div>
+                <OpportunityActions
+                  opportunitySlug={opportunity.slug}
+                  mode={opportunity.applicationMode}
+                  applicationUrl={opportunity.applicationUrl}
+                  open={open}
+                  trackable={
+                    open &&
+                    !opportunity.isDemo &&
+                    opportunity.applicationMode === "external"
+                  }
+                  authenticated={Boolean(user)}
+                  initialSaved={initiallySaved}
+                  initialRecorded={initiallyRecorded}
+                  autoSave={query.guardar === "1"}
+                  autoRecord={query.registrar === "1"}
+                  from={from}
+                />
+                <ShareActions
+                  className="lg:mt-6 lg:border-t lg:border-line lg:pt-6"
+                  url={`${siteOrigin("http://localhost:3000")}/oportunidades/${opportunity.slug}`}
+                  message={
+                    closesAt && open
+                      ? `${opportunity.title}. Cierra el ${dateParts(closesAt).day} de ${dateParts(closesAt).month}.`
+                      : `${opportunity.title}.`
+                  }
+                  calendarHref={
+                    closesAt && open
+                      ? `/oportunidades/${opportunity.slug}/cierre.ics`
+                      : undefined
+                  }
+                />
+                <div className="mt-6 hidden border-t border-line pt-6 lg:block">
+                  {source}
+                </div>
+              </div>
+            </aside>
+
+            <div className="min-w-0 lg:col-start-1 lg:row-start-1 lg:-mt-16">
+              {!open && (
+                <Notice tone="warning" className="mb-5 text-base">
+                  {closed
+                    ? `Esta oportunidad cerró el ${formatShortDate(closesAt!)}.`
+                    : "Esta oportunidad ya no recibe postulaciones."}{" "}
+                  Puedes guardarla o ver otras más abajo.
+                </Notice>
               )}
-              {opportunity.requirements.length > 0 && (
-                <DetailSection title="Lo indispensable">
-                  <BulletList items={opportunity.requirements} />
-                </DetailSection>
+              {opportunity.isDemo && (
+                <Notice title="Oportunidad de ejemplo" className="mb-5">
+                  No es real. No envíes datos personales.
+                </Notice>
               )}
-              {opportunity.desirable.length > 0 && (
-                <DetailSection title="Suma, pero no es requisito">
-                  <BulletList items={opportunity.desirable} />
-                </DetailSection>
-              )}
-              <div className="border-t border-line pt-6 lg:hidden">
-                {source}
+              <div className="grid gap-9 rounded-panel bg-paper p-6 shadow-paper sm:p-10">
+                <Part title="De qué se trata">
+                  <Paragraphs text={opportunity.description} />
+                  <FactList
+                    facts={basics}
+                    className="mt-7 grid-cols-1 sm:grid-cols-3"
+                  />
+                </Part>
+                {/* Never left out: without a figure, it says so (docs/producto.md). */}
+                <Part title={cost === "Gratis" ? "Cuánto cuesta" : "Qué te dan"}>
+                  <p className="font-display text-[1.375rem] leading-8 font-semibold tracking-[-0.01em] text-ink">
+                    {opportunity.compensation || "Monto no informado"}
+                  </p>
+                </Part>
+                {opportunity.responsibilities.length > 0 && (
+                  <Part title="Qué harías">
+                    <BulletList items={opportunity.responsibilities} />
+                  </Part>
+                )}
+                {(audience.length > 0 || opportunity.requirements.length > 0) && (
+                  <Part title="Quién puede postular">
+                    {audience.length > 0 && (
+                      <FactList
+                        facts={audience}
+                        className="mt-5 mb-6 grid-cols-1 sm:grid-cols-3"
+                      />
+                    )}
+                    {opportunity.requirements.length > 0 && (
+                      <RequirementChecklist
+                        slug={opportunity.slug}
+                        items={opportunity.requirements}
+                      />
+                    )}
+                  </Part>
+                )}
+                {opportunity.desirable.length > 0 && (
+                  <Part title="Suma, pero no es requisito">
+                    <BulletList items={opportunity.desirable} />
+                  </Part>
+                )}
+                {open && !opportunity.isDemo && (
+                  <Part title="Cómo postular">
+                    <ol className="mt-1 grid gap-4">
+                      {(native
+                        ? [
+                            "Completa tu perfil en Para ti. Es lo que verá la organización.",
+                            `Responde sus preguntas y envía tu postulación aquí mismo${closesAt ? `, hasta el ${dateParts(closesAt).day} de ${dateParts(closesAt).month}` : ""}.`,
+                            "Mira en Para ti cuándo la ven y en qué queda.",
+                          ]
+                        : [
+                            <>
+                              Lee la{" "}
+                              <a
+                                className={textLinkClass}
+                                href={opportunity.sourceUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                fuente oficial
+                                <ArrowUpRight className="ml-0.5 inline size-4" aria-hidden="true" />
+                                <span className="sr-only"> (se abre en otra pestaña)</span>
+                              </a>{" "}
+                              por si algo cambió desde que la revisamos.
+                            </>,
+                            `Postula en ${host || "el sitio oficial"}${closesAt ? `, hasta el ${dateParts(closesAt).day} de ${dateParts(closesAt).month}` : ""}.`,
+                            "Vuelve y regístrala en tus postulaciones para seguir cómo avanza.",
+                          ]
+                      ).map((step, index) => (
+                        <li className="grid grid-cols-[36px_1fr] gap-3" key={index}>
+                          <span
+                            className="hand grid size-9 place-items-center rounded-full bg-sun text-lg text-ink"
+                            aria-hidden="true"
+                          >
+                            {index + 1}
+                          </span>
+                          <span className="pt-0.5">{step}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  </Part>
+                )}
+                <div className="border-t-2 border-dashed border-line pt-6 lg:hidden">
+                  {source}
+                </div>
               </div>
             </div>
+          </div>
+        </div>
 
-            <section className="taped mt-14 rounded-panel bg-paper p-6 pt-8 shadow-paper [--tape-color:rgb(17_144_157/0.4)] [--tape-r:2.5deg] [--tape-x:70%] sm:p-8 sm:pt-9">
-              <div className="flex items-start gap-4">
-                <StartupLogo
-                  monogram={organization.monogram}
-                  logoUrl={organization.logoUrl}
-                />
-                <div className="min-w-0">
-                  <h2 className="text-lg font-semibold tracking-[-0.02em]">
-                    Sobre {organization.name}
-                  </h2>
-                  <p className="mt-1 text-[15px] leading-6 text-body">
-                    {organization.shortDescription}
-                  </p>
-                  <p className="mt-1.5 font-meta text-[13px] tracking-[0.02em] text-muted">
-                    {[
-                      organization.industry,
-                      organization.stage,
-                      organization.teamSize,
-                      organization.city,
-                    ]
-                      .filter(Boolean)
-                      .join(", ")}
-                  </p>
-                </div>
+        <div className={cx(containerClass, "grid gap-16 pt-16 pb-24 lg:pt-24 lg:pb-32")}>
+          <section>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-4">
+              <StartupLogo
+                monogram={organization.monogram}
+                logoUrl={organization.logoUrl}
+                size={64}
+              />
+              <div className="min-w-[240px] flex-1">
+                <h2 className="text-[1.75rem] leading-tight font-bold tracking-[-0.025em]">
+                  {organization.name}
+                </h2>
+                <p className="mt-1 max-w-[62ch] text-[17px] leading-7 text-body">
+                  {organization.shortDescription}
+                </p>
               </div>
-              {siblings.length > 0 && (
-                <div className="mt-5 border-t border-line pt-4">
-                  <p className="text-[13px] font-medium text-muted">
-                    También en {organization.name}
-                  </p>
-                  <OpportunityCards className="mt-6">
-                    {siblings.slice(0, 3).map((item, index) => (
-                      <OpportunityCard
-                        key={item.id}
-                        opportunity={item}
-                        href={`/oportunidades/${item.slug}?from=${encodeURIComponent(from)}`}
-                        today={today}
-                        index={index}
-                      />
-                    ))}
-                  </OpportunityCards>
-                </div>
-              )}
               <Link
-                className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-action hover:underline"
+                className="inline-flex min-h-11 items-center gap-1.5 font-bold text-action hover:underline"
                 href={startupHref}
               >
-                Ver {organization.name}
+                Ver la organización
                 <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
-            </section>
-
-            {similar.length > 0 && (
-              <section className="mt-12">
-                <h2 className="text-lg font-semibold tracking-[-0.02em]">
-                  Oportunidades similares
-                </h2>
-                <OpportunityCards className="mt-6">
-                  {similar.map((item, index) => (
-                    <OpportunityCard
-                      key={item.opportunity.id}
-                      opportunity={item.opportunity}
-                      organization={item.organization.name}
-                      href={`/oportunidades/${item.opportunity.slug}?from=${encodeURIComponent(from)}`}
-                      today={today}
-                      index={index}
-                    />
-                  ))}
-                </OpportunityCards>
-              </section>
-            )}
-          </div>
-
-          <aside
-            className="lg:sticky lg:top-24 lg:self-start"
-            aria-label="Postular y condiciones"
-          >
-            <div className="lg:taped lg:rounded-panel lg:bg-paper lg:p-5 lg:pt-8 lg:shadow-paper lg:[--tape-color:rgb(255_210_63/0.8)] lg:[--tape-r:3deg] lg:[--tape-x:62%]">
-              <FactList facts={facts} className="mb-6 hidden lg:grid" />
-              <OpportunityActions
-                opportunitySlug={opportunity.slug}
-                mode={opportunity.applicationMode}
-                applicationUrl={opportunity.applicationUrl}
-                open={open}
-                trackable={
-                  open &&
-                  !opportunity.isDemo &&
-                  opportunity.applicationMode === "external"
-                }
-                authenticated={Boolean(user)}
-                initialSaved={initiallySaved}
-                initialRecorded={initiallyRecorded}
-                autoSave={query.guardar === "1"}
-                autoRecord={query.registrar === "1"}
-                from={from}
-              />
-              <div className="mt-6 hidden border-t border-line pt-5 lg:block">
-                {source}
-              </div>
             </div>
-          </aside>
+            {siblings.length > 0 && (
+              <OpportunityCards
+                className={cx("mt-8", siblings.length === 1 && "max-w-[760px]")}
+              >
+                {siblings.slice(0, 3).map((item, index) => (
+                  <OpportunityCard
+                    key={item.id}
+                    opportunity={item}
+                    href={`/oportunidades/${item.slug}?from=${encodeURIComponent(from)}`}
+                    today={today}
+                    index={index}
+                  />
+                ))}
+              </OpportunityCards>
+            )}
+          </section>
+          {related.length > 0 && (
+            <section>
+              <h2 className="text-[1.75rem] leading-tight font-bold tracking-[-0.025em] sm:text-4xl">
+                {similar.length
+                  ? "Oportunidades similares"
+                  : `Más en ${kind.plural.toLowerCase()}`}
+              </h2>
+              <OpportunityCards
+                className={cx("mt-6", related.length === 1 && "max-w-[760px]")}
+              >
+                {related.map((item, index) => (
+                  <OpportunityCard
+                    key={item.opportunity.id}
+                    opportunity={item.opportunity}
+                    organization={item.organization.name}
+                    href={`/oportunidades/${item.opportunity.slug}?from=${encodeURIComponent(from)}`}
+                    today={today}
+                    index={index}
+                  />
+                ))}
+              </OpportunityCards>
+            </section>
+          )}
         </div>
       </article>
     </SiteShell>

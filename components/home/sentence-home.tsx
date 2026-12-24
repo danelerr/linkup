@@ -9,13 +9,13 @@ import { containerClass } from "@/components/ui/layout";
 import { Select, type SelectOption } from "@/components/ui/select";
 import { opportunityTypes, type OpportunityType } from "@/lib/catalog-types";
 import { cx } from "@/lib/cx";
-import { closingLabel } from "@/lib/dates";
+import { daysBetween } from "@/lib/dates";
 import { kinds } from "@/lib/kinds";
 import {
-  deadlineGroup,
   sentenceAges,
   sentenceCities,
   sentenceHref,
+  type HomeView,
   type Sentence,
 } from "@/lib/sentence";
 import styles from "./home.module.css";
@@ -58,10 +58,10 @@ function Answer({
   today: string;
 }) {
   const filtered = sentenceHref(sentence) !== "/";
-  const closes = closingLabel(nearest, today);
-  const when = closes && (
-    <span className={deadlineGroup(nearest, today) === "week" ? styles.soon : undefined}>
-      {closes.text.toLowerCase()}
+  const days = nearest ? daysBetween(today, nearest) : null;
+  const when = days !== null && (
+    <span className={days <= 7 ? styles.soon : undefined}>
+      cierra {days === 0 ? "hoy" : days === 1 ? "mañana" : `en ${days} días`}
     </span>
   );
   if (!filtered)
@@ -102,11 +102,14 @@ function Answer({
 
 export function SentenceHome({
   initial,
+  view,
   total,
   nearest,
   today,
 }: {
   initial: Sentence;
+  /** Kept while the sentence changes, so the calendar stays a calendar. */
+  view: HomeView;
   total: number;
   /** Earliest closing date among everything the sentence found. */
   nearest?: string;
@@ -124,7 +127,7 @@ export function SentenceHome({
       updateSentence(change);
       // The type lets only a new search animate the cards
       // (components/home/opportunity-results.tsx).
-      router.push(sentenceHref({ ...sentence, ...change }), {
+      router.push(sentenceHref({ ...sentence, ...change }, 1, view), {
         scroll: false,
         transitionTypes: ["busqueda"],
       });
@@ -132,11 +135,11 @@ export function SentenceHome({
   }
 
   return (
-    <section className={styles.hero} aria-labelledby="opportunities-title">
+    <section className={cx(styles.hero, "grain")} aria-labelledby="opportunities-title">
       <div className={cx(containerClass, styles.heroInner)}>
         <div className={styles.ask}>
           <h1 className={cx("hand", styles.label)} id="opportunities-title">
-            Oportunidades para jóvenes
+            Oportunidades para jóvenes en Bolivia
           </h1>
           <div className={styles.sentence}>
             <div className={styles.line}>

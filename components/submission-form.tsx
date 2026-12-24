@@ -294,7 +294,7 @@ export function SubmissionForm({
               required
               minLength={10}
               maxLength={1200}
-              placeholder="Ej. La vacante de diseño ya cerró el 10 de octubre."
+              placeholder="Ej. La beca ya cerró el 10 de octubre."
               value={notes}
               onChange={(event) => setNotes(event.target.value)}
             />

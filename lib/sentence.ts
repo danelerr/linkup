@@ -47,11 +47,23 @@ export function parseSentence(
   };
 }
 
-export function sentenceHref(sentence: Sentence, page = 1) {
+/** The results as cards, or stuck on the day each one closes. */
+export type HomeView = "tarjetas" | "calendario";
+
+export function parseView(value: unknown): HomeView {
+  return value === "calendario" ? "calendario" : "tarjetas";
+}
+
+export function sentenceHref(
+  sentence: Sentence,
+  page = 1,
+  view: HomeView = "tarjetas",
+) {
   const params = new URLSearchParams();
   if (sentence.edad !== null) params.set("edad", String(sentence.edad));
   if (sentence.ciudad) params.set("ciudad", sentence.ciudad);
   if (sentence.tipo) params.set("tipo", sentence.tipo);
+  if (view !== "tarjetas") params.set("vista", view);
   if (page > 1) params.set("pagina", String(page));
   const query = params.toString();
   return query ? `/?${query}` : "/";
@@ -67,6 +79,8 @@ export type SentenceItem = Pick<
   | "closesAt"
   | "ageMin"
   | "ageMax"
+  | "summary"
+  | "compensation"
   | "compensationType"
   | "isDemo"
 > & { organization: string };
@@ -102,4 +116,20 @@ export function ageText(item: Pick<SentenceItem, "ageMin" | "ageMax">) {
   if (item.ageMin) return `Desde los ${item.ageMin} años`;
   if (item.ageMax) return `Hasta los ${item.ageMax} años`;
   return "";
+}
+
+/**
+ * What it costs or gives, in two words. "Gratis" is only said when the
+ * record's own compensation text says it; otherwise nothing is claimed.
+ */
+export function costText(
+  item: Pick<SentenceItem, "compensation" | "compensationType">,
+) {
+  if (item.compensationType === "Pagada") return "Te pagan";
+  if (item.compensationType === "Beca") return "Con beca";
+  const text = normalizeText(item.compensation);
+  // "No es gratis", or something of it that is paid.
+  if (/\bno (es|son) grat|\b(cuesta|costo|pago|arancel)/.test(text.replace(/\bsin costo\b/g, "")))
+    return "";
+  return /\b(gratis|gratuit[oa]s?|sin costo)\b/.test(text) ? "Gratis" : "";
 }
