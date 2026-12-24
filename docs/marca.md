@@ -105,7 +105,7 @@ El cuerpo no baja de 16 px en formularios.
 
 ## Stickers
 
-Un sticker por tipo de oportunidad (`components/stickers.tsx`): arte plano con borde blanco troquelado. Viven sobre la `U` de la portada, donde tocar uno elige ese tipo, y en la esquina de cada tarjeta. Para ti tiene cuatro propios: guardados, postulaciones, alertas y perfil. Las organizaciones se muestran como stickers con su nombre hasta que suban su logo. Los stickers se inclinan entre 2 y 12 grados y se enderezan al pasar el mouse.
+Un sticker por tipo de oportunidad (`components/stickers.tsx`): arte plano con borde blanco troquelado. Viven sobre la `U` de la portada, donde tocar uno elige ese tipo, y en la esquina de cada tarjeta. Para ti tiene cuatro propios: guardados, postulaciones, alertas y perfil, que en los logros también marca un proyecto propio. Las organizaciones se muestran como stickers con su nombre hasta que suban su logo. Los stickers se inclinan entre 2 y 12 grados y se enderezan al pasar el mouse.
 
 ## Logos de startups
 

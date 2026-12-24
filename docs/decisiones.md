@@ -10,7 +10,7 @@ La evidencia de investigación (encuesta heredada, análisis competitivo y fuent
 |---|---|---|
 | D-001 | LinkUp es directorio y sistema de trayectoria a la vez. El MVP debe probar al menos un resultado, no solo búsquedas. | Aceptada |
 | D-002 | Posición pública: dónde descubrir quién está construyendo y dónde sumarse. Sin etiqueta geográfica ni "LinkedIn killer". | Aceptada; la etiqueta geográfica, reemplazada por D-040 |
-| D-003 | Segmento: talento de 18 a 28 años y startups con roles de entrada o necesidades acotadas. 18 es la puerta del flujo laboral; 28 no limita la navegación. | Aceptada |
+| D-003 | Segmento: talento de 18 a 28 años y startups con roles de entrada o necesidades acotadas. 18 es la puerta del flujo laboral; 28 no limita la navegación. | Aceptada; la edad del público, reemplazada por D-044 |
 | D-004 | La operación se concentra donde el equipo tiene relaciones; la marca sigue siendo neutra geográficamente. | Aceptada; la neutralidad de los textos, reemplazada por D-040 |
 | D-005 | `/` es la aplicación, no una landing. | Aceptada |
 | D-006 | Una sola colección: la startup es la unidad y sus oportunidades van en la misma fila. Industria, área, tipo y modalidad son filtros. | Aceptada |
@@ -25,7 +25,7 @@ La evidencia de investigación (encuesta heredada, análisis competitivo y fuent
 | D-015 | Búsqueda con PostgreSQL FTS y `pg_trgm`, reglas explicables y curación humana. | Pendiente: hoy la búsqueda es SQL con `LIKE` sobre texto normalizado (D-028) |
 | D-016 | La IA extrae, normaliza, sugiere y explica; no rechaza personas ni publica sin control. | Aceptada |
 | D-017 | Perfil público opcional, consentimiento por postulación, datos mínimos, exportación y eliminación. | Aceptada |
-| D-018 | Flujo laboral solo para mayores de 18. Una línea para menores sería otro producto con revisión legal. | Aceptada |
+| D-018 | Flujo laboral solo para mayores de 18. Una línea para menores sería otro producto con revisión legal. | Aceptada; precisada por D-044 |
 | D-019 | El talento no paga. Ingresos de startups e instituciones: campañas, shortlists, espacio de selección, proyectos y cohortes. Sin venta de datos ni ranking oculto. | Hipótesis |
 | D-020 | Métrica norte: resultados de oportunidad verificados por mes, desglosados por tipo. | Aceptada |
 | D-021 | Matching, verificación, reclamaciones y proyectos se operan a mano durante el piloto. | Aceptada |
@@ -50,6 +50,8 @@ La evidencia de investigación (encuesta heredada, análisis competitivo y fuent
 | D-041 | Avisos por correo. Un resumen al día como máximo, con lo guardado que cierra en tres días o menos y lo nuevo para las alertas, y un correo cuando una organización cambia una postulación (no cuando solo la ve). Activados al crear la cuenta, porque quien guarda algo quiere llegar a tiempo; se apagan con un clic desde el propio correo, sin iniciar sesión ([RFC 8058](https://www.rfc-editor.org/rfc/rfc8058)). Cada fecha se avisa una vez; si la organización amplía el plazo, se avisa la nueva. Tope de 60 al día para dejar libre el envío de códigos de ingreso. | Implementada (24 dic 2026). El resumen diario empieza cuando exista `CRON_SECRET` en Vercel |
 | D-042 | `npm run dev` usa una base local propia con el catálogo publicado; la real queda detrás de `npm run dev:real` y los scripts avisan cuando la usan. Un error al probar ya no toca la página publicada. | Implementada (24 dic 2026) |
 | D-043 | Medir sin vigilar. Búsquedas, fichas abiertas y salidas al sitio oficial se suman en totales por día y tipo, sin cookies, identificadores ni servicios de terceros. La métrica norte se calcula con lo que la organización confirma; lo que anota la persona se muestra aparte, sin sumarlo. | Implementada (24 dic 2026) |
+| D-044 | LinkUp también es para menores de edad. Con cualquier edad se busca, se crea una cuenta y se usan perfil, logros, guardados, avisos y seguimiento. Lo único reservado a mayores de 18, por declaración, es postular dentro de LinkUp, porque entrega datos personales a una organización; con menos edad se postula en el sitio oficial. LinkUp no pide fecha de nacimiento. Reemplaza la edad de D-003 y precisa D-018. | Aceptada por el equipo e implementada (24 dic 2026). Falta la revisión legal (O-017) |
+| D-045 | Un resultado conseguido fuera de LinkUp se confirma a mano: la persona cuenta cómo le avisaron, con un enlace si lo hay, y alguien del equipo lo comprueba en una fuente de la organización. No se piden documentos y nadie decide sobre su propio resultado. Lo confirmado cuenta en la métrica norte y se ve en el perfil como «Confirmado por LinkUp» o «Confirmado por» la organización; lo demás aparece sin etiqueta. | Implementada (24 dic 2026). Resuelve O-015 para el piloto |
 | D-032 | Los correos salen de `LinkUp <linkup@camba.tech>`: `camba.tech` está verificado en Resend (SPF, DKIM y DMARC con `p=none`). El remitente vive en la variable `LINKUP_EMAIL_FROM`, así que cambiarlo no toca el código. El sitio sigue en `linkup-gold-nine.vercel.app` hasta resolver O-012. | Implementada (29 oct 2026) |
 
 ## Asuntos abiertos
@@ -72,3 +74,4 @@ La evidencia de investigación (encuesta heredada, análisis competitivo y fuent
 | O-014 | Cuándo un perfil es utilizable | Relación con tasa de respuesta | Durante el piloto |
 | O-015 | Cómo se verifica un resultado | Tasa de confirmación y fraude | Durante el piloto |
 | O-016 | Fases restantes del rediseño (D-033): filtros y fechas, fichas, eventos, avisos por correo, organizaciones y comunidad, contenido real | Decisiones del plan de mejora | Antes del lanzamiento |
+| O-017 | Menores de edad: edad mínima para crear una cuenta y si hace falta el permiso de su madre, padre o tutor | Análisis legal de Bolivia, junto con O-009 | Difundir LinkUp en colegios |

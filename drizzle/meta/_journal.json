@@ -43,6 +43,13 @@
       "when": 1798073286967,
       "tag": "0005_step_counts",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798078991362,
+      "tag": "0006_achievements_and_results",
+      "breakpoints": true
     }
   ]
 }

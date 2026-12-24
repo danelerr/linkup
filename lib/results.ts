@@ -47,8 +47,8 @@ const noSteps = (): StepTotals => ({
  *
  * A result is a person and an opportunity that reached an interview or more,
  * counted once in the month at its highest milestone (docs/producto.md). It
- * is confirmed when the organization moved it; what the person writes down
- * about an application made elsewhere is reported apart.
+ * is confirmed when the organization moved it or LinkUp's team checked it
+ * (result_checks); what the person only wrote down is reported apart.
  */
 export async function getMonthResults(month: string) {
   // Months start at midnight in Bolivia.
@@ -73,10 +73,15 @@ export async function getMonthResults(month: string) {
       GROUP BY p.type`),
     db.execute<{ confirmed: boolean; milestone: number; total: number }>(sql`
       SELECT confirmed, milestone, count(*)::int AS total FROM (
-        SELECT bool_or(by_organization) AS confirmed,
-          coalesce(max(step) FILTER (WHERE by_organization), max(step)) AS milestone
+        SELECT bool_or(proven) AS confirmed,
+          coalesce(max(step) FILTER (WHERE proven), max(step)) AS milestone
         FROM (
-          SELECT a.id, e.actor <> a.user_id AS by_organization,
+          SELECT a.id,
+            (e.actor <> a.user_id OR EXISTS (
+              SELECT 1 FROM result_checks c
+              WHERE c.application_id = a.id AND c.status = e.status
+                AND c.state = 'confirmed'
+            )) AS proven,
             array_position(ARRAY['entrevista', 'oferta', 'seleccionada'], e.status) AS step
           FROM application_events e
           JOIN applications a ON a.id = e.application_id

@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
 import { AdminNav } from "@/components/admin-nav";
 import { AdminSubmissionActions } from "@/components/admin-submission-actions";
 import { WorkspaceShell } from "@/components/workspace-shell";
 import { Badge } from "@/components/ui/badge";
+import { textLinkClass } from "@/components/ui/button";
 import { EmptyState, PageHeader } from "@/components/ui/layout";
+import { countPendingResults } from "@/lib/achievements";
 import { userRoleLabels } from "@/lib/application-status";
 import { formatShortDate, getOrganizations } from "@/lib/catalog";
 import { requireOperator } from "@/lib/permissions";
@@ -52,9 +55,10 @@ function ExternalValue({ url }: { url: string | null }) {
 
 export default async function AdminPage() {
   const { user, role } = await requireOperator("/admin");
-  const [rows, metrics] = await Promise.all([
+  const [rows, metrics, results] = await Promise.all([
     listPendingSubmissions(user.userId),
     getPilotMetrics(),
+    countPendingResults(),
   ]);
   const pendingRows = rows.filter((row) => row.status === "pending");
   const organizations = await getOrganizations();
@@ -88,6 +92,21 @@ export default async function AdminPage() {
             </div>
           ))}
         </section>
+
+        {results > 0 && (
+          <p className="text-base text-body">
+            También hay{" "}
+            <Link
+              className={textLinkClass}
+              href="/admin/resultados#por-confirmar"
+            >
+              {results === 1
+                ? "un resultado por confirmar"
+                : `${results} resultados por confirmar`}
+            </Link>
+            .
+          </p>
+        )}
 
         {pendingRows.length ? (
           <div className="grid gap-4">

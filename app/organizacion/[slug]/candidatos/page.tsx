@@ -3,7 +3,9 @@ import { ArrowUpRight, LockKeyhole, Mail } from "lucide-react";
 import { notFound } from "next/navigation";
 import { ApplicationProgress } from "@/components/application-progress";
 import { OrganizationApplicationControl } from "@/components/organization-application-control";
+import { TrajectoryList } from "@/components/trajectory-list";
 import { EmptyState, sectionTitleClass } from "@/components/ui/layout";
+import type { TrajectoryItem } from "@/lib/achievement-types";
 import {
   formatShortDate,
   opportunitiesForOrganization,
@@ -62,6 +64,10 @@ export default async function CandidatesPage({
               ? profile.skills.filter(
                   (item): item is string => typeof item === "string",
                 )
+              : [];
+            // Applications sent before D-044 have no achievements.
+            const achievements = Array.isArray(profile.achievements)
+              ? (profile.achievements as TrajectoryItem[])
               : [];
             const location = [profile.city, profile.country]
               .filter((item) => typeof item === "string" && item)
@@ -150,6 +156,17 @@ export default async function CandidatesPage({
                       </li>
                     ))}
                   </ul>
+                )}
+
+                {achievements.length > 0 && (
+                  <details className="mt-4 rounded-control bg-canvas">
+                    <summary className="min-h-11 cursor-pointer px-4 py-3 text-sm font-semibold text-ink">
+                      Ver logros ({achievements.length})
+                    </summary>
+                    <div className="border-t border-line px-4 py-4">
+                      <TrajectoryList items={achievements} />
+                    </div>
+                  </details>
                 )}
 
                 {answers.length > 0 && (

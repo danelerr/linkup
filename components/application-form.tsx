@@ -5,6 +5,7 @@ import { clientRequest } from "@/lib/client-request";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { LoaderCircle, LockKeyhole } from "lucide-react";
+import { TrajectoryList } from "@/components/trajectory-list";
 import { buttonClass } from "@/components/ui/button";
 import {
   Check,
@@ -14,6 +15,7 @@ import {
   textareaClass,
 } from "@/components/ui/field";
 import { eyebrowClass } from "@/components/ui/layout";
+import type { TrajectoryItem } from "@/lib/achievement-types";
 import type { TalentProfile } from "@/lib/user-data";
 
 const questions = [
@@ -25,10 +27,12 @@ const questions = [
 export function ApplicationForm({
   opportunitySlug,
   profile,
+  trajectory,
   isDemo,
 }: {
   opportunitySlug: string;
   profile: TalentProfile;
+  trajectory: TrajectoryItem[];
   isDemo: boolean;
 }) {
   const router = useRouter();
@@ -111,6 +115,14 @@ export function ApplicationForm({
             </div>
           ))}
         </dl>
+        {trajectory.length > 0 && (
+          <div className="mt-5 border-t border-line pt-5">
+            <h3 className="mb-4 text-[13px] font-medium text-muted">
+              Lo que lograste
+            </h3>
+            <TrajectoryList items={trajectory} />
+          </div>
+        )}
       </section>
 
       <section className="grid gap-6">

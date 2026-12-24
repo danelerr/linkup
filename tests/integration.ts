@@ -440,6 +440,66 @@ try {
     ).response.status,
     409,
   );
+  // Under 18: the profile is saved, but nothing goes to an organization.
+  const underAge = {
+    objective: "Primera beca",
+    city: "Ciudad",
+    country: "País",
+    modality: "Remoto",
+    availability: "Tardes",
+    skills: ["Dibujo"],
+    bio: "",
+    portfolioUrl: "",
+    privacy: "private",
+    isAdult: false,
+  };
+  assert.equal(
+    (await api("/api/profile", "PUT", underAge, cookie)).response.status,
+    200,
+  );
+  const refused = await api(
+    "/api/applications",
+    "POST",
+    {
+      opportunitySlug: "native",
+      answers: ["Me interesa", "Mi proyecto"],
+      consent: true,
+    },
+    cookie,
+  );
+  assert.equal(refused.response.status, 409);
+  assert.match(refused.data.error, /mayores de 18/);
+  assert.match(
+    await (
+      await fetch(`${origin}/oportunidades/native/postular`, {
+        headers: { cookie },
+      })
+    ).text(),
+    /Postular dentro de LinkUp es para mayores de 18/,
+  );
+  const project = {
+    title: "Feria de ciencias",
+    type: "Proyecto",
+    place: "Colegio",
+    year: 2025,
+    url: "",
+  };
+  assert.equal(
+    (await api("/api/achievements", "POST", project, cookie)).response.status,
+    201,
+  );
+  assert.equal(
+    (await api("/api/achievements", "POST", { ...project, year: 2999 }, cookie))
+      .response.status,
+    400,
+  );
+  assert.equal(
+    (await api("/api/achievements", "POST", project)).response.status,
+    401,
+  );
+  check(
+    "people under 18 keep a profile and achievements, and cannot send them to an organization",
+  );
   assert.equal(
     (
       await api(
@@ -987,6 +1047,81 @@ try {
   check(
     "steps are counted without identifying anyone, and results separate what the organization confirmed",
   );
+  const tracked = await one<{ id: string; status: string }>(
+    "SELECT a.id, a.status FROM applications a JOIN auth_user u ON u.id = a.user_id WHERE a.opportunity_slug = 'desarrollo' AND u.email = 'talent@example.test'",
+  );
+  await db.query("UPDATE applications SET status = 'enviada' WHERE id = $1", [
+    tracked.id,
+  ]);
+  const evidence = {
+    applicationId: tracked.id,
+    evidence: "Publicaron la lista en su página",
+    url: "https://example.com/lista",
+  };
+  const askCheck = (session: string) =>
+    api("/api/applications/resultado", "POST", evidence, session);
+  const decide = (decision: string, session: string) =>
+    api(
+      "/api/admin/results",
+      "PATCH",
+      {
+        applicationId: tracked.id,
+        status: "oferta",
+        decision,
+        reason: "Lista publicada",
+      },
+      session,
+    );
+  // Nothing to confirm until there is a result, and only for its owner.
+  assert.equal((await askCheck(cookie)).response.status, 409);
+  assert.equal(
+    (
+      await api(
+        "/api/applications",
+        "PATCH",
+        { applicationId: tracked.id, status: "oferta" },
+        cookie,
+      )
+    ).response.status,
+    200,
+  );
+  assert.equal((await askCheck(adminCookie)).response.status, 409);
+  assert.equal((await askCheck(cookie)).response.status, 201);
+  assert.equal((await askCheck(cookie)).response.status, 409);
+  assert.match(
+    await (await resultsPage(adminCookie)).text(),
+    /Publicaron la lista en su página/,
+  );
+  assert.equal((await decide("confirmed", cookie)).response.status, 403);
+  assert.equal((await decide("rejected", adminCookie)).response.status, 200);
+  assert.equal((await askCheck(cookie)).response.status, 201);
+  const profilePage = async () =>
+    (
+      await fetch(`${origin}/para-ti/perfil`, { headers: { cookie } })
+    ).text();
+  assert.doesNotMatch(await profilePage(), /Confirmado por LinkUp/);
+  // Nobody confirms their own result, whatever their role.
+  await db.query(
+    "UPDATE users SET role = 'curator' WHERE email = 'talent@example.test'",
+  );
+  assert.equal((await decide("confirmed", cookie)).response.status, 409);
+  await db.query(
+    "UPDATE users SET role = 'talent' WHERE email = 'talent@example.test'",
+  );
+  assert.equal((await decide("confirmed", adminCookie)).response.status, 200);
+  assert.equal((await decide("rejected", adminCookie)).response.status, 409);
+  assert.match(await profilePage(), /Confirmado por LinkUp/);
+  const checkedMonth = await getMonthResults(todayIso().slice(0, 7));
+  await closeDb();
+  assert.equal(checkedMonth.confirmed.oferta, 1);
+  assert.equal(checkedMonth.declared.total, 0);
+  const candidates = await fetch(origin + "/organizacion/estudio/candidatos", {
+    headers: { cookie: adminCookie },
+  });
+  assert((await candidates.text()).includes("Feria de ciencias"));
+  check(
+    "a result reached elsewhere counts once LinkUp's team confirms it, and never by its owner",
+  );
   // Run tsx through Node: node_modules/.bin/tsx is a .cmd shim on Windows.
   const resetOutput = execFileSync(
     process.execPath,
@@ -1277,7 +1412,7 @@ try {
   assert.equal(
     (
       await one<{ value: number }>(
-        "SELECT count(*)::int AS value FROM alert_notifications",
+        "SELECT ((SELECT count(*) FROM alert_notifications) + (SELECT count(*) FROM achievements) + (SELECT count(*) FROM result_checks))::int AS value",
       )
     ).value,
     0,

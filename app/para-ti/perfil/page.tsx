@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import { AchievementsForm } from "@/components/achievements-form";
 import { ProfileForm } from "@/components/profile-form";
 import { AccountDataActions } from "@/components/account-data-actions";
 import { ChangePasswordForm } from "@/components/change-password-form";
 import { EmailNoticesForm } from "@/components/email-notices-form";
 import { PageHeader } from "@/components/ui/layout";
+import { getTrajectory } from "@/lib/achievements";
 import { getAuth } from "@/lib/auth";
 import { requireSyncedUser } from "@/lib/current-user";
+import { todayIso } from "@/lib/dates";
 import { emailEnabled } from "@/lib/email";
 import { getEmailNotices, remindersEnabled } from "@/lib/notices";
 import { getProfile } from "@/lib/user-data";
@@ -27,7 +30,10 @@ export default async function ProfilePage({
   const returnTo = params.return_to
     ? safeRelativeReturnPath(params.return_to)
     : undefined;
-  const profile = await getProfile(user.userId);
+  const [profile, trajectory] = await Promise.all([
+    getProfile(user.userId),
+    getTrajectory(user.userId),
+  ]);
   // Accounts created with an email code start without a password.
   const accounts = await (
     await getAuth()
@@ -40,6 +46,10 @@ export default async function ProfilePage({
       <PageHeader
         title="Perfil"
         description="Es privado. Solo lo ve una organización cuando postulas a ella dentro de LinkUp."
+      />
+      <AchievementsForm
+        items={trajectory}
+        year={Number(todayIso().slice(0, 4))}
       />
       <ProfileForm initialProfile={profile} returnTo={returnTo} />
       {emailEnabled() && (

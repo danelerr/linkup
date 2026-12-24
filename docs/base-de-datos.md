@@ -26,11 +26,13 @@ No hace falta instalar un gestor de base de datos; DBeaver, TablePlus o `psql` s
 | | `auth_session`, `auth_account`, `auth_verification`, `auth_rate_limit` | Sesiones abiertas, métodos de ingreso (contraseña), códigos de 6 dígitos y límites de intentos. |
 | Personas | `users` | Los datos de LinkUp de cada cuenta, incluido el **rol**. `email_notices` dice si acepta avisos por correo. Comparte el `id` con `auth_user` y se crea la primera vez que la persona abre una página con sesión. |
 | | `talent_profiles` | El perfil privado que se comparte al postular. |
+| | `achievements` | Los logros que la persona agrega a su perfil. |
 | Catálogo | `catalog_organizations` | Startups. `data` guarda el registro completo; las demás columnas repiten lo que usan la búsqueda y los filtros. |
 | | `catalog_opportunities` | Oportunidades. Cada una pertenece a una startup (`organization_slug` → `catalog_organizations.slug`). |
 | Actividad | `saved_opportunities`, `saved_searches`, `alert_notifications` | Guardados, alertas y sus avisos (`emailed_at`: cuándo salió por correo). |
 | | `closing_reminders` | Qué fecha de cierre ya se avisó por correo a cada persona. |
 | | `applications`, `application_events` | Postulaciones y cada cambio de estado. |
+| | `result_checks` | Resultados externos que la persona pidió confirmar: `pending`, `confirmed` o `rejected`. |
 | Medición | `step_counts` | Total por día, paso y tipo de oportunidad: búsquedas, fichas abiertas y salidas al sitio oficial. Sin ningún dato de quién. |
 | Startups | `organization_members` | Quién gestiona cada startup y con qué rol. |
 | Moderación | `submissions` | Lo que la gente propone desde `/agregar`. `payload` guarda lo que no tiene columna propia: la startup elegida (`organizationSlug`), qué hace una startup nueva, el tipo de oportunidad y si la persona dice representar a la startup (`represents`, `roleUrl`). |

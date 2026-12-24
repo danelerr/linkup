@@ -25,6 +25,11 @@ export function progressSteps(mode: string) {
     : ["enviada", "contactada", "entrevista", "oferta", "seleccionada"];
 }
 
+/** An interview or more: what counts as a result (docs/producto.md). */
+export function isResult(status: string) {
+  return ["entrevista", "oferta", "seleccionada"].includes(status);
+}
+
 /** Whether the status is a step of the path, and not a way out of it. */
 export function isStage({ status, mode }: { status: string; mode: string }) {
   return progressSteps(mode).includes(status);

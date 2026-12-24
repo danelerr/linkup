@@ -3,12 +3,14 @@ import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { ApplicationProgress } from "@/components/application-progress";
 import { ApplicationStatusControl } from "@/components/application-status-control";
+import { ResultCheckForm } from "@/components/result-check-form";
 import { Sticker } from "@/components/stickers";
 import { FormSuccess } from "@/components/ui/field";
 import { Badge } from "@/components/ui/badge";
 import { textLinkClass } from "@/components/ui/button";
 import { EmptyState, PageHeader } from "@/components/ui/layout";
-import { isStage, statusInfo } from "@/lib/application-status";
+import { listResultChecks } from "@/lib/achievements";
+import { isResult, isStage, statusInfo } from "@/lib/application-status";
 import {
   formatShortDate,
   opportunitiesWithOrganizations,
@@ -29,7 +31,10 @@ export default async function ApplicationsPage({
 }) {
   const user = await requireSyncedUser("/para-ti/postulaciones");
   const params = await searchParams;
-  const rows = await listApplications(user.userId);
+  const [rows, checks] = await Promise.all([
+    listApplications(user.userId),
+    listResultChecks(user.userId),
+  ]);
   const listed = new Map(
     (
       await opportunitiesWithOrganizations(
@@ -106,6 +111,19 @@ export default async function ApplicationsPage({
                     <ArrowUpRight className="size-4" aria-hidden="true" />
                   </Link>
                 </div>
+                {row.mode === "external" && isResult(row.status) && (
+                  <div className="mt-5 rounded-control bg-canvas p-4 sm:p-5">
+                    <ResultCheckForm
+                      key={row.status}
+                      applicationId={row.id}
+                      check={checks.find(
+                        (check) =>
+                          check.applicationId === row.id &&
+                          check.status === row.status,
+                      )}
+                    />
+                  </div>
+                )}
               </article>
             );
           })}

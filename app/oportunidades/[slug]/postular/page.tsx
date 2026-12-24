@@ -4,8 +4,9 @@ import { notFound } from "next/navigation";
 import { ApplicationForm } from "@/components/application-form";
 import { BackLink } from "@/components/detail";
 import { SiteShell } from "@/components/site-shell";
-import { buttonClass } from "@/components/ui/button";
+import { buttonClass, textLinkClass } from "@/components/ui/button";
 import { EmptyState, PageHeader } from "@/components/ui/layout";
+import { getTrajectory } from "@/lib/achievements";
 import { statusInfo } from "@/lib/application-status";
 import {
   opportunityBySlug,
@@ -35,9 +36,10 @@ export default async function ApplyPage({
   const organization = await organizationForOpportunity(opportunity);
   if (!organization) notFound();
   const user = await requireSyncedUser(`/oportunidades/${slug}/postular`);
-  const [profile, applicationRows] = await Promise.all([
+  const [profile, applicationRows, trajectory] = await Promise.all([
     getProfile(user.userId),
     listApplications(user.userId),
+    getTrajectory(user.userId),
   ]);
   const readiness = profileReadiness(profile);
   const existing = applicationRows.find(
@@ -84,6 +86,28 @@ export default async function ApplyPage({
               Su estado actual es{" "}
               <strong>{statusInfo(existing.status).label}</strong>.
             </EmptyState>
+          ) : readiness.underAge ? (
+            <EmptyState
+              title="Postular dentro de LinkUp es para mayores de 18 años."
+              actions={
+                <a
+                  className={buttonClass()}
+                  href={opportunity.sourceUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Ver la fuente oficial
+                  <span className="sr-only">(se abre en otra pestaña)</span>
+                </a>
+              }
+            >
+              Así tus datos no salen de tu cuenta. Revisa en la página de{" "}
+              {organization.name} cómo postular con tu edad. Si ya cumpliste 18,{" "}
+              <Link className={textLinkClass} href={`/para-ti/perfil?return_to=${encodeURIComponent(`/oportunidades/${slug}/postular`)}`}>
+                confírmalo en tu perfil
+              </Link>
+              .
+            </EmptyState>
           ) : !readiness.readyToApply ? (
             <EmptyState
               title="Completa primero los datos esenciales."
@@ -103,6 +127,7 @@ export default async function ApplyPage({
             <ApplicationForm
               opportunitySlug={opportunity.slug}
               profile={profile}
+              trajectory={trajectory}
               isDemo={opportunity.isDemo}
             />
           )}

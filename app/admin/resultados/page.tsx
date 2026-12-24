@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { AdminNav } from "@/components/admin-nav";
+import { AdminResultActions } from "@/components/admin-result-actions";
 import { Sticker } from "@/components/stickers";
-import { buttonClass } from "@/components/ui/button";
+import { buttonClass, textLinkClass } from "@/components/ui/button";
 import { PageHeader, sectionTitleClass } from "@/components/ui/layout";
 import { WorkspaceShell } from "@/components/workspace-shell";
-import { dateParts, todayIso } from "@/lib/dates";
-import { kinds } from "@/lib/kinds";
+import { listPendingResults } from "@/lib/achievements";
+import { statusInfo } from "@/lib/application-status";
+import { dateParts, formatShortDate, todayIso } from "@/lib/dates";
+import { kindOf, kinds } from "@/lib/kinds";
 import { requireOperator } from "@/lib/permissions";
 import {
   getMonthResults,
@@ -16,6 +19,7 @@ import {
   type Milestone,
   type StepTotals,
 } from "@/lib/results";
+import { isSafeHttpUrl } from "@/lib/validation";
 
 export const metadata: Metadata = {
   title: "Resultados",
@@ -47,10 +51,13 @@ export default async function ResultsPage({
 }: {
   searchParams: Promise<{ mes?: string | string[] }>;
 }) {
-  const { role } = await requireOperator("/admin/resultados");
+  const { user, role } = await requireOperator("/admin/resultados");
   const today = todayIso();
   const month = parseMonth((await searchParams).mes, today);
-  const { totals, byKind, confirmed, declared } = await getMonthResults(month);
+  const [{ totals, byKind, confirmed, declared }, pending] = await Promise.all([
+    getMonthResults(month),
+    listPendingResults(user.userId),
+  ]);
   const { month: name, year } = dateParts(`${month}-01`);
   const largest = Math.max(1, ...path.map(({ key }) => totals[key]));
   const monthLink = (value: string) => `/admin/resultados?mes=${value}`;
@@ -97,8 +104,8 @@ export default async function ResultsPage({
             </p>
             <p className="mt-3 max-w-[46ch] text-[15px] leading-6 text-body">
               Personas que llegaron a una entrevista o más, confirmado por la
-              organización. Cada postulación cuenta una vez, en su etapa más
-              alta del mes.
+              organización o comprobado por el equipo. Cada postulación cuenta
+              una vez, en su etapa más alta del mes.
             </p>
           </div>
           <dl className="flex gap-6 sm:gap-8">
@@ -120,6 +127,73 @@ export default async function ResultsPage({
                   .join("; ")}.`}
           </p>
         </section>
+
+        {pending.length > 0 && (
+          <section aria-labelledby="por-confirmar">
+            <h2 className={sectionTitleClass} id="por-confirmar">
+              Por confirmar ({pending.length})
+            </h2>
+            <p className="mt-1 max-w-[62ch] text-[15px] leading-6 text-body">
+              Confirma solo si lo viste en una fuente de la organización o ella
+              te lo dijo. No pidas documentos: puede ser menor de edad.
+            </p>
+            <div className="mt-4 grid gap-4">
+              {pending.map((row) => (
+                <article
+                  className="rounded-panel bg-paper p-5 shadow-paper sm:p-6"
+                  key={`${row.application_id}-${row.status}`}
+                >
+                  <div className="flex items-start gap-4">
+                    <Sticker
+                      kind={kindOf(row.type).key}
+                      className="size-12 shrink-0 -rotate-6"
+                    />
+                    <div className="min-w-0">
+                      <h3 className="text-lg leading-snug font-bold tracking-[-0.02em]">
+                        {row.person}: {statusInfo(row.status).label.toLowerCase()}
+                      </h3>
+                      <p className="mt-0.5 text-[15px] leading-6 text-body">
+                        <Link
+                          className={textLinkClass}
+                          href={`/oportunidades/${row.slug}`}
+                        >
+                          {row.title}
+                        </Link>
+                        , de {row.organization}. Enviado el{" "}
+                        {formatShortDate(row.created_at)}.
+                      </p>
+                    </div>
+                  </div>
+                  <p className="mt-4 text-base leading-7 break-words whitespace-pre-line text-ink">
+                    {row.evidence}
+                  </p>
+                  {row.url && isSafeHttpUrl(row.url) && (
+                    <a
+                      className={`${textLinkClass} mt-2 inline-block max-w-full text-[15px] break-all`}
+                      href={row.url}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {row.url}
+                      <span className="sr-only"> (se abre en otra pestaña)</span>
+                    </a>
+                  )}
+                  {row.own ? (
+                    <p className="mt-4 text-sm text-muted">
+                      Es tu resultado: lo tiene que revisar otra persona del
+                      equipo.
+                    </p>
+                  ) : (
+                    <AdminResultActions
+                      applicationId={row.application_id}
+                      status={row.status}
+                    />
+                  )}
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
 
         <section aria-labelledby="camino">
           <h2 className={sectionTitleClass} id="camino">

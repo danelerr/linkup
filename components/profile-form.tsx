@@ -213,8 +213,12 @@ export function ProfileForm({
             />
           }
         >
-          Confirmo que tengo 18 años o más y acepto el uso de estos datos para
-          gestionar mis acciones en LinkUp.
+          Tengo 18 años o más y acepto que, cuando postule dentro de LinkUp, la
+          organización reciba una copia de estos datos.
+          <span className="mt-1 block text-[13px] leading-5 text-muted">
+            ¿Tienes menos de 18? Déjala sin marcar. Puedes usar todo lo demás y
+            postular en el sitio oficial de cada organización.
+          </span>
         </Check>
         <Field className="sm:col-span-2" label="Visibilidad">
           <Select

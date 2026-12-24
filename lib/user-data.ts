@@ -11,6 +11,7 @@ import {
 import type { LinkUpUser } from "@/lib/session";
 import { getDb, type Transaction } from "@/db";
 import {
+  achievements,
   alertNotifications,
   applicationEvents,
   applications,
@@ -19,12 +20,14 @@ import {
   closingReminders,
   moderationDecisions,
   organizationMembers,
+  resultChecks,
   savedOpportunities,
   savedSearches,
   submissions,
   talentProfiles,
   users,
 } from "@/db/schema";
+import type { TrajectoryItem } from "@/lib/achievement-types";
 import { canonicalSource } from "@/lib/catalog";
 import { normalizeText } from "@/lib/catalog-types";
 import type { SubmissionPayload } from "@/lib/submission-input";
@@ -155,10 +158,13 @@ export function profileReadiness(profile: TalentProfile) {
     profile.isAdult,
   ];
   const complete = checks.filter(Boolean).length;
+  const readyToApply = complete === checks.length;
   return {
     complete,
     total: checks.length,
-    readyToApply: complete === checks.length,
+    readyToApply,
+    /** Everything is there except being 18: they apply on the official site. */
+    underAge: !readyToApply && !profile.isAdult && complete === checks.length - 1,
   };
 }
 
@@ -447,6 +453,7 @@ export async function createApplication(input: {
   mode: "native" | "external";
   answers: string[];
   profile: TalentProfile;
+  trajectory: TrajectoryItem[];
 }) {
   const db = getDb();
   const now = new Date();
@@ -463,6 +470,16 @@ export async function createApplication(input: {
         input.mode === "native"
           ? {
               ...input.profile,
+              achievements: input.trajectory.map(
+                ({ title, type, place, year, url, proof }) => ({
+                  title,
+                  type,
+                  place,
+                  year,
+                  url,
+                  proof,
+                }),
+              ),
               sharedAt: now.toISOString(),
               consent: "application",
             }
@@ -768,6 +785,7 @@ export async function exportUserData(userId: string) {
     submissionRows,
     memberships,
     audits,
+    achievementRows,
   ] = await Promise.all([
     db.select().from(users).where(eq(users.id, userId)),
     db.select().from(talentProfiles).where(eq(talentProfiles.userId, userId)),
@@ -798,6 +816,7 @@ export async function exportUserData(userId: string) {
       .from(organizationMembers)
       .where(eq(organizationMembers.userId, userId)),
     db.select().from(auditEvents).where(eq(auditEvents.actorId, userId)),
+    db.select().from(achievements).where(eq(achievements.userId, userId)),
   ]);
   const applicationIds = applicationRows.map((application) => application.id);
   const events = applicationIds.length
@@ -806,16 +825,33 @@ export async function exportUserData(userId: string) {
         .from(applicationEvents)
         .where(inArray(applicationEvents.applicationId, applicationIds))
     : [];
+  const checks = applicationIds.length
+    ? await db
+        .select({
+          applicationId: resultChecks.applicationId,
+          status: resultChecks.status,
+          evidence: resultChecks.evidence,
+          url: resultChecks.url,
+          state: resultChecks.state,
+          reason: resultChecks.reason,
+          createdAt: resultChecks.createdAt,
+          decidedAt: resultChecks.decidedAt,
+        })
+        .from(resultChecks)
+        .where(inArray(resultChecks.applicationId, applicationIds))
+    : [];
   return {
     exportedAt: new Date().toISOString(),
     account: account ?? null,
     profile: profile ?? null,
+    achievements: achievementRows,
     savedOpportunities: saves,
     closingReminders: reminders,
     alerts,
     notifications,
     applications: applicationRows,
     applicationEvents: events,
+    resultChecks: checks,
     submissions: submissionRows,
     organizationMemberships: memberships,
     auditEvents: audits,
@@ -875,6 +911,14 @@ export async function deleteUserData(userId: string) {
     await tx
       .delete(applicationEvents)
       .where(inArray(applicationEvents.applicationId, ownApplications));
+    await tx
+      .delete(resultChecks)
+      .where(inArray(resultChecks.applicationId, ownApplications));
+    await tx
+      .update(resultChecks)
+      .set({ decidedBy: pseudonym })
+      .where(eq(resultChecks.decidedBy, userId));
+    await tx.delete(achievements).where(eq(achievements.userId, userId));
     await tx
       .update(applicationEvents)
       .set({ actor: pseudonym, note: "" })

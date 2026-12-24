@@ -16,7 +16,7 @@ export type Sentence = {
   tipo: OpportunityType | "";
 };
 
-export const sentenceAges = Array.from({ length: 22 }, (_, index) => 14 + index);
+export const sentenceAges = Array.from({ length: 23 }, (_, index) => 13 + index);
 export const sentenceCities = [
   "Santa Cruz",
   "La Paz",

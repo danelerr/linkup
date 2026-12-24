@@ -417,3 +417,43 @@ export const stepCounts = pgTable(
   },
   (table) => [primaryKey({ columns: [table.day, table.step, table.kind] })],
 );
+
+// What a person did, with or without LinkUp. Private: an organization only
+// sees it in the copy shared when applying (applications.profile_snapshot).
+export const achievements = pgTable(
+  "achievements",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id").notNull(),
+    title: text("title").notNull(),
+    /** An opportunity type or "Proyecto" (lib/achievement-types.ts). */
+    type: text("type").notNull(),
+    place: text("place").notNull().default(""),
+    year: integer("year").notNull(),
+    url: text("url").notNull().default(""),
+    createdAt: createdAt(),
+  },
+  (table) => [index("achievements_user_idx").on(table.userId)],
+);
+
+// A result a person wrote down about an application made elsewhere, sent to
+// LinkUp's team with something that shows it.
+export const resultChecks = pgTable(
+  "result_checks",
+  {
+    applicationId: text("application_id").notNull(),
+    /** The milestone being confirmed: entrevista, oferta or seleccionada. */
+    status: text("status").notNull(),
+    evidence: text("evidence").notNull(),
+    url: text("url").notNull().default(""),
+    state: text("state").notNull().default("pending"),
+    decidedBy: text("decided_by"),
+    reason: text("reason").notNull().default(""),
+    createdAt: createdAt(),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+  },
+  (table) => [
+    primaryKey({ columns: [table.applicationId, table.status] }),
+    index("result_checks_state_idx").on(table.state),
+  ],
+);

@@ -14,7 +14,7 @@ No existe una insignia genérica `Verificado`. Cada etiqueta dice qué se compro
 | Gestionada por LinkUp | El equipo participa bajo un acuerdo de servicio | Selección garantizada |
 | Resultado verificado | Dos partes o una evidencia confiable confirmaron el resultado | Una evaluación absoluta de la persona |
 
-Hoy la interfaz muestra la fuente con su fecha de comprobación y, cuando corresponde, `Gestionada por LinkUp`. `Startup reclamada`, `Publicada por la startup` y `Resultado verificado` todavía no se muestran.
+Hoy la interfaz muestra la fuente con su fecha de comprobación y, cuando corresponde, `Gestionada por LinkUp`. Un resultado dice quién lo confirma: «Confirmado por LinkUp» o «Confirmado por» la organización, solo en el perfil de la persona y en lo que comparte al postular. `Startup reclamada` y `Publicada por la startup` todavía no se muestran.
 
 Reclamar una startup exige cuenta y aprobación explícita de una persona administradora. Tener un correo del dominio no acredita representación. Con correo configurado (D-027, D-029), toda cuenta nace de un código de 6 dígitos enviado a su dirección, así que prueba que la controla; sin correo, una cuenta no prueba nada.
 
@@ -24,7 +24,7 @@ Reclamar una startup exige cuenta y aprobación explícita de una persona admini
 - Al postular dentro de LinkUp, la persona ve qué datos se envían y da consentimiento para esa postulación. Se guarda una copia del perfil en ese momento; cambiar el perfil después no reescribe lo enviado.
 - Una startup solo ve postulaciones nativas a sus propias oportunidades. Ver candidatos y cambiar estados queda auditado.
 - Roles separados: administración, curaduría y, por startup, responsable, selección de personas y solo lectura. Nadie cambia su propio rol y cada startup conserva al menos una persona responsable.
-- Exportación de datos y eliminación de cuenta. Al eliminar, se borran perfil, guardados, alertas y postulaciones, y el historial de auditoría queda seudonimizado.
+- Exportación de datos y eliminación de cuenta. Al eliminar, se borran perfil, logros, guardados, alertas y postulaciones, y el historial de auditoría queda seudonimizado.
 - Avisos por correo solo a direcciones confirmadas y con un tope de un resumen al día. Cada uno se apaga con un enlace firmado que no pide iniciar sesión y solo sirve para esa cuenta. El correo de un cambio de estado no incluye las notas internas de la organización.
 - La medición propia guarda solo totales por día (cuántas búsquedas, fichas y salidas al sitio oficial). No usa cookies, no guarda dirección IP ni dispositivo y no envía nada a terceros.
 - Mutaciones con cookie solo desde el mismo origen; límite de 2 MB por envío; límite de intentos de acceso.
@@ -32,7 +32,14 @@ Reclamar una startup exige cuenta y aprobación explícita de una persona admini
 
 ## Menores de edad
 
-El flujo laboral es solo para mayores de 18 años, por declaración. Esto reduce riesgo; no afirma que todo trabajo de menores sea ilegal. Una línea para menores sería un producto separado con revisión jurídica (Constitución, arts. 59–61; Ley 548), consentimiento de tutores y controles reforzados. No se habilita bajando la edad mínima.
+LinkUp también es para menores (D-044). Lo que los protege hoy:
+
+- Su perfil y sus logros son privados y no hay perfiles públicos ni mensajes entre personas.
+- Ninguna organización recibe sus datos por LinkUp: postular dentro de la app exige declarar 18 años o más, y la API lo comprueba. Con menos edad se postula en el sitio oficial, con las reglas de cada organización.
+- No se pide fecha de nacimiento, carnet ni otros documentos, tampoco para confirmar un resultado.
+- Pueden apagar los correos, descargar sus datos y eliminar la cuenta sin ayuda de nadie.
+
+Lo que falta antes de difundir LinkUp en colegios es legal, no técnico (O-017): desde qué edad se puede crear una cuenta y cuándo hace falta el permiso de madre, padre o tutor. Una línea laboral para menores sigue siendo otro producto, con revisión jurídica (Constitución, arts. 59–61; Ley 548) y controles reforzados. No se habilita bajando la edad mínima.
 
 ## Base normativa a confirmar
 

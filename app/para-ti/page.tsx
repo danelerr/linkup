@@ -77,7 +77,7 @@ const sections: {
   {
     sticker: "id",
     title: "Perfil",
-    text: "Lo que ve una organización cuando postulas. Nadie más lo ve.",
+    text: "Lo que lograste y lo que buscas. Una organización solo lo ve si postulas dentro de LinkUp.",
     tone: "bg-curso-tint -rotate-[0.8deg]",
   },
 ];
@@ -180,6 +180,7 @@ export default async function ForYouPage() {
       getUserRole(user.userId),
     ]);
   const readiness = profileReadiness(profile);
+  const profileDone = readiness.readyToApply || readiness.underAge;
   const firstName = user.displayName.split(" ")[0];
   const recentApplication = applicationRows[0];
   const recentOpportunity = recentApplication
@@ -372,11 +373,18 @@ export default async function ForYouPage() {
           <h2 className="text-lg font-semibold tracking-[-0.02em]">
             {readiness.readyToApply
               ? "Ya puedes postular dentro de LinkUp."
-              : "Deja listo tu perfil para postular."}
+              : readiness.underAge
+                ? "Tu perfil está completo."
+                : "Deja listo tu perfil para postular."}
           </h2>
           {readiness.readyToApply ? (
             <p className="mt-1 text-sm leading-6 text-body">
               Revisarás exactamente qué se comparte antes de cada envío.
+            </p>
+          ) : readiness.underAge ? (
+            <p className="mt-1 text-sm leading-6 text-body">
+              Postular dentro de LinkUp es para mayores de 18 años. Con menos
+              edad, postulas en el sitio oficial de cada organización.
             </p>
           ) : (
             <div className="mt-3">
@@ -404,12 +412,12 @@ export default async function ForYouPage() {
         </div>
         <Link
           className={buttonClass({
-            variant: readiness.readyToApply ? "secondary" : "primary",
+            variant: profileDone ? "secondary" : "primary",
             className: "sm:shrink-0",
           })}
-          href={readiness.readyToApply ? exploreHref : "/para-ti/perfil"}
+          href={profileDone ? exploreHref : "/para-ti/perfil"}
         >
-          {readiness.readyToApply
+          {profileDone
             ? "Explorar oportunidades"
             : "Completar perfil"}
           <ArrowRight className="size-4" aria-hidden="true" />

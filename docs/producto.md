@@ -17,7 +17,7 @@ Navegación, una sección por propósito: **Oportunidades** (`/`, la búsqueda e
 
 ## Para quién
 
-- **Talento:** personas de 18 a 28 años que buscan su primera o segunda experiencia relevante, con proyectos, estudios o voluntariados para mostrar en lugar de años de experiencia. 28 no es un límite para navegar; 18 sí lo es para el flujo laboral.
+- **Talento:** jóvenes, también menores de edad (D-044), que buscan su primera o segunda experiencia relevante, con proyectos, estudios o voluntariados para mostrar en lugar de años de experiencia. 28 no es un límite. Los 18 solo importan para postular dentro de LinkUp, que entrega datos a una organización.
 - **Organizaciones:** fundaciones, universidades, empresas, startups, colectivos e instituciones con algo para jóvenes. Las startups siguen siendo un segmento clave para primeras experiencias: equipos sin área de recruiting que pueden definir un rol, pasantía o proyecto con responsable y condiciones, y que se comprometen a responder.
 - **Aliados:** universidades, aceleradoras, comunidades y programas que quieren llevar a sus participantes a oportunidades y conocer el resultado.
 
@@ -50,8 +50,8 @@ Funciona en la alfa: directorio con búsqueda y filtros, fichas, cuentas, guarda
 
 Falta para probar la tesis:
 
-- **Evidencia:** el perfil solo admite un enlace (`portfolioUrl`). No hay experiencias ni piezas de evidencia.
-- **Resultado verificado:** no está modelado. `/admin/resultados` calcula la métrica norte del mes solo con lo que confirmó la organización (postulaciones dentro de LinkUp) y muestra aparte lo que anotó la persona (D-043). Falta cómo confirmar un resultado de una postulación externa (O-015).
+- **Evidencia:** el perfil reúne logros: los que la persona consigue con LinkUp aparecen solos y los demás los agrega, con un enlace si lo tiene. No se suben archivos.
+- **Resultado verificado:** `/admin/resultados` calcula la métrica norte del mes con lo que confirmó la organización o comprobó el equipo (D-045) y muestra aparte lo que solo anotó la persona (D-043). Todavía no se registra si una pasantía empezó o un programa se terminó.
 - **Infraestructura:** PostgreSQL en Neon y Vercel, en São Paulo (D-028). Desarrollo usa su propia base (D-042).
 - **Correo:** el ingreso con código funciona para cualquier correo, con Resend y el dominio `camba.tech` (D-027, D-032). Los avisos de cierres, alertas y cambios de estado también salen por correo (D-041).
 - **Embudo:** se cuentan búsquedas, fichas abiertas y salidas al sitio oficial como totales por día, sin saber de quién son (D-043). No permite seguir a una persona de un paso al otro.
@@ -63,7 +63,7 @@ Falta para probar la tesis:
 
 **Operado a mano durante el piloto:** reclamación y verificación de startups, shortlists, diseño de proyectos pagados, confirmación de resultados y soporte.
 
-**Fuera:** feed, likes y conexiones; mensajería; videoentrevistas; dictar cursos propios; CV o cartas con IA; app móvil; ranking público de personas; ATS completo; pagos o contratos dentro de LinkUp; menores en el flujo laboral (sí pueden ver becas, cursos y voluntariados para su edad).
+**Fuera:** feed, likes y conexiones; mensajería; videoentrevistas; dictar cursos propios; CV o cartas con IA; app móvil; ranking público de personas; ATS completo; pagos o contratos dentro de LinkUp; postulaciones de menores dentro de LinkUp (D-044: todo lo demás sí pueden usarlo).
 
 ## Reglas que no se negocian
 

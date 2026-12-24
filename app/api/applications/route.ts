@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { getTrajectory } from "@/lib/achievements";
 import { getCurrentUser } from "@/lib/session";
 import {
   opportunityBySlug,
@@ -83,6 +84,16 @@ export async function POST(request: Request) {
     );
   await syncUser(user);
   const profile = await getProfile(user.userId);
+  // Applying inside LinkUp hands personal data to an organization (D-044).
+  if (opportunity.applicationMode === "native" && !profile.isAdult)
+    return NextResponse.json(
+      {
+        error:
+          "Postular dentro de LinkUp es para mayores de 18 años. Confírmalo en tu perfil o postula en el sitio oficial.",
+        code: "PROFILE_INCOMPLETE",
+      },
+      { status: 409 },
+    );
   if (
     opportunity.applicationMode === "native" &&
     !profileReadiness(profile).readyToApply
@@ -101,6 +112,10 @@ export async function POST(request: Request) {
     mode: opportunity.applicationMode,
     answers: parsed.data.answers,
     profile,
+    trajectory:
+      opportunity.applicationMode === "native"
+        ? await getTrajectory(user.userId)
+        : [],
   });
   return NextResponse.json(
     { ok: true, created: result.created, application: result.application },

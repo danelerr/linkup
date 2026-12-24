@@ -22,6 +22,8 @@ Cada ficha sale de la página de la organización, leída el 24 de diciembre. Fi
 | Sin fecha | [Voluntariado en Parque Machía](https://www.intiwarayassi.org/es/voluntariado/voluntariado-en-parque-machia/) | El formulario del sitio no ofrece Machía. Confirmar por correo que hay cupo y cuánto es el depósito de seguridad. |
 | Sin fecha | [Pasantías, Fundación Friedrich Ebert](https://bolivia.fes.de/quienes-somos/pasantias.html) | La página describe un programa permanente, sin fechas ni remuneración. Confirmar que recibe solicitudes para 2027. |
 
+Sony World Photography y The Earth Prize son para menores de 20 años. Entran: LinkUp también es para menores de edad (D-044).
+
 ## Casi listas
 
 Son locales y la información es oficial, pero la página no da una fecha de cierre ni dice que la inscripción sea continua. No están en el CSV para no inventar ese dato. Con una llamada o un correo se pueden completar.
