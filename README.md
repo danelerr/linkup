@@ -67,7 +67,7 @@ Si eres la última persona responsable de una startup, asigna otra cuenta activa
 
 Para cargar datos reales, `/admin/importar` → **Fichas completas** ofrece plantillas CSV de organizaciones y oportunidades. Acepta títulos de columna en español con o sin tildes y fechas como `25/09/2026` o `2026-09-25`. Sube primero las organizaciones. La columna `organizacion` de oportunidades acepta un nombre o un enlace permanente. Las fichas se crean como borradores y se publican desde el editor después de revisar la fuente.
 
-El [corte editorial del 21 de diciembre de 2026](datos/catalogo/2026-12-21/LEEME.md) contiene fichas listas para importar y los casos que quedaron pendientes de confirmación.
+Los cortes editoriales del [21](datos/catalogo/2026-12-21/LEEME.md) y del [24 de diciembre de 2026](datos/catalogo/2026-12-24/LEEME.md) contienen fichas listas para importar y los casos que quedaron pendientes de confirmación.
 
 Las mismas plantillas se cargan desde la terminal, sin límite de filas: `npm run importar -- datos/catalogo/startups.csv datos/catalogo/vacantes.csv`. Crea borradores atribuidos a `system`, pone primero las organizaciones y no duplica si se repite. La columna que nombra la organización de una oportunidad se llama `organizacion`. `datos/catalogo/` contiene el catálogo inicial curado (startups bolivianas y vacantes remotas que aceptan Bolivia, con fuentes y notas de revisión en la columna `notas`, que el importador ignora).
 

@@ -1,6 +1,6 @@
 # Catálogo inicial
 
-El corte de oportunidades para jóvenes del [21 de diciembre de 2026](2026-12-21/LEEME.md) incluye sus propias plantillas de organizaciones y oportunidades. Los CSV de esta carpeta corresponden a la carga histórica de septiembre.
+Cada corte de oportunidades para jóvenes, el del [21](2026-12-21/LEEME.md) y el del [24 de diciembre de 2026](2026-12-24/LEEME.md), incluye sus propias plantillas de organizaciones y oportunidades. Los CSV de esta carpeta corresponden a la carga histórica de septiembre.
 
 Datos públicos comprobados el 28 de septiembre de 2026, en el formato de las plantillas de `/admin/importar`.
 
