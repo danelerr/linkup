@@ -120,7 +120,8 @@ export function ageText(item: Pick<SentenceItem, "ageMin" | "ageMax">) {
 
 /**
  * What it costs or gives, in two words. "Gratis" is only said when the
- * record's own compensation text says it; otherwise nothing is claimed.
+ * record's own compensation text says it, and "De pago" when that text opens
+ * with "Cuesta…"; otherwise nothing is claimed.
  */
 export function costText(
   item: Pick<SentenceItem, "compensation" | "compensationType">,
@@ -128,6 +129,7 @@ export function costText(
   if (item.compensationType === "Pagada") return "Te pagan";
   if (item.compensationType === "Beca") return "Con beca";
   const text = normalizeText(item.compensation);
+  if (text.startsWith("cuesta ")) return "De pago";
   // "No es gratis", or something of it that is paid.
   if (/\bno (es|son) grat|\b(cuesta|costo|pago|arancel)/.test(text.replace(/\bsin costo\b/g, "")))
     return "";

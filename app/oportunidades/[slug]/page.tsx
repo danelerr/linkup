@@ -358,7 +358,13 @@ export default async function OpportunityDetailPage({
                   />
                 </Part>
                 {/* Never left out: without a figure, it says so (docs/producto.md). */}
-                <Part title={cost === "Gratis" ? "Cuánto cuesta" : "Qué te dan"}>
+                <Part
+                  title={
+                    cost === "Gratis" || cost === "De pago"
+                      ? "Cuánto cuesta"
+                      : "Qué te dan"
+                  }
+                >
                   <p className="font-display text-[1.375rem] leading-8 font-semibold tracking-[-0.01em] text-ink">
                     {opportunity.compensation || "Monto no informado"}
                   </p>

@@ -94,4 +94,6 @@ test("a card only says gratis when the record itself says it", () => {
   assert.equal(cost("La inscripción no es gratuita.", "No pagada"), "");
   assert.equal(cost("Gratis; el certificado tiene costo", "No pagada"), "");
   assert.equal(cost("Certificado de participación", "No pagada"), "");
+  assert.equal(cost("Cuesta Bs 890", "No pagada"), "De pago");
+  assert.equal(cost("Beca parcial. Cuesta USD 400", "Beca"), "Con beca");
 });
